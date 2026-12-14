@@ -56,7 +56,7 @@ body.touch #hotbar{left:auto;right:12px;transform:none;bottom:calc(max(14px,env(
 <div id="dayT"><b id="dayN">Dag 1</b><span id="tod"></span></div>
 <div id="right"><div id="dayBar"><span id="dayIco"></span><div id="dayTrack"><i id="dayFill"></i></div></div><div id="dayTime">0:00</div><div id="fireS"></div><canvas id="map" width="208" height="208"></canvas></div>
 <div class="bars" id="bars"></div>
-<div id="gems"><span class="gi" id="gemI"></span><b id="gemN">0</b><small id="qN"></small></div>
+<div id="gems"><span class="gi" id="gemI"></span><b id="gemN">0</b><small id="qN"></small><small id="sackN"></small></div>
 <div id="inv"></div><div id="marks"></div>
 <div id="cross"></div><div id="prompt"></div><div id="toast"></div><div id="hint"></div>
 </div>
@@ -103,6 +103,7 @@ body.touch #hotbar{left:auto;right:12px;transform:none;bottom:calc(max(14px,env(
 .stats div{background:rgba(255,255,255,.07);border-radius:10px;padding:8px;text-align:center;font-size:12px;color:#9fb0d6}
 .stats b{display:block;font-size:20px;color:#fff}
 </style>
+<div id="store" hidden><div class="panel"><div class="ph"><div><h2 id="stT">Förrådslåda</h2><small id="stS"></small></div><button id="stX" aria-label="Stäng">✕</button></div><div id="stBody"></div></div></div>
 <div id="bag" hidden><div class="panel">
 <div class="ph"><div><h2>Väska</h2><small id="bagSub"></small></div><button id="bagX" aria-label="Stäng">✕</button></div>
 <div class="tabs" id="tabs"></div>
@@ -180,9 +181,25 @@ html,body{font-family:Fredoka,system-ui,sans-serif;font-weight:500}
 #chatMenu{position:fixed;left:12px;top:calc(max(10px,env(safe-area-inset-top)) + 58px);z-index:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:min(92vw,330px);background:#3b5bdb;border:3px solid #1b1530;border-radius:16px;padding:8px;box-shadow:0 5px 0 #1b1530}
 #chatMenu[hidden]{display:none}
 #chatMenu button{min-height:42px;border:2.5px solid #1b1530;border-radius:10px;background:#fff;color:#1b1530;font-weight:700;font-size:14px}
-#gems small{display:block;font:700 12px Fredoka,sans-serif;color:#fff;text-shadow:0 1px 0 #1b1530;margin-left:4px}
+#gems{flex-wrap:wrap;max-width:200px}#gems small{display:block;flex-basis:100%;font:700 12px Fredoka,sans-serif;color:#fff;text-shadow:0 1px 0 #1b1530;margin-left:4px}
 .qbar{height:10px;border-radius:6px;background:rgba(0,0,0,.3);border:2px solid #1b1530;margin:6px 0 2px;overflow:hidden}.qbar i{display:block;height:100%;background:#7dff7a}
 .rec .qr{font-weight:800;color:#6ff3ff;white-space:nowrap}
+#store{position:fixed;inset:0;z-index:4;background:rgba(20,30,80,.55);display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top)) 12px 12px}
+#store[hidden]{display:none}
+#store .panel{max-width:900px}.scols{display:grid;gap:10px}@media(min-width:700px){.scols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sgrid{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:4px;margin-bottom:8px}
+.sgrid .c{position:relative;aspect-ratio:1;background:rgba(20,16,36,.55);border:2px solid #1b1530;border-radius:8px;display:grid;place-items:center;font-style:normal;overflow:hidden}
+.sgrid .c span{position:absolute;top:3px;left:4px;right:3px;font-size:10px;font-weight:700;color:#e6ecff;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgrid .c b{position:absolute;right:5px;bottom:2px;font-size:15px;color:#fff;text-shadow:0 1px 0 #1b1530}
+.sgrid .c.e{background:rgba(255,255,255,.06)}
+.sgrid .c[data-t=ved]{background:#8b5a2b}.sgrid .c[data-t=sten]{background:#7d8597}.sgrid .c[data-t=fiber]{background:#5f8f3a}.sgrid .c[data-t=skrot]{background:#a0522d}.sgrid .c[data-t=pals]{background:#6b4a3a}
+.sgrid .c[data-t=bar]{background:#b0304a}.sgrid .c[data-t=stekt],.sgrid .c[data-t=gryta]{background:#c46a2f}.sgrid .c[data-t=ratt],.sgrid .c[data-t=fisk]{background:#b5533c}.sgrid .c[data-t=bandage]{background:#c94c6b}.sgrid .c[data-t=batteri]{background:#4a7a3a}.sgrid .c[data-t=pilar]{background:#7a6a4a}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;background:rgba(255,255,255,.1);border:2px solid #1b1530;border-radius:10px;padding:6px 8px;margin-bottom:5px;color:#fff}
+.srow .si{font-weight:700}.srow b{min-width:30px;text-align:right}
+.srow button,.sall{min-height:38px;border:2.5px solid #1b1530;border-radius:9px;background:#ff7a3d;color:#fff;font-weight:700;font-size:13px;padding:0 8px;box-shadow:0 2px 0 #1b1530}
+.sall{width:100%;margin-bottom:6px;background:#fff;color:#1b1530}
+.sempty{color:#c9d4ee;margin:2px 0 8px}
+#sackN{display:block;font:700 12px Fredoka,sans-serif;color:#fff;text-shadow:0 1px 0 #1b1530;margin-left:4px}#sackN.full{color:#ff8a8a}
 #fireS{font-weight:700;font-size:13px;background:#fff;color:#1b1530;border:2.5px solid #1b1530;border-radius:999px;padding:2px 10px;box-shadow:0 2px 0 #1b1530}
 #fireS.low{background:#ff5a5a;color:#fff;animation:pul 1s infinite}
 @keyframes pul{50%{transform:scale(1.08)}}
@@ -398,7 +415,7 @@ const ser=d=>{const r={};for(const k in d)if(k[0]!=='_')r[k]=d[k];return r};
 function mpTouch(d){if(NET.on&&d&&d.id&&objById.get(d.id)===d)mpSend({t:'upd',d:ser(d)})}
 // ================= objects =================
 const objs=[];
-const RAD={tree:.7,rock:.8,bush:.8,grass:.4,chest:.6,scrap:1.6,camp:1.8,bench:1,cage:1.1,fire:.8,post:.3,tent:1.4,wall:0,mur:0,grind:0,trap:.4,rain:.7,hut:2.6,stuga:2.6,spikes:.6};
+const RAD={store:.7,store2:1.1,tree:.7,rock:.8,bush:.8,grass:.4,chest:.6,scrap:1.6,camp:1.8,bench:1,cage:1.1,fire:.8,post:.3,tent:1.4,wall:0,mur:0,grind:0,trap:.4,rain:.7,hut:2.6,stuga:2.6,spikes:.6};
 const WALLISH={wall:1,mur:1,grind:1},HUTS={hut:1,stuga:1},MAXHP={wall:100,mur:300,grind:150,hut:500,stuga:1200,spikes:100};
 function hutB(d,mw,mr,stone){if(d.hp==null)d.hp=stone?1200:500;if(d.closed==null)d.closed=false;const g=new THREE.Group(),h=2.2,HH=2.3,t=.22;
   const fl=box(4.5,.6,4.5,mPlankD);fl.position.y=-.2;fl.userData.noInk=1;g.add(fl);
@@ -448,6 +465,8 @@ const BUILD={
   post(d){if(d.fuel==null)d.fuel=150;const g=new THREE.Group();const s=cyl(.05,.07,1.7,mLog);s.position.y=.85;g.add(s);
     const cup=cyl(.14,.08,.18,mBand);cup.position.y=1.75;g.add(cup);const f=cone(.12,.35,mFlame,8);f.position.y=1.98;g.add(f);
     const light=new THREE.PointLight(0xffa040,1.5,12,1.6);light.position.y=2.1;g.add(light);d._flame=f;d._light=light;return g},
+  store(d){return storeB(d,false)},
+  store2(d){return storeB(d,true)},
   tent(d){const g=new THREE.Group();const c=cone(1.5,1.9,mTent,4);c.rotation.y=Math.PI/4;c.position.y=.95;g.add(c);
     const door=new THREE.Mesh(new THREE.PlaneGeometry(.7,1),mTent2);door.userData.noInk=1;door.position.set(0,.5,1.07);g.add(door);return g},
   wall(d){if(d.hp==null)d.hp=100;const g=new THREE.Group();
@@ -476,6 +495,12 @@ function benchExtras(d){const e=d._ext;if(!e)return;while(e.children.length)e.re
   if(d.lvl>=2){const shelf=box(2,.08,.4,mPlankD);shelf.position.set(0,1.7,-.45);e.add(shelf);for(const x of[-.9,.9]){const p=box(.08,.8,.08,mPlankD);p.position.set(x,1.3,-.45);e.add(p)}const can=cyl(.12,.12,.3,mRust,8);can.position.set(-.5,1.9,-.45);e.add(can)}
   if(d.lvl>=3){const an=box(.5,.35,.3,mTire);an.position.set(-1.3,.5,0);e.add(an);const lamp=sph(.12,mFlame2,8,6);lamp.position.set(.4,1.95,-.45);e.add(lamp)}
   ink(e)}
+function storeB(d,big){if(!d.inv)d.inv={};const g=new THREE.Group(),w=big?1.8:.95,mW=M(0xb07a3c),mE=M(0x6b4423),mL=M(0x9aa3b8);
+  const b=box(w,.62,.8,mW);b.position.y=.31;g.add(b);
+  for(const x of[-w/2+.04,w/2-.04])for(const z of[-.36,.36]){const e=box(.08,.64,.08,mE);e.position.set(x,.32,z);g.add(e)}
+  const lid=new THREE.Group();lid.position.set(0,.62,-.4);const l=box(w+.02,.2,.82,mW);l.position.set(0,.1,.4);lid.add(l);const rim=box(w+.04,.05,.84,mE);rim.position.set(0,.01,.4);lid.add(rim);g.add(lid);d._lid=lid;
+  const latch=box(.14,.2,.06,mL);latch.position.set(0,.6,.43);latch.userData.noInk=1;g.add(latch);if(big){latch.position.x=-.45;const l2=box(.14,.2,.06,mL);l2.position.set(.45,.6,.43);l2.userData.noInk=1;g.add(l2)}
+  return g}
 function setY(d){const g=d._m;let y=H(d.x,d.z);
   if(d.type==='rock')y+=d.s*.35;else if(d.type==='scrap')y-=.15;else y-=.08;
   if(d.type==='rain'&&d._water)d._water.position.y=.05+d.w/5*.5;
@@ -645,6 +670,7 @@ const cv=renderer.domElement;
 addEventListener('keydown',e=>{keys[e.code]=true;if(!alive)return;
   if(e.code==='KeyI'||e.code==='Tab'){e.preventDefault();toggleBag();return}
   if(e.code==='KeyM'){toggleMap();return}
+  if(curStore&&(e.code==='Escape'||e.code==='KeyE')){closeStore();return}
   if(mapOpen&&e.code==='Escape'){toggleMap();return}
   if(paused){if(e.code==='Escape')toggleBag();return}
   ({KeyE:use,KeyF:eatBest,KeyH:useBandage,KeyT:toggleLamp,KeyQ:endPlace,Escape:endPlace})[e.code]?.();
@@ -670,7 +696,13 @@ $('bag').addEventListener('click',e=>{if(e.target===$('bag')&&paused)toggleBag()
 let toastT=0;function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;toastT=2.2}
 let hintT=0;function hint(id,t){if(P.hints[id])return;P.hints[id]=1;const el=$('hint');el.textContent=t;el.style.opacity=1;hintT=8}
 const NAMES={pilar:'Pilar',gryta:'Gryta',ved:'Ved',sten:'Sten',fiber:'Fiber',skrot:'Skrot',pals:'Päls',bar:'Bär',ratt:'Rått kött',fisk:'Rå fisk',stekt:'Grillad mat',vatten:'Vatten',bandage:'Bandage',batteri:'Batterier'};
-function give(k,n,quiet){P[k]+=n;if(!quiet)toast(`+${n} ${NAMES[k].toLowerCase()}`)}
+const STACK={ved:20,sten:20,fiber:30,skrot:20,pals:10,pilar:30,bar:10,ratt:10,fisk:10,stekt:10,gryta:5,bandage:5,batteri:5};
+const bagCap=()=>P.tools.sack3?30:P.tools.sack2?20:10;
+const slotsUsed=inv=>Object.keys(STACK).reduce((n,k)=>n+Math.ceil(Math.max(0,inv[k]||0)/STACK[k]),0);
+function room(inv,cap,k){if(!STACK[k])return 1e9;const have=Math.max(0,inv[k]||0),part=have%STACK[k]?STACK[k]-have%STACK[k]:0;return Math.max(0,part+Math.max(0,cap-slotsUsed(inv))*STACK[k])}
+function give(k,n,quiet){const fit=Math.min(n,room(P,bagCap(),k));P[k]+=fit;invKey='';
+  if(fit<n){toast(fit>0?`+${fit} ${NAMES[k].toLowerCase()} · säcken är full!`:'Säcken är full!');tone(220,.15,'square',.1);hint('full','Säcken är full. Lägg saker i en förrådslåda eller gör en större säck vid arbetsbänken.')}
+  else if(!quiet)toast(`+${n} ${NAMES[k].toLowerCase()}`);return fit}
 const fx=[],fxPool=[],bnc=[],pGeo=new THREE.SphereGeometry(.13,8,6);
 const POOFC={tree:0x2f9e3a,rock:0xa3acc2,grass:0x8fd14a,wall:0xa86a35,tent:0xff7a3d,bush:0x2f8f3a,fire:0x888888,post:0xa86a35,scrap:0xb5652e,mur:0xbfc6d6,hut:0xd99a55,stuga:0xbfc6d6,grind:0xd99a55,spikes:0xa86a35};
 function poof(x,y,z,color,n){for(let i=0;i<(n||10);i++){let m=fxPool.pop();if(!m)m=new THREE.Mesh(pGeo,M(0xffffff));m.material.color.set(color);m.position.set(x,y,z);m.scale.setScalar(1);scene.add(m);
@@ -717,7 +749,7 @@ function use(){
     case 'tree':{const ax=P.equip==='yxa';u.hp-=(ax?3:1)+(isC('hugg')?1:0);bounce(u._m);SFX.chop();if(u.hp<=0){removeObj(u);P.st.trad++;give('ved',3+(R()*2|0)+(ax?2:0)+(isC('hugg')?1:0))}else toast(P.tools.yxa&&!ax?'Hugg! (ta fram yxan)':'Hugg!');return}
     case 'rock':{const pk=P.equip==='hacka';u.hp-=pk?2:1;bounce(u._m);SFX.clink();if(u.hp<=0){removeObj(u);give('sten',pk?3:2)}else toast(P.tools.hacka&&!pk?'Klonk! (ta fram hackan)':'Klonk!');return}
     case 'scrap':{const tl=P.equip==='hacka'||P.equip==='yxa';u.hp-=tl?2:1;bounce(u._m);SFX.metal();poof(u.x,H(u.x,u.z)+1.2,u.z,0xb5652e,5);
-      if(u.hp<=0){removeObj(u);const n=Math.round((4+(R()*3|0))*(isC('mek')?1.5:1));P.st.skrot+=n;give('skrot',n);if(R()<.35){P.batteri++;setTimeout(()=>toast('+1 batteri'),700)}hint('skrot','Skrot uppgraderar lägerelden och arbetsbänken. Öppna väskan → Lägret.')}else toast(tl?'Du bänder loss plåt…':'Klonk! (en hacka går fortare)');return}
+      if(u.hp<=0){removeObj(u);const n=Math.round((4+(R()*3|0))*(isC('mek')?1.5:1));P.st.skrot+=n;give('skrot',n);if(R()<.35&&give('batteri',1,true))setTimeout(()=>toast('+1 batteri'),700);hint('skrot','Skrot uppgraderar lägerelden och arbetsbänken. Öppna väskan → Lägret.')}else toast(tl?'Du bänder loss plåt…':'Klonk! (en hacka går fortare)');return}
     case 'grass':removeObj(u);SFX.pick();give('fiber',2);return;
     case 'bush':if(u.ripe){u.ripe=false;u._berries.visible=false;bounce(u._m);poof(u.x,H(u.x,u.z)+.8,u.z,0xff3b5c,7);SFX.pick();give('bar',2+(R()*3|0))}else toast('Inga bär. De växer tillbaka i morgon.');return;
     case 'chest':openChest(u);return;
@@ -727,6 +759,7 @@ function use(){
     case 'kid':toast(KIDNAMES[u.i]+': '+(P.kids[u.i]==='home'?'Tack för att du hittade mig!':'Jag följer dig!'));return;
     case 'fire':bounce(u._m);if(P.ratt+P.fisk>0)return grill();if(P.ved>0){P.ved--;u.fuel=Math.min(300,u.fuel+40);toast(`Elden matas (${Math.round(u.fuel)} s)`)}else toast('Du har ingen ved');return;
     case 'post':if(P.fiber>0){P.fiber--;u.fuel=Math.min(300,u.fuel+80);toast('Ståfacklan brinner ('+Math.round(u.fuel)+' s)')}else toast('Ståfacklan behöver 1 fiber');return;
+    case 'store':case 'store2':openStore(u);return;
     case 'tent':sleep();return;
     case 'door':{const h=u.hut;h.closed=!h.closed;h._door.rotation.y=h.closed?0:-1.7;bounce(h._m);tone(h.closed?140:220,.15,'square',.12,h.closed?90:300);toast(h.closed?'Dörren stängd':'Dörren öppen');return}
     case 'grind':u.closed=!u.closed;u._gate.rotation.y=u.closed?0:-1.6;tone(u.closed?140:220,.15,'square',.12);toast(u.closed?'Grinden stängd':'Grinden öppen');return;
@@ -778,7 +811,7 @@ function feedCamp(c){bounce(c._m);if(P.ratt+P.fisk>0)return grill();queueMicrota
   P.ved-=n;const was=c.fuel;c.fuel=Math.min(100,c.fuel+n*10);SFX.whoosh();poof(0,2.2,0,0xffb347,10);toast(was<=0?'Lägerelden flammar upp igen!':`Lägerelden ${Math.round(c.fuel)}% (−${n} ved)`)}
 const LOOT={1:[['batteri',1,1],['bandage',1,1],['skrot',3,5],['sten',3,5],['fiber',3,6],['stekt',1,2],['ved',4,6]],2:[['batteri',1,2],['bandage',1,2],['skrot',6,10],['pals',1,3],['stekt',2,3]]};
 function openChest(d){if(d.open)return toast('Kistan är tom');d.open=true;d._lid.rotation.x=-1.9;if(d.gem){if(d._gm)d._gm.visible=false;const n=4+(R()*3|0);bounce(d._m);poof(d.x,H(d.x,d.z)+.8,d.z,0x6ff3ff,22);SFX.chest();P.st.kistor++;gem(n,'diamantkista!');toast('En diamantkista!');return}bounce(d._m);poof(d.x,H(d.x,d.z)+.8,d.z,0xffd23f,16);SFX.chest();P.st.kistor++;
-  const pool=LOOT[d.tier||1].slice(),got=[];for(let i=0;i<3;i++){const [k,a,b]=pool.splice(R()*pool.length|0,1)[0];const n=a+(R()*(b-a+1)|0);P[k]+=n;got.push(n+' '+NAMES[k].toLowerCase())}
+  const pool=LOOT[d.tier||1].slice(),got=[];for(let i=0;i<3;i++){const [k,a,b]=pool.splice(R()*pool.length|0,1)[0];const n=a+(R()*(b-a+1)|0);const f=give(k,n,true);got.push(f+' '+NAMES[k].toLowerCase())}
   toast('Kistan: '+got.join(', '))}
 function freeKid(c){if(c.open)return toast('Buren är tom');const i=c.kid;const guards=wolves.filter(w=>w.guard===i&&dist(w,c)<9);
   if(guards.length)return toast('Vargarna vaktar buren! Driv bort dem först.');
@@ -841,6 +874,8 @@ const RECIPES=[
  {g:'Verktyg',id:'spo',n:'Fiskespö',d:'Fiska i sjöarna. Tryck när det nappar!',c:{ved:3,fiber:5},tool:1,b:1},
  {g:'Verktyg',id:'skal',n:'Träskål',d:'Bär 3 klunkar vatten.',c:{ved:2,fiber:1},tool:1,b:1},
  {g:'Verktyg',id:'bage',n:'Pilbåge',d:'Skjut vargar, björnar och kaniner på avstånd. Kräver pilar.',c:{ved:6,fiber:8,pals:1},tool:1,b:2},
+ {g:'Verktyg',id:'sack2',n:'Läderryggsäck',d:'20 platser i säcken i stället för 10.',c:{pals:4,fiber:10},tool:1,b:1},
+ {g:'Verktyg',id:'sack3',n:'Stor packning',d:'30 platser i säcken.',c:{pals:8,fiber:12,skrot:6},tool:1,b:2,need:'sack2'},
  {g:'Verktyg',id:'rock',n:'Pälsrock',d:'Halverar kylan och tar 30 % av vargbetten.',c:{pals:6,fiber:6},tool:1,b:2},
  {g:'Verktyg',id:'lampa2',n:'Stark ficklampa',d:'Bredare och längre ljus som drar mindre batteri.',c:{skrot:12,batteri:2,fiber:2},tool:1,b:3},
  {g:'Förnödenheter',id:'bandage',n:'Bandage',d:'Läker 35 hälsa. Tangent H.',c:{fiber:3,bar:2},give:'bandage',b:1},
@@ -852,6 +887,8 @@ const RECIPES=[
  {g:'Byggen',id:'talt',n:'Tält',d:'Vila nära lägerelden. Max 1.',c:{ved:6,fiber:8},place:'tent',max:1,dist:3,clr:1.4,b:1},
  {g:'Byggen',id:'snara',n:'Snara',d:'Fångar ofta en kanin under natten. Max 4.',c:{ved:2,fiber:4},place:'trap',max:4,dist:1.8,clr:.5,b:1},
  {g:'Byggen',id:'regn',n:'Regnsamlare',d:'Samlar vatten när det regnar. Max 2.',c:{ved:4,fiber:4,skrot:2},place:'rain',max:2,dist:2,clr:.7,b:2},
+ {g:'Byggen',id:'lada',n:'Förrådslåda',d:'27 platser att förvara saker i. Det som ligger där är kvar även om du svimmar.',c:{ved:8},place:'store',max:12,dist:2,clr:.7,b:1},
+ {g:'Byggen',id:'storlada',n:'Stor förrådslåda',d:'54 platser.',c:{ved:12,skrot:4},place:'store2',max:6,dist:2.4,clr:1,b:2},
  {g:'Skydd',id:'vagg',n:'Pålvägg',d:'Stoppar vargar tills de river den.',c:{ved:5},place:'wall',max:50,dist:2.4,clr:.3,b:1},
  {g:'Skydd',id:'taggar',n:'Taggbarriär',d:'Skadar vargar som kommer för nära.',c:{ved:4,skrot:1},place:'spikes',max:16,dist:2,clr:.5,b:2},
  {g:'Skydd',id:'mur',n:'Stenmur',d:'Tre gånger starkare än pålväggen.',c:{sten:6},place:'mur',max:50,dist:2.4,clr:.3,b:2},
@@ -862,7 +899,7 @@ const RECIPES=[
 const have=c=>Object.entries(c).every(([k,v])=>P[k]>=v);
 const benchLvl=()=>(bench()||{lvl:1}).lvl;
 const nearBench=()=>{const b=bench();return b&&dist(b,P)<9};
-const canMake=r=>have(r.c)&&!(r.tool&&P.tools[r.id])&&benchLvl()>=r.b&&(r.place||nearBench()||r.g==='Förnödenheter'&&r.id==='bandage');
+const canMake=r=>(!r.need||P.tools[r.need])&&have(r.c)&&!(r.tool&&P.tools[r.id])&&benchLvl()>=r.b&&(r.place||nearBench()||r.g==='Förnödenheter'&&r.id==='bandage');
 function craft(r){
   if(benchLvl()<r.b)return toast('Kräver arbetsbänk nivå '+r.b);
   if(!r.place&&!nearBench()&&r.id!=='bandage')return toast('Gå till arbetsbänken vid lägret');
@@ -909,6 +946,7 @@ function renderBag(){
   if(tab==='inv'){
     const acts={gryta:['Ät',()=>eatBest()],stekt:['Ät',()=>{const g=P.gryta;P.gryta=0;eatBest();P.gryta=g}],bar:['Ät',()=>{if(P.bar>0){P.bar--;P.hunger=Math.min(100,P.hunger+15);SFX.eat();toast('Bär (+15)')}}],ratt:['Ät rått',()=>eatRaw('ratt')],fisk:['Ät rå',()=>eatRaw('fisk')],bandage:['Använd',useBandage],batteri:['Byt',useBattery]};
     if(P.tools.skal)acts.vatten=['Drick',drinkBowl];
+    h+=`<div class="sec">Säcken · ${slotsUsed(P)} av ${bagCap()} platser</div>${grid(P,bagCap())}`;
     h+=`<div class="sec">Mat och förnödenheter</div><div class="slots">`+Object.keys(acts).map(k=>`<div class="slot"><b>${P[k]}${k==='vatten'?'/3':''}</b>${NAMES[k]}<button data-a="${k}" ${P[k]<1?'disabled':''}>${acts[k][0]}</button></div>`).join('')+`</div>`;
     h+=`<div class="sec">Material</div><div class="slots">`+['ved','sten','fiber','skrot','pals','pilar'].map(k=>`<div class="slot"><b>${P[k]}</b>${NAMES[k]}</div>`).join('')+`</div>`;
     const owned=RECIPES.filter(r=>r.tool&&P.tools[r.id]);
@@ -935,8 +973,8 @@ function renderBag(){
     const list=RECIPES.filter(r=>tab==='build'?r.place:!r.place);let grp='';
     if(tab==='craft'&&!nearBench())h+=`<p style="color:#ffd23f">Verktyg tillverkas vid arbetsbänken i lägret.</p>`;
     h+=`<div class="recipes">`+list.map(r=>{const own=r.tool&&P.tools[r.id];let s='';if(r.g!==grp){grp=r.g;s=`<div class="sec">${grp}</div>`}
-      const lock=benchLvl()<r.b;
-      return s+`<div class="rec"><div><b>${r.n}${own?' ✓':''}</b><small>${r.d}</small><div class="cost">${lock?`<span class="no">Kräver bänk nivå ${r.b}</span>`:costHtml(r.c)}</div></div><button data-i="${RECIPES.indexOf(r)}" ${canMake(r)?'':'disabled'}>${own?'Har':r.place?'Bygg':'Gör'}</button></div>`}).join('')+`</div>`;
+      const lock=benchLvl()<r.b,nd=r.need&&!P.tools[r.need]&&!own;
+      return s+`<div class="rec"><div><b>${r.n}${own?' ✓':''}</b><small>${r.d}</small><div class="cost">${lock?`<span class="no">Kräver bänk nivå ${r.b}</span>`:nd?`<span class="no">Kräver ${RECIPES.find(x=>x.id===r.need).n.toLowerCase()} först</span>`:costHtml(r.c)}</div></div><button data-i="${RECIPES.indexOf(r)}" ${canMake(r)?'':'disabled'}>${own?'Har':r.place?'Bygg':'Gör'}</button></div>`}).join('')+`</div>`;
     B.innerHTML=h;B.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>craft(RECIPES[+b.dataset.i]));return}
   const S=P.st;
   h+=`<div class="sec">Statistik</div><div class="stats">${[['Träd fällda',S.trad],['Vargar',S.vargar],['Alfavargar',S.alfa],['Mat grillad',S.grillat],['Kistor',S.kistor],['Skrot',S.skrot]].map(([n,v])=>`<div><b>${v}</b>${n}</div>`).join('')}</div>`;
@@ -953,6 +991,26 @@ function renderBag(){
   $('newB').onclick=()=>{$('setMsg').innerHTML='Säker? Den här skogen försvinner. <button id="newYes" style="margin-top:8px;width:100%">Ja, börja om</button>';$('newYes').onclick=()=>{LS.del(SAVE);location.reload()}};
 }
 
+// ================= storage =================
+const storeCap=d=>d.type==='store2'?54:27;
+let curStore=null;
+function moveItem(from,fromCap,to,toCap,k,n){const fit=Math.max(0,Math.min(n,from[k]||0,room(to,toCap,k)));from[k]=(from[k]||0)-fit;to[k]=(to[k]||0)+fit;return fit}
+function openStore(d){if(!d.inv)d.inv={};curStore=d;d._lid.rotation.x=-1.3;SFX.chest();$('store').hidden=false;if(!NET.on){paused=true}try{document.exitPointerLock()}catch(_){}joyId=null;lookId=null;joy={x:0,y:0};$('knob').style.display='none';renderStore()}
+function closeStore(){if(!curStore)return;curStore._lid.rotation.x=0;mpTouch(curStore);curStore=null;$('store').hidden=true;if(!NET.on)paused=false}
+function renderStore(){const d=curStore;if(!d)return;const cap=storeCap(d),bc=bagCap();
+  $('stT').textContent=d.type==='store2'?'Stor förrådslåda':'Förrådslåda';$('stS').textContent=`Lådan ${slotsUsed(d.inv)}/${cap} platser · säcken ${slotsUsed(P)}/${bc}`;
+  const keys=Object.keys(STACK),row=(k,n,side)=>`<div class="srow"><span class="si">${NAMES[k]}</span><b>${n}</b><button data-s="${side}" data-k="${k}" data-n="${STACK[k]}">${side==='in'?'Lägg in':'Ta'} ${Math.min(n,STACK[k])}</button><button data-s="${side}" data-k="${k}" data-n="99999">${side==='in'?'Lägg in':'Ta'} alla</button></div>`;
+  const inBox=keys.filter(k=>(d.inv[k]||0)>0),inBag=keys.filter(k=>(P[k]||0)>0);
+  $('stBody').innerHTML=`<button class="sall" id="stAll">Lägg in allt material (ved, sten, fiber, skrot, päls)</button><div class="scols">
+   <div><div class="sec">I säcken</div>${grid(P,bc)}${inBag.length?inBag.map(k=>row(k,P[k],'in')).join(''):'<p class="sempty">Säcken är tom.</p>'}</div>
+   <div><div class="sec">I lådan</div>${grid(d.inv,cap)}${inBox.length?inBox.map(k=>row(k,d.inv[k],'out')).join(''):'<p class="sempty">Lådan är tom.</p>'}</div></div>`;
+  $('stBody').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,n=+b.dataset.n;
+    const f=b.dataset.s==='in'?moveItem(P,bc,d.inv,cap,k,n):moveItem(d.inv,cap,P,bc,k,n);if(!f)toast(b.dataset.s==='in'?'Lådan är full!':'Säcken är full!');else tone(520,.06,'triangle',.12);invKey='';hotKey='';mpTouch(d);renderStore()});
+  $('stAll').onclick=()=>{let t=0;for(const k of['ved','sten','fiber','skrot','pals'])t+=moveItem(P,bc,d.inv,cap,k,99999);toast(t?`Lade in ${t} saker`:'Inget att lägga in');invKey='';mpTouch(d);renderStore()}}
+function grid(inv,cap){let cells=[];for(const k of Object.keys(STACK)){let c=Math.max(0,inv[k]||0);while(c>0){const n=Math.min(c,STACK[k]);cells.push(`<i class="c" data-t="${k}"><span>${NAMES[k]}</span><b>${n}</b></i>`);c-=n}}
+  const used=cells.length;for(let i=used;i<cap;i++)cells.push('<i class="c e"></i>');return `<div class="sgrid">${cells.join('')}</div>`}
+$('stX').addEventListener('click',closeStore);$('store').addEventListener('click',e=>{if(e.target===$('store'))closeStore()});
+
 // ================= hud =================
 const BARS=[['Hälsa','hp','#ff4757','heart'],['Mättnad','hunger','#ff922b','food'],['Vätska','thirst','#339af0','drop'],['Ork','stam','#51cf66','run'],['Lampa','batt','#ffd43b','bolt']];
 $('bars').innerHTML=BARS.map(([n,k,c,ic])=>`<div class="bar" id="bw_${k}" title="${n}"><i id="b_${k}" style="background:${c}"></i>${ICO[ic]}</div>`).join('');
@@ -961,7 +1019,7 @@ let invKey='';
 let dayIc='';
 function hud(){
   for(const [,k] of BARS){$('b_'+k).style.width=Math.max(0,P[k])+'%';$('bw_'+k).classList.toggle('low',k!=='stam'&&k!=='batt'&&P[k]<25)}
-  if(invKey!==String(meta.d)){invKey=String(meta.d);$('gemN').textContent=meta.d}
+  const ikNow=meta.d+'|'+slotsUsed(P)+'|'+bagCap();if(invKey!==ikNow){invKey=ikNow;$('gemN').textContent=meta.d;const u=slotsUsed(P),c=bagCap();$('sackN').textContent=`Säck ${u}/${c}`;$('sackN').classList.toggle('full',u>=c)}
   const f=P.t/DAY,c=camp(),night=f>=NIGHT_AT;$('dayN').textContent='Dag '+Math.min(P.day,GOAL);
   $('tod').textContent=(night?(P.day%5===0?'Fullmåne':'Natt'):f>.45?'Skymning':'')+(P.wx==='regn'?' · regn':P.wx==='storm'?' · storm':'');
   const left=night?(1-f)*DAY:(NIGHT_AT-f)*DAY,fill=night?(1-f)/(1-NIGHT_AT):1-f/NIGHT_AT;
@@ -1122,7 +1180,7 @@ function netMsg(m){switch(m.t){
   case 'rem':{const d=objById.get(m.id);if(d){applying++;try{removeObj(d)}finally{applying--}}break}
   case 'upd':{const n=m.d,d=objById.get(n.id);if(!d){applying++;try{spawn(n)}finally{applying--}break}
     if(d.type==='camp'&&n.lvl!==d.lvl){Object.assign(d,n);applying++;try{removeObj(d,true);spawn(d)}finally{applying--}break}
-    Object.assign(d,n);refreshVis(d);break}
+    Object.assign(d,n);refreshVis(d);if(curStore===d){d._lid.rotation.x=-1.3;renderStore()}break}
   case 'kids':{const old=P.kids.slice();P.kids=m.kids;P.kidF=m.kidF;for(let i=0;i<4;i++)if(old[i]!=='home'&&m.kids[i]==='home'){SFX.kid();toast(`${KIDNAMES[i]} är hemma! (${m.by||'en vän'} räddade hen)`);gem(5,'för att '+KIDNAMES[i]+' kom hem')}
     for(const d of objs)if(d.type==='cage'&&m.kids[d.kid]!=='caged'&&!d.open){d.open=true;refreshVis(d)}break}
   case 'dmg':if(m.to===NET.id&&!P.dead){P.hp-=m.amt;hurt=m.hv||.5;SFX.hurt();SFX.bite();toast(m.msg)}break;
@@ -1358,6 +1416,7 @@ function step(dt){
     case 'camp':pr=P.ratt+P.fisk>0?'Grilla maten':`Lägg i ved (${Math.round(u.fuel)}%)`;break;case 'bench':pr='Arbetsbänk';break;
     case 'cage':pr=u.open?'Tom bur':'Öppna buren';break;case 'kid':pr=KIDNAMES[u.i];break;
     case 'fire':pr=P.ratt+P.fisk>0?'Grilla maten':`Lägg på ved (${Math.round(u.fuel)} s)`;break;case 'post':pr=u.fuel>0?`Ståfackla (${Math.round(u.fuel)} s)`:'Tänd ståfacklan (1 fiber)';break;
+    case 'store':case 'store2':pr=`Öppna lådan (${slotsUsed(u.inv||{})}/${storeCap(u)})`;break;
     case 'tent':pr='Sov i tältet';break;case 'door':pr=u.hut.closed?'Öppna dörren':'Stäng dörren';break;case 'grind':pr=u.closed?'Öppna grinden':'Stäng grinden';break;
     case 'hut':case 'stuga':pr=inHut()===u?(P.t/DAY>=.5?'Sov här':'Hemma'):`${u.type==='stuga'?'Stenstuga':'Hydda'} (${Math.round(u.hp/MAXHP[u.type]*100)}%)`;break;
     case 'wall':case 'mur':case 'spikes':pr=`Laga (${Math.round(u.hp/MAXHP[u.type]*100)}%)`;break;case 'trap':pr=u.full?'Ta bytet':'Tom snara';break;
