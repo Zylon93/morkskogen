@@ -5,7 +5,7 @@ REPO="${REPO:-https://github.com/Zylon93/morkskogen.git}"
 BRANCH="${BRANCH:-main}"
 EVERY="${UPDATE_EVERY:-120}"
 URL="$REPO"
-if [ -n "$GITHUB_TOKEN" ]; then URL="https://x-access-token:${GITHUB_TOKEN}@${REPO#https://}"; fi
+if [ -n "$GITHUB_TOKEN" ] && [ "${REPO#https://}" != "$REPO" ]; then URL="https://x-access-token:${GITHUB_TOKEN}@${REPO#https://}"; fi
 DIR=/data/repo
 rm -rf "$DIR"
 if git clone -q --depth 1 --branch "$BRANCH" "$URL" "$DIR" 2>/dev/null; then
