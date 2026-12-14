@@ -6,8 +6,9 @@ Ett tecknat 3D-överlevnadsspel för hela familjen. Håll lägerelden vid liv, r
 
 1. Skapa en ny stack i Dockhand som heter **morkskogen**.
 2. Välj att hämta den från Git-repot (privat repo: lägg in din GitHub-token). Compose-filen heter `compose.yml`.
-3. Starta stacken. Första bygget tar någon minut.
-4. Öppna `http://<serverns-ip>:8095` på mobilen eller datorn, eller `http://hemmet:8095` via Tailscale.
+3. Lägg till miljövariabeln **GITHUB_TOKEN** i stacken med samma token. Den används för att spelet ska kunna uppdatera sig självt.
+4. Starta stacken. Första bygget tar någon minut.
+5. Öppna `http://<serverns-ip>:8095` på mobilen eller datorn, eller `http://hemmet:8095` via Tailscale.
 
 ## Spela tillsammans
 
@@ -17,7 +18,9 @@ Ett tecknat 3D-överlevnadsspel för hela familjen. Håll lägerelden vid liv, r
 
 ## Uppdatera
 
-När något nytt har pushats hit: tryck **Pull & redeploy** (eller motsvarande) på stacken i Dockhand.
+Det sker av sig självt. Servern kollar GitHub var 2:a minut och hämtar nya versioner.
+Är det bara spelet som har ändrats räcker det att ladda om sidan. Ändras servern startar den om sig själv på någon sekund.
+Utan `GITHUB_TOKEN` kör stacken den version som byggdes in och uppdateras bara vid redeploy i Dockhand.
 
 ## HTTPS via Tailscale (valfritt)
 

@@ -9,4 +9,8 @@ services:
     environment:
       - TZ=Europe/Stockholm
       - MAX_PLAYERS=4
+      # Samma GitHub-token som till de andra stackarna. Behövs för att hämta uppdateringar från det privata repot.
+      - GITHUB_TOKEN=${GITHUB_TOKEN}
+      # Hur ofta servern kollar efter nya versioner (sekunder)
+      - UPDATE_EVERY=120
     restart: unless-stopped
