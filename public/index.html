@@ -1155,13 +1155,13 @@ function plist(){const l=[];if(!P.dead)l.push({id:NET.id,x:P.x,z:P.z,yaw:P.yaw,p
 function vdot(q,x,y,z){const fx=-Math.sin(q.yaw)*Math.cos(q.pitch),fy=Math.sin(q.pitch),fz=-Math.cos(q.yaw)*Math.cos(q.pitch);const dx=x-q.x,dy=y-(H(q.x,q.z)+1.65),dz=z-q.z,l=Math.hypot(dx,dy,dz)||1;return(fx*dx+fy*dy+fz*dz)/l}
 function hitPlayer(q,amt,msg,hv){if(q.local){P.hp-=amt;hurt=hv||.5;SFX.hurt();toast(msg)}else mpSend({t:'dmg',to:q.id,amt,msg,hv:hv||.5})}
 function goDown(){P.dead=true;P.lamp=false;hotKey='';
-  if(NET.on&&NET.peers.size){P.deadT=45;P.bleed=true;toast('Du ligger nere! En vän kan väcka dig med ett bandage.')}
-  else{P.deadT=10;dropHalf();toast('Du svimmade! Hälften av materialet tappades.')}SFX.lose()}
-function dropHalf(){for(const k of['ved','sten','fiber','skrot'])P[k]=Math.floor(P[k]/2)}
+  if(NET.on&&NET.peers.size){P.deadT=45;P.bleed=true;toast('Du ligger nere! En vän måste väcka dig med ett bandage, annars tappar du allt.')}
+  else{P.deadT=10;P.bleed=true;toast('Du svimmade!')}SFX.lose()}
+function dropAll(){for(const k of Object.keys(STACK))P[k]=0;P.vatten=0;hotKey='';invKey=''}
 function downedPeer(){if(!NET.on||P.dead)return null;let b=null,bd=2.6;for(const p of NET.peers.values())if(p.st&&p.st.dead){const d=Math.hypot(p.x-P.x,p.z-P.z);if(d<bd){bd=d;b=p}}return b}
 function revive(p){if(P.bandage<1)return toast(`Du behöver ett bandage för att väcka ${p.name}`);P.bandage--;hotKey='';invKey='';
   mpSend({t:'rev',to:p.id,hp:isC('lakare')?70:45});p.st.dead=false;SFX.craft();poof(p.x,H(p.x,p.z)+.6,p.z,0x7dff7a,12);toast(`Du väckte ${p.name}!`);P.st.vackt=(P.st.vackt||0)+1;if(P.st.vackt===1||P.st.vackt%5===0)gem(2,'räddade en vän')}
-function respawn(){if(P.bleed){dropHalf();P.bleed=false;toast('Ingen hann fram… hälften av materialet tappades.')}P.dead=false;P.hp=50;P.hunger=Math.max(P.hunger,40);P.thirst=Math.max(P.thirst,40);const a=R()*6.28;P.x=Math.cos(a)*4;P.z=Math.sin(a)*4;toast('Du vaknar vid lägerelden')}
+function respawn(){if(P.bleed){dropAll();P.bleed=false;setTimeout(()=>toast('Ingen hann fram… du tappade allt i säcken.'),1600)}P.dead=false;P.hp=50;P.hunger=Math.max(P.hunger,40);P.thirst=Math.max(P.thirst,40);const a=R()*6.28;P.x=Math.cos(a)*4;P.z=Math.sin(a)*4;toast('Du vaknar vid lägerelden')}
 function makePlayer(i,name){const g=new THREE.Group(),col=M(PCOL[i%4]);
   const body=cyl(.28,.34,.95,col,10);body.position.y=1;g.add(body);const legs=[];for(const s of[-1,1]){const l=cyl(.1,.1,.55,M(0x3b4a7a),6);l.position.set(s*.13,.28,0);g.add(l);legs.push(l);const a=cyl(.08,.08,.7,col,6);a.position.set(s*.38,1.05,0);a.rotation.z=s*.15;g.add(a)}
   const head=sph(.27,mSkin,12,9);head.position.y=1.75;g.add(head);const hat=cyl(.3,.3,.12,col,12);hat.position.y=1.97;g.add(hat);
@@ -1267,7 +1267,7 @@ function step(dt){
   P.stam=clamp(P.stam+(run?-18*(isC('spejare')?.6:1):moving?6:14)*dt,0,100);
   const sp=(run?7:4.5)*dt*(isC('spejare')?1.15:1)*(inPond(P.x,P.z,-1.5)?.6:1),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
   const nx=P.x+(-sy*mz+cy*mx2)*sp,nz=P.z+(-cy*mz-sy*mx2)*sp;
-  if(P.dead){P.deadT-=dt;if(P.deadT<=0)respawn();else if((P.deadT*10|0)%10===0)toast((P.bleed?'Väntar på hjälp… vaknar själv vid elden om ':'Du svimmade… vaknar om ')+Math.ceil(P.deadT)+' s')}
+  if(P.dead){P.deadT-=dt;if(P.deadT<=0)respawn();else if((P.deadT*10|0)%10===0)toast((NET.peers.size?'Väntar på hjälp… annars tappar du allt om ':'Du svimmade… vaknar om ')+Math.ceil(P.deadT)+' s')}
   else if(Math.hypot(nx,nz)<88){if(!wallAt(nx,nz,.45)){P.x=nx;P.z=nz}else if(!wallAt(nx,P.z,.45))P.x=nx;else if(!wallAt(P.x,nz,.45))P.z=nz}
   if(lastPos)P.st.km+=Math.hypot(P.x-lastPos[0],P.z-lastPos[1])/1000;lastPos=[P.x,P.z];
   const gh=H(P.x,P.z),bob=moving?Math.sin(now/(run?85:120))*(run?.08:.05):0;
