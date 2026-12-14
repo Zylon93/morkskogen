@@ -1,0 +1,147 @@
+// Mörkskogen – spelserver för flerspelarläge.
+// Skickar ut spelet (public/) och reläar meddelanden mellan spelarna över WebSocket.
+// Inga beroenden: kör med `node server.js`.
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const PORT = +process.env.PORT || 8095;
+const MAX_PLAYERS = +process.env.MAX_PLAYERS || 4;
+const PUB = path.join(__dirname, 'public');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
+
+// ---------- static files ----------
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent((req.url || '/').split('?')[0]);
+  if (p === '/') p = '/index.html';
+  if (p === '/health') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ ok: true, players: players().length, host: hostName() })); }
+  const file = path.join(PUB, path.normalize(p));
+  if (!file.startsWith(PUB)) { res.writeHead(403); return res.end(); }
+  fs.readFile(file, (err, buf) => {
+    if (err) { res.writeHead(404); return res.end('Hittades inte'); }
+    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache' });
+    res.end(buf);
+  });
+});
+
+// ---------- websocket ----------
+server.on('upgrade', (req, sock) => {
+  if ((req.url || '').split('?')[0] !== '/ws' || !req.headers['sec-websocket-key']) { sock.destroy(); return; }
+  const accept = crypto.createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
+  sock.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n\r\n');
+  sock.setNoDelay(true);
+  addClient(sock);
+});
+
+function frame(str, opcode = 1) {
+  const data = Buffer.from(str);
+  const len = data.length;
+  let head;
+  if (len < 126) { head = Buffer.alloc(2); head[1] = len; }
+  else if (len < 65536) { head = Buffer.alloc(4); head[1] = 126; head.writeUInt16BE(len, 2); }
+  else { head = Buffer.alloc(10); head[1] = 127; head.writeBigUInt64BE(BigInt(len), 2); }
+  head[0] = 0x80 | opcode;
+  return Buffer.concat([head, data]);
+}
+
+const clients = new Map();
+let nextId = 1, hostId = null, roomDay = 1;
+
+function addClient(sock) {
+  const c = { id: 'p' + (nextId++), sock, buf: Buffer.alloc(0), parts: [], name: 'Spelare', inGame: false, alive: true };
+  clients.set(c.id, c);
+  sock.on('data', d => onData(c, d));
+  sock.on('close', () => drop(c));
+  sock.on('error', () => drop(c));
+  send(c, { t: 'hi', id: c.id, room: roomInfo(), max: MAX_PLAYERS });
+}
+
+function onData(c, chunk) {
+  c.buf = Buffer.concat([c.buf, chunk]);
+  while (c.buf.length >= 2) {
+    const b0 = c.buf[0], b1 = c.buf[1], op = b0 & 15, fin = !!(b0 & 0x80), masked = !!(b1 & 0x80);
+    let len = b1 & 127, off = 2;
+    if (len === 126) { if (c.buf.length < 4) return; len = c.buf.readUInt16BE(2); off = 4; }
+    else if (len === 127) { if (c.buf.length < 10) return; len = Number(c.buf.readBigUInt64BE(2)); off = 10; }
+    if (len > 8 * 1024 * 1024) { c.sock.destroy(); return; }
+    const need = off + (masked ? 4 : 0) + len;
+    if (c.buf.length < need) return;
+    let payload = c.buf.subarray(off + (masked ? 4 : 0), need);
+    if (masked) { const mask = c.buf.subarray(off, off + 4); payload = Buffer.from(payload); for (let i = 0; i < payload.length; i++) payload[i] ^= mask[i & 3]; }
+    c.buf = c.buf.subarray(need);
+    if (op === 8) { try { c.sock.end(frame('', 8)); } catch (e) {} drop(c); return; }
+    if (op === 9) { try { c.sock.write(frame(payload, 10)); } catch (e) {} continue; }
+    if (op === 10) continue;
+    if (op === 1 || op === 2 || op === 0) {
+      c.parts.push(Buffer.from(payload));
+      if (!fin) continue;
+      const text = Buffer.concat(c.parts).toString('utf8'); c.parts = [];
+      let msg; try { msg = JSON.parse(text); } catch (e) { continue; }
+      if (msg && typeof msg === 'object') onMsg(c, msg);
+    }
+  }
+}
+
+function send(c, obj) { if (!c || c.sock.destroyed) return; try { c.sock.write(frame(JSON.stringify(obj))); } catch (e) {} }
+const players = () => [...clients.values()].filter(x => x.inGame);
+const hostName = () => (hostId && clients.get(hostId) ? clients.get(hostId).name : null);
+function roomInfo() { const h = hostId && clients.get(hostId); return h ? { host: h.name, day: roomDay, n: players().length, names: players().map(p => p.name) } : null; }
+function lobbyAll() { const r = roomInfo(); for (const c of clients.values()) if (!c.inGame) send(c, { t: 'lobby', room: r }); }
+function toGame(obj, except) { for (const c of players()) if (c !== except) send(c, obj); }
+
+function onMsg(c, m) {
+  switch (m.t) {
+    case 'name': c.name = String(m.name || 'Spelare').slice(0, 16); return;
+    case 'host':
+      if (hostId && clients.has(hostId)) return send(c, { t: 'hostfail', room: roomInfo() });
+      hostId = c.id; c.inGame = true; roomDay = +m.day || 1;
+      send(c, { t: 'hostok' }); lobbyAll(); log(c.name + ' startade en skog');
+      return;
+    case 'join': {
+      const h = hostId && clients.get(hostId);
+      if (!h) return send(c, { t: 'joinfail', why: 'Ingen skog är igång.' });
+      if (players().length >= MAX_PLAYERS) return send(c, { t: 'joinfail', why: 'Skogen är full.' });
+      c.inGame = true;
+      send(c, { t: 'peers', list: players().filter(p => p !== c).map(p => ({ id: p.id, name: p.name })) });
+      toGame({ t: 'peer', id: c.id, name: c.name }, c);
+      send(h, { t: 'join', from: c.id, name: c.name });
+      lobbyAll(); log(c.name + ' gick med');
+      return;
+    }
+    case 'day': if (c.id === hostId) { roomDay = +m.day || roomDay; lobbyAll(); } return;
+    case 'leave': leaveGame(c); return;
+    default:
+      if (!c.inGame) return;
+      m.from = c.id;
+      if (m.to) { const d = clients.get(m.to); if (d && d.inGame) send(d, m); }
+      else toGame(m, c);
+  }
+}
+
+function leaveGame(c) {
+  if (!c.inGame) return;
+  c.inGame = false;
+  toGame({ t: 'left', id: c.id, name: c.name });
+  if (hostId === c.id) {
+    const next = players()[0];
+    hostId = next ? next.id : null;
+    if (next) { toGame({ t: 'newhost', id: next.id, name: next.name }); log(next.name + ' tar över som värd'); }
+    else log('Skogen är tom');
+  }
+  lobbyAll();
+}
+
+function drop(c) {
+  if (!clients.has(c.id)) return;
+  leaveGame(c);
+  clients.delete(c.id);
+  try { c.sock.destroy(); } catch (e) {}
+}
+
+// keep idle connections alive through proxies
+setInterval(() => { for (const c of clients.values()) { try { c.sock.write(frame('', 9)); } catch (e) {} } }, 25000);
+
+function log(s) { console.log(new Date().toISOString().slice(11, 19) + ' ' + s); }
+server.listen(PORT, () => log('Mörkskogen kör på port ' + PORT));

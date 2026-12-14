@@ -1,0 +1,12 @@
+services:
+  morkskogen:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: morkskogen
+    ports:
+      - "8095:8095"
+    environment:
+      - TZ=Europe/Stockholm
+      - MAX_PLAYERS=4
+    restart: unless-stopped

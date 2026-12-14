@@ -1,0 +1,34 @@
+# Mörkskogen
+
+Ett tecknat 3D-överlevnadsspel för hela familjen. Håll lägerelden vid liv, rädda de fyra barnen och klara 99 nätter, ensam eller upp till fyra tillsammans.
+
+## Installera i Dockhand
+
+1. Skapa en ny stack i Dockhand som heter **morkskogen**.
+2. Välj att hämta den från Git-repot (privat repo: lägg in din GitHub-token). Compose-filen heter `compose.yml`.
+3. Starta stacken. Första bygget tar någon minut.
+4. Öppna `http://<serverns-ip>:8095` på mobilen eller datorn, eller `http://hemmet:8095` via Tailscale.
+
+## Spela tillsammans
+
+- Den som först trycker **Gå in i skogen** (eller **Fortsätt**) blir värd. Värdens skog sparas på värdens enhet.
+- De andra öppnar samma adress, skriver sitt namn och trycker **Gå med**.
+- Lämnar värden tar nästa spelare över automatiskt. Den som kommer sent kan gå med mitt i.
+
+## Uppdatera
+
+När något nytt har pushats hit: tryck **Pull & redeploy** (eller motsvarande) på stacken i Dockhand.
+
+## HTTPS via Tailscale (valfritt)
+
+```sh
+docker exec tailscale tailscale serve --bg --https=8095 http://127.0.0.1:8095
+```
+
+Spelet byter automatiskt till säker anslutning (wss) när det öppnas över https.
+
+## Bra att veta
+
+- Servern har inga beroenden, bara Node.js. `GET /health` visar antal spelare och vem som är värd.
+- Klasser, diamanter och rekord sparas per webbläsare.
+- Ingen inloggning: exponera inte porten mot internet, använd hemmanätverket eller Tailscale.
