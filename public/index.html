@@ -317,7 +317,7 @@ const CLASSES=[
  {id:'vakt',n:'Lägervakten',p:30,d:'Lägerelden börjar på nivå 2 och brinner 35 % långsammare.'},
  {id:'mek',n:'Mekanikern',p:35,d:'Arbetsbänken börjar på nivå 2. Får 50 % mer skrot.'},
  {id:'ljus',n:'Ljusbäraren',p:40,d:'Ficklampan drar halva batteriet och skrämmer väsendet dubbelt så fort. Börjar med 3 batterier.'},
- {id:'spejare',n:'Spejaren',p:45,d:'Springer 15 % fortare med mer ork. Vet var alla burar finns från start.'},
+ {id:'spejare',n:'Spejaren',p:45,d:'Springer 15 % fortare med mer ork. Börjar med karta och vet var alla burar finns.'},
  {id:'lakare',n:'Läkaren',p:50,d:'Läker 60 % snabbare och bandage ger 50 hälsa. Börjar med 3 bandage.'}];
 const KIDNAMES=['Lisa','Omar','Elsa','Noah'],KIDCOL=[0xff5d8f,0x3fa9f5,0xffd23f,0x7ed957];
 const RLV=[0,11,15,19,23,28];
@@ -550,7 +550,7 @@ function inHut(){for(const d of objs){if(!HUTS[d.type]||Math.abs(d.x-P.x)>3.2||M
 // ================= player =================
 const P={x:START[0],z:START[1],yaw:0,pitch:-.05,hp:100,hunger:90,thirst:90,stam:100,batt:100,lamp:false,
   ved:0,sten:0,fiber:0,skrot:0,pals:0,pilar:0,gryta:0,bar:2,ratt:0,fisk:0,stekt:0,vatten:0,bandage:0,batteri:1,
-  tools:{},equip:'hand',day:1,t:10,wx:'klart',hints:{},kids:['caged','caged','caged','caged'],kidF:[null,null,null,null],seen:{},
+  kv:1,tools:{},equip:'hand',day:1,t:10,wx:'klart',hints:{},kids:['caged','caged','caged','caged'],kidF:[null,null,null,null],seen:{},
   st:{trad:0,vargar:0,alfa:0,grillat:0,km:0,kistor:0,fisk:0,skrot:0,bjornar:0}};
 const isC=id=>P.cls===id;
 function gem(n,why){meta.d+=n;saveMeta();P.gems=(P.gems||0)+n;invKey='';setTimeout(()=>alive&&toast(`+${n} ◆ ${why}`),1100)}
@@ -740,6 +740,7 @@ let cd=0;
 function use(){
   if(place)return confirmPlace();
   if(fishS)return reel();
+  {const dp=downedPeer();if(dp){if(cd>0)return;cd=.5;return revive(dp)}}
   if(cd>0)return;cd=.35;swing=.3;
   const u=target();
   if(P.equip==='bage'&&(!u||u.type==='wolf'||u.type==='rabbit')){cd=.7;return shoot()}
@@ -874,6 +875,7 @@ const RECIPES=[
  {g:'Verktyg',id:'spo',n:'Fiskespö',d:'Fiska i sjöarna. Tryck när det nappar!',c:{ved:3,fiber:5},tool:1,b:1},
  {g:'Verktyg',id:'skal',n:'Träskål',d:'Bär 3 klunkar vatten.',c:{ved:2,fiber:1},tool:1,b:1},
  {g:'Verktyg',id:'bage',n:'Pilbåge',d:'Skjut vargar, björnar och kaniner på avstånd. Kräver pilar.',c:{ved:6,fiber:8,pals:1},tool:1,b:2},
+ {g:'Verktyg',id:'karta',n:'Karta',d:'Ritar upp skogen. Låser upp minikartan och den stora kartan (M).',c:{fiber:5,ved:3,skrot:2},tool:1,b:1},
  {g:'Verktyg',id:'sack2',n:'Läderryggsäck',d:'20 platser i säcken i stället för 10.',c:{pals:4,fiber:10},tool:1,b:1},
  {g:'Verktyg',id:'sack3',n:'Stor packning',d:'30 platser i säcken.',c:{pals:8,fiber:12,skrot:6},tool:1,b:2,need:'sack2'},
  {g:'Verktyg',id:'rock',n:'Pälsrock',d:'Halverar kylan och tar 30 % av vargbetten.',c:{pals:6,fiber:6},tool:1,b:2},
@@ -1032,7 +1034,7 @@ const mkV=new THREE.Vector3();
 function updMarks(){const list=[],c=camp(),dc=Math.hypot(P.x,P.z);
   if(dc>Math.max(8,safeR()-2))list.push({x:0,y:H(0,0)+3.2,z:0,ico:'fire',t:Math.round(dc)+' m',low:c.fuel<25});
   for(const d of objs)if(d.type==='cage'&&!d.open&&P.seen[d.kid])list.push({x:d.x,y:H(d.x,d.z)+3,z:d.z,ico:'cage',t:KIDNAMES[d.kid]+' · '+Math.round(Math.hypot(d.x-P.x,d.z-P.z))+' m'});
-  for(const p of NET.peers.values())if(p.st&&!p.st.dead)list.push({x:p.x,y:H(p.x,p.z)+2.5,z:p.z,ico:p.sayT>0?'chat':null,t:p.sayT>0?p.name+': '+p.say:p.name});
+  for(const p of NET.peers.values())if(p.st&&p.st.dead)list.push({x:p.x,y:H(p.x,p.z)+1.4,z:p.z,ico:'band',t:p.name+' behöver hjälp!',low:true});else if(p.st)list.push({x:p.x,y:H(p.x,p.z)+2.5,z:p.z,ico:p.sayT>0?'chat':null,t:p.sayT>0?p.name+': '+p.say:p.name});
   const bx=$('marks');while(bx.children.length<list.length){const e=document.createElement('div');e.className='mk';bx.appendChild(e)}
   camera.updateMatrixWorld();
   [...bx.children].forEach((e,i)=>{const m=list[i];if(!m){e.style.display='none';return}e.style.display='';
@@ -1048,7 +1050,7 @@ function drawMapBase(){const c=mapBase.getContext('2d'),img=c.createImageData(20
   c.putImageData(img,0,0)}
 let mapT=0;
 let mapOpen=false,bigT=0;
-function toggleMap(){if(!alive||!$('ov').hidden)return;if(!$('bag').hidden)toggleBag();mapOpen=!mapOpen;$('bigmap').hidden=!mapOpen;
+function toggleMap(){if(!alive||!$('ov').hidden)return;if(!mapOpen&&!P.tools.karta)return toast('Du har ingen karta. Tillverka en vid arbetsbänken.');if(!$('bag').hidden)toggleBag();mapOpen=!mapOpen;$('bigmap').hidden=!mapOpen;
   if(mapOpen){try{document.exitPointerLock()}catch(_){}joyId=null;lookId=null;joy={x:0,y:0};$('knob').style.display='none';drawBig()}}
 function drawBig(){const C=$('bigC'),g=C.getContext('2d'),W=C.width,s2=W/190;
   g.clearRect(0,0,W,W);g.fillStyle='#1e3a1e';g.fillRect(0,0,W,W);g.save();g.translate(W/2,W/2);g.scale(s2,s2);
@@ -1071,6 +1073,9 @@ function drawBig(){const C=$('bigC'),g=C.getContext('2d'),W=C.width,s2=W/190;
 }
 function drawMap(){
   const W=208,s=W/70;
+  if(!P.tools.karta){mx.clearRect(0,0,W,W);mx.fillStyle='#1b2a1e';mx.beginPath();mx.arc(W/2,W/2,W/2,0,7);mx.fill();
+    mx.fillStyle='rgba(255,255,255,.75)';mx.font='bold 26px system-ui';mx.textAlign='center';mx.textBaseline='middle';mx.fillText('Ingen',W/2,W/2-14);mx.fillText('karta',W/2,W/2+16);
+    mx.fillStyle='#ffb347';mx.font='bold 22px system-ui';mx.fillText('N',W/2+Math.sin(P.yaw)*(W/2-16),W/2-Math.cos(P.yaw)*(W/2-16));return}
   mx.save();mx.clearRect(0,0,W,W);mx.beginPath();mx.arc(W/2,W/2,W/2,0,7);mx.clip();mx.fillStyle='#1e3a1e';mx.fillRect(0,0,W,W);
   mx.translate(W/2,W/2);mx.rotate(P.yaw);mx.scale(s,s);mx.translate(-P.x,-P.z);
   mx.drawImage(mapBase,-100,-100,200,200);
@@ -1149,8 +1154,14 @@ function plist(){const l=[];if(!P.dead)l.push({id:NET.id,x:P.x,z:P.z,yaw:P.yaw,p
   for(const p of NET.peers.values())if(p.st&&!p.st.dead)l.push({id:p.id,x:p.x,z:p.z,yaw:p.st.yaw||0,pitch:p.st.pitch||0,lamp:!!p.st.lamp,strong:!!p.st.strong,rock:!!p.st.rock,ljus:!!p.st.ljus,local:0});return l}
 function vdot(q,x,y,z){const fx=-Math.sin(q.yaw)*Math.cos(q.pitch),fy=Math.sin(q.pitch),fz=-Math.cos(q.yaw)*Math.cos(q.pitch);const dx=x-q.x,dy=y-(H(q.x,q.z)+1.65),dz=z-q.z,l=Math.hypot(dx,dy,dz)||1;return(fx*dx+fy*dy+fz*dz)/l}
 function hitPlayer(q,amt,msg,hv){if(q.local){P.hp-=amt;hurt=hv||.5;SFX.hurt();toast(msg)}else mpSend({t:'dmg',to:q.id,amt,msg,hv:hv||.5})}
-function goDown(){P.dead=true;P.deadT=10;P.lamp=false;hotKey='';for(const k of['ved','sten','fiber','skrot'])P[k]=Math.floor(P[k]/2);toast('Du svimmade! Hälften av materialet tappades.');SFX.lose()}
-function respawn(){P.dead=false;P.hp=50;P.hunger=Math.max(P.hunger,40);P.thirst=Math.max(P.thirst,40);const a=R()*6.28;P.x=Math.cos(a)*4;P.z=Math.sin(a)*4;toast('Du vaknar vid lägerelden')}
+function goDown(){P.dead=true;P.lamp=false;hotKey='';
+  if(NET.on&&NET.peers.size){P.deadT=45;P.bleed=true;toast('Du ligger nere! En vän kan väcka dig med ett bandage.')}
+  else{P.deadT=10;dropHalf();toast('Du svimmade! Hälften av materialet tappades.')}SFX.lose()}
+function dropHalf(){for(const k of['ved','sten','fiber','skrot'])P[k]=Math.floor(P[k]/2)}
+function downedPeer(){if(!NET.on||P.dead)return null;let b=null,bd=2.6;for(const p of NET.peers.values())if(p.st&&p.st.dead){const d=Math.hypot(p.x-P.x,p.z-P.z);if(d<bd){bd=d;b=p}}return b}
+function revive(p){if(P.bandage<1)return toast(`Du behöver ett bandage för att väcka ${p.name}`);P.bandage--;hotKey='';invKey='';
+  mpSend({t:'rev',to:p.id,hp:isC('lakare')?70:45});p.st.dead=false;SFX.craft();poof(p.x,H(p.x,p.z)+.6,p.z,0x7dff7a,12);toast(`Du väckte ${p.name}!`);P.st.vackt=(P.st.vackt||0)+1;if(P.st.vackt===1||P.st.vackt%5===0)gem(2,'räddade en vän')}
+function respawn(){if(P.bleed){dropHalf();P.bleed=false;toast('Ingen hann fram… hälften av materialet tappades.')}P.dead=false;P.hp=50;P.hunger=Math.max(P.hunger,40);P.thirst=Math.max(P.thirst,40);const a=R()*6.28;P.x=Math.cos(a)*4;P.z=Math.sin(a)*4;toast('Du vaknar vid lägerelden')}
 function makePlayer(i,name){const g=new THREE.Group(),col=M(PCOL[i%4]);
   const body=cyl(.28,.34,.95,col,10);body.position.y=1;g.add(body);const legs=[];for(const s of[-1,1]){const l=cyl(.1,.1,.55,M(0x3b4a7a),6);l.position.set(s*.13,.28,0);g.add(l);legs.push(l);const a=cyl(.08,.08,.7,col,6);a.position.set(s*.38,1.05,0);a.rotation.z=s*.15;g.add(a)}
   const head=sph(.27,mSkin,12,9);head.position.y=1.75;g.add(head);const hat=cyl(.3,.3,.12,col,12);hat.position.y=1.97;g.add(hat);
@@ -1183,6 +1194,7 @@ function netMsg(m){switch(m.t){
     Object.assign(d,n);refreshVis(d);if(curStore===d){d._lid.rotation.x=-1.3;renderStore()}break}
   case 'kids':{const old=P.kids.slice();P.kids=m.kids;P.kidF=m.kidF;for(let i=0;i<4;i++)if(old[i]!=='home'&&m.kids[i]==='home'){SFX.kid();toast(`${KIDNAMES[i]} är hemma! (${m.by||'en vän'} räddade hen)`);gem(5,'för att '+KIDNAMES[i]+' kom hem')}
     for(const d of objs)if(d.type==='cage'&&m.kids[d.kid]!=='caged'&&!d.open){d.open=true;refreshVis(d)}break}
+  case 'rev':if(m.to===NET.id&&P.dead){const p=NET.peers.get(m.from);P.dead=false;P.bleed=false;P.hp=m.hp||45;P.hunger=Math.max(P.hunger,30);P.thirst=Math.max(P.thirst,30);hurt=0;SFX.craft();toast(`${p?p.name:'En vän'} väckte dig!`)}break;
   case 'dmg':if(m.to===NET.id&&!P.dead){P.hp-=m.amt;hurt=m.hv||.5;SFX.hurt();SFX.bite();toast(m.msg)}break;
   case 'hitw':{if(!NET.host)break;const w=wolves.find(x=>x.id===m.id);if(!w)break;w.hp-=m.dmg;w.hit=.3;w.aggro=true;bounce(w._m);w.x+=m.kx*1.2;w.z+=m.kz*1.2;
     if(w.hp<=0){poof(w.x,H(w.x,w.z)+.8,w.z,w.alpha?0xffffff:0x6f7685,12);removeWolf(w);mpSend({t:'wdie',id:w.id,killer:m.from,alpha:w.alpha?1:0,bear:w.bear?1:0})}break}
@@ -1211,7 +1223,7 @@ function clientDawn(was){warned=false;gem((P.day-1)%5===0?3:1,(P.day-1)%5===0?'f
 function netTick(dt,now){if(!NET.on){document.body.classList.remove('mp');return}
   document.body.classList.toggle('mp',NET.on);
   for(const p of NET.peers.values()){if(p.sayT>0)p.sayT-=dt;const k=Math.min(1,dt*10);p.x+=(p.tx-p.x)*k;p.z+=(p.tz-p.z)*k;const st=p.st||{};
-    p.g.visible=!st.dead;p.g.position.set(p.x,H(p.x,p.z),p.z);p.g.rotation.y=st.yaw||0;const mv=Math.hypot(p.tx-p.x,p.tz-p.z)>.05;p.legs.forEach((l,j)=>l.rotation.x=mv?Math.sin(now/90+j*3)*.6:0);p.sl.intensity=st.lamp?(st.strong?3:2.2):0}
+    p.g.visible=true;p.g.position.set(p.x,H(p.x,p.z)+(st.dead?.3:0),p.z);p.g.rotation.y=st.yaw||0;p.g.rotation.z=st.dead?1.5:0;const mv=Math.hypot(p.tx-p.x,p.tz-p.z)>.05;p.legs.forEach((l,j)=>l.rotation.x=mv?Math.sin(now/90+j*3)*.6:0);p.sl.intensity=st.lamp?(st.strong?3:2.2):0}
   NET.sendT-=dt;if(NET.sendT<=0){NET.sendT=1/12;mpSend({t:'p',x:+P.x.toFixed(2),z:+P.z.toFixed(2),yaw:+P.yaw.toFixed(3),pitch:+P.pitch.toFixed(3),lamp:P.lamp&&P.batt>0,strong:!!P.tools.lampa2,rock:!!P.tools.rock,ljus:isC('ljus'),hp:Math.round(P.hp),dead:!!P.dead})}
   if(NET.host){NET.entT-=dt;if(NET.entT<=0){NET.entT=.1;const c=camp();
     mpSend({t:'ent',tt:+P.t.toFixed(2),day:P.day,wx:P.wx,fuel:+c.fuel.toFixed(2),w:wolves.map(w=>[w.id,+w.x.toFixed(2),+w.z.toFixed(2),+(w.face||0).toFixed(2),w.alpha?1:0,w.hit>0?1:0,w._mv?1:0,w.bear?1:0]),m:mon?[+mon.x.toFixed(2),+mon.z.toFixed(2),+(mon.face||0).toFixed(2),mon.flee>0?1:0,mon.lit>0?1:0]:null})}}}
@@ -1255,7 +1267,7 @@ function step(dt){
   P.stam=clamp(P.stam+(run?-18*(isC('spejare')?.6:1):moving?6:14)*dt,0,100);
   const sp=(run?7:4.5)*dt*(isC('spejare')?1.15:1)*(inPond(P.x,P.z,-1.5)?.6:1),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
   const nx=P.x+(-sy*mz+cy*mx2)*sp,nz=P.z+(-cy*mz-sy*mx2)*sp;
-  if(P.dead){P.deadT-=dt;if(P.deadT<=0)respawn();else if((P.deadT*10|0)%10===0)toast('Du svimmade… vaknar om '+Math.ceil(P.deadT)+' s')}
+  if(P.dead){P.deadT-=dt;if(P.deadT<=0)respawn();else if((P.deadT*10|0)%10===0)toast((P.bleed?'Väntar på hjälp… vaknar själv vid elden om ':'Du svimmade… vaknar om ')+Math.ceil(P.deadT)+' s')}
   else if(Math.hypot(nx,nz)<88){if(!wallAt(nx,nz,.45)){P.x=nx;P.z=nz}else if(!wallAt(nx,P.z,.45))P.x=nx;else if(!wallAt(P.x,nz,.45))P.z=nz}
   if(lastPos)P.st.km+=Math.hypot(P.x-lastPos[0],P.z-lastPos[1])/1000;lastPos=[P.x,P.z];
   const gh=H(P.x,P.z),bob=moving?Math.sin(now/(run?85:120))*(run?.08:.05):0;
@@ -1426,6 +1438,7 @@ function step(dt){
   else if(nearPond())pr=P.tools.skal&&P.vatten<3?'Fyll skålen':'Drick vatten';
   if(fishS&&!place)pr=fishS.ph==='bite'?'NAPP! Dra upp!':'Väntar på napp…';
   if(place)pr=placeSpot().ok?'Placera här':'Kan inte bygga här';
+  {const dp=downedPeer();if(dp&&!place)pr=P.bandage>0?`Väck ${dp.name} (1 bandage)`:`${dp.name} behöver ett bandage`}
   const pe=$('prompt');pe.style.display=pr?'block':'none';pe.textContent=pr+(touch||!pr?'':' [E]');
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0}
   if(hintT>0){hintT-=dt;if(hintT<=0)$('hint').style.opacity=0}
@@ -1460,11 +1473,11 @@ function goFull(msgEl){const el=document.documentElement,f=el.requestFullscreen|
 function startGame(saved,snap){
   auInit();try{AU.ctx&&AU.ctx.resume()}catch(e){}
   const fresh=()=>{P.cls=meta.own.includes(meta.sel)?meta.sel:'vandrare';P.gems=0;P.runT=false;
-    if(isC('hugg'))P.tools.yxa=1;if(isC('jagare'))P.tools.spjut=1;if(isC('ljus'))P.batteri=3;if(isC('lakare'))P.bandage=3;if(isC('spejare'))P.seen={0:1,1:1,2:1,3:1};
+    if(isC('hugg'))P.tools.yxa=1;if(isC('jagare'))P.tools.spjut=1;if(isC('ljus'))P.batteri=3;if(isC('lakare'))P.bandage=3;if(isC('spejare')){P.seen={0:1,1:1,2:1,3:1};P.tools.karta=1}
     if(P.tools.yxa)P.equip='yxa';if(P.tools.spjut)P.equip='spjut'};
   if(snap){NET.on=true;NET.host=false;SEED=snap.seed;fresh();P.day=snap.day;P.t=snap.tt;P.wx=snap.wx;P.kids=snap.kids;P.kidF=snap.kidF||[null,null,null,null];P.seen=Object.assign(P.seen||{},snap.seen||{});
     const a=R()*6.28;P.x=Math.cos(a)*5;P.z=Math.sin(a)*5}
-  else if(saved){SEED=saved.seed;Object.assign(P,saved.P);P.st=Object.assign({trad:0,vargar:0,alfa:0,grillat:0,km:0,kistor:0,fisk:0,skrot:0,bjornar:0},P.st);P.pilar=P.pilar||0;P.gryta=P.gryta||0;P.dead=false}
+  else if(saved){SEED=saved.seed;Object.assign(P,saved.P);if(!saved.P.kv)P.tools.karta=1;P.st=Object.assign({trad:0,vargar:0,alfa:0,grillat:0,km:0,kistor:0,fisk:0,skrot:0,bjornar:0},P.st);P.pilar=P.pilar||0;P.gryta=P.gryta||0;P.dead=false}
   else{SEED=(R()*1e9)|0;fresh()}
   if(!P.kidF)P.kidF=[null,null,null,null];
   buildWorld();
