@@ -342,6 +342,8 @@ const gradTex=(()=>{const t=new THREE.DataTexture(new Uint8Array([110,110,110,25
 const _hsl={};function nat(c){const k=new THREE.Color(c);k.getHSL(_hsl);return k.setHSL(_hsl.h,_hsl.s*.6,_hsl.l*.8)}
 const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:nat(c),roughness:.88,metalness:0},o||{}));
 const MB=c=>new THREE.MeshBasicMaterial({color:c});
+const FM=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false});
+let _glow=null;function glowTex(){if(_glow)return _glow;const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d');if(x){const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,200,120,1)');g.addColorStop(.35,'rgba(255,120,40,.45)');g.addColorStop(1,'rgba(255,80,20,0)');x.fillStyle=g;x.fillRect(0,0,64,64)}_glow=new THREE.CanvasTexture(cv);return _glow}
 const INK=0x1b1530;
 const mInk=new THREE.MeshBasicMaterial({color:INK,side:THREE.BackSide}),mInkV=new THREE.MeshBasicMaterial({color:INK,side:THREE.BackSide,fog:false}),
   mInkW=new THREE.MeshBasicMaterial({color:0x2a1a10,side:THREE.BackSide}),mInkMon=new THREE.MeshBasicMaterial({color:0xd9d2ff,side:THREE.BackSide}),mInkC=new THREE.MeshBasicMaterial({color:0x6d7fa8,side:THREE.BackSide,fog:false});
@@ -352,7 +354,7 @@ setInk(false);
 const mTrunk=M(0x5a3d2a,{roughness:1}),mPine=M(0x1d5a2e),mPine2=M(0x24683a),mLeaf=M(0x3f8a3c),mRock=M(0x8a8a86,{roughness:1}),mBush=M(0x2f8f3a),mBerry=M(0xff3b5c),mGrass=M(0x6f8a3a,{side:THREE.DoubleSide}),
   mChest=M(0xc0712f),mBand=M(0xffc53d),mTent=M(0x7a7a4a),mTent2=M(0x5a5a36),mLog=M(0xa86a35),mPlank=M(0xd99a55),mPlankD=M(0x8f5a2b),mRoof=M(0xe0482b),
   mStoneW=M(0xbfc6d6),mRoofS=M(0x4a5f9a),mDoor=M(0x9b5e2e),mGlass=M(0x8fb0c0,{roughness:.1,metalness:.5,transparent:true,opacity:.6}),mRust=M(0xb5652e,{metalness:.35,roughness:.75}),mRust2=M(0x8a4a22,{metalness:.35,roughness:.8}),mTire=M(0x2b2b33),mWaterB=M(0x3a6f86,{transparent:true,opacity:.85,roughness:.1,metalness:.3}),
-  mFlame=MB(0xff8a1f),mFlame2=MB(0xffe14d),mFlame0=MB(0xff3b1f),mWolf=M(0x6f7685),mWolfD=M(0x4a505c),mAlpha=M(0xdfe3ea),mWEye=MB(0xffd23f),mAEye=MB(0xff2a4a),
+  mFlame=FM(0xff7a1a,.75),mFlame2=FM(0xffd25a,.9),mFlame0=FM(0xd8320f,.6),mWolf=M(0x6f7685),mWolfD=M(0x4a505c),mAlpha=M(0xdfe3ea),mWEye=MB(0xffd23f),mAEye=MB(0xff2a4a),
   mMon=M(0x2a2233),mSkull=M(0xe8e2d0),mAntler=M(0xcbb79a),mMonEye=MB(0xffffff),mSkin=M(0xf0c08a),mHair=M(0x5a3a1a),mBlack=MB(0x1b1530),mEyeW=MB(0xffffff),
   mRabbit=M(0xd9b38c),mWhite=M(0xfffaf0),mPink=M(0xff8fb1),mBob=M(0xff3b3b),mRope=M(0xe0c48a);
 const mGemC=M(0x2b6fd6),mGem=MB(0x6ff3ff);
@@ -481,7 +483,13 @@ const BUILD={
   camp(d){if(d.lvl==null)d.lvl=1;if(d.fuel==null)d.fuel=70;const g=new THREE.Group();
     for(let i=0;i<10;i++){const s=new THREE.Mesh(new THREE.DodecahedronGeometry(.32,0),mRock);s.position.set(Math.cos(i*.63)*1.25,.15,Math.sin(i*.63)*1.25);g.add(s)}
     for(let i=0;i<4;i++){const l=cyl(.12,.12,1.6,mTrunk,6);l.rotation.set(Math.PI/2,i*.8,0);l.position.y=.2;g.add(l)}
-    const fl=new THREE.Group();const f1=cone(.75,1.8,mFlame0,8);f1.position.y=1;fl.add(f1);const f2=cone(.55,1.4,mFlame,8);f2.position.y=.85;f2.userData.noInk=1;fl.add(f2);const f3=cone(.32,.95,mFlame2,8);f3.position.y=.7;f3.userData.noInk=1;fl.add(f3);g.add(fl);
+    const fl=new THREE.Group(),tongues=[];
+    for(let i=0;i<14;i++){const big=i<6,mid=i<11,r=big?.26:mid?.2:.15,h=big?1.5:mid?1.15:.8,t=cone(r,h,big?mFlame0:mid?mFlame:mFlame2,6);const a=i*2.4,rd=big?.38:mid?.22:.06;
+      t.position.set(Math.cos(a)*rd,.25+h/2,Math.sin(a)*rd);t.rotation.set(-Math.sin(a)*rd*.6,0,Math.cos(a)*rd*.6);t.userData.b=1;t.userData.ph=i*1.7;t.userData.sp=48+i*5;tongues.push(t);fl.add(t)}
+    const f1=new THREE.Group(),f3=new THREE.Group();fl.add(f1);fl.add(f3);
+    const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0xffffff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));glow.scale.set(4.5,4.5,1);glow.position.y=1;fl.add(glow);
+    const EN=28,ep=new Float32Array(EN*3);for(let i=0;i<EN;i++){ep[i*3]=(R()-.5)*.6;ep[i*3+1]=R()*3;ep[i*3+2]=(R()-.5)*.6}const eg=new THREE.BufferGeometry();eg.setAttribute('position',new THREE.BufferAttribute(ep,3));
+    const emb=new THREE.Points(eg,new THREE.PointsMaterial({color:0xffa040,size:.07,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));fl.add(emb);d._emb=emb;d._tongues=tongues;g.add(fl);
     for(let i=0;i<4;i++){const a=i*1.571+.4,seat=cyl(.25,.25,1.6,mLog,8);seat.rotation.z=Math.PI/2;seat.rotation.y=-a;seat.position.set(Math.cos(a)*3.3,.25,Math.sin(a)*3.3);g.add(seat)}
     const light=new THREE.PointLight(0xff9a3d,2.6,30,1.3);light.position.y=2.2;g.add(light);d._fl=fl;d._f1=f1;d._f3=f3;d._light=light;return g},
   bench(d){if(d.lvl==null)d.lvl=1;const g=new THREE.Group();const top=box(2,.15,1,mPlank);top.position.y=.95;g.add(top);
@@ -1438,6 +1446,8 @@ function step(dt){
   if(c.fuel>0&&c.fuel<20&&!P.hints['low'+P.day]){hint('low'+P.day,'Lägerelden falnar. Lägg i mer ved!')}
   const on=c.fuel>0,fl=Math.min(1,c.fuel/30),lv=.7+c.lvl*.15;
   c._fl.visible=on;c._fl.scale.set(lv*(.6+.4*fl),lv*(.6+.4*fl)*(1+Math.sin(now/70)*.08),lv*(.6+.4*fl));c._f3.scale.y=1+Math.sin(now/55)*.2;
+  if(on&&c._tongues){for(const t of c._tongues){const u=t.userData;t.scale.set(1,1+Math.sin(now/u.sp+u.ph)*.28+Math.sin(now/(u.sp*.37)+u.ph)*.12,1)}
+    const ea=c._emb.geometry.attributes.position,e=ea.array;for(let i=0;i<e.length;i+=3){e[i+1]+=.035+((i*13)%7)*.004;e[i]+=Math.sin(now/300+i)*.006;if(e[i+1]>3.2){e[i+1]=.3;e[i]=(R()-.5)*.6;e[i+2]=(R()-.5)*.6}}ea.needsUpdate=true}
   c._light.intensity=on?(2+c.lvl*.35+Math.sin(now/90)*.3)*(.4+.6*fl):0;c._light.distance=safeR()*1.7+6;
   updRing();
   const sr=safeR(),safe=Math.hypot(P.x,P.z)<sr;
