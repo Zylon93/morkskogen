@@ -730,7 +730,14 @@ const SFX={
   pick(){tone(700,.08,'sine',.16,1050)},
   eat(){for(let i=0;i<3;i++)noise(.045,'bandpass',1800,.22,0,i*.09,2)},
   drink(){for(let i=0;i<3;i++)tone(420+i*60,.09,'sine',.12,260,i*.11)},
-  hurt(){tone(320,.22,'triangle',.25,110);noise(.15,'lowpass',900,.2)},
+  hurt(){tone(300,.2,'triangle',.28,150);tone(200,.16,'sine',.2,120,.05);noise(.12,'lowpass',700,.25)},
+  atk(k){switch(k){
+    case 'wolf':tone(150,.28,'sawtooth',.09,95);noise(.25,'bandpass',800,.18,400,0,3);noise(.07,'lowpass',1400,.45,0,.22);tone(170,.1,'triangle',.25,90,.22);break;
+    case 'alpha':tone(110,.4,'sawtooth',.12,70);noise(.35,'bandpass',600,.25,300,0,3);noise(.09,'lowpass',1200,.55,0,.3);tone(130,.14,'triangle',.3,70,.3);break;
+    case 'bear':tone(120,.75,'sawtooth',.16,65);tone(90,.7,'square',.06,55,.05);noise(.7,'lowpass',380,.35,180);noise(.15,'lowpass',250,.6,0,.55);break;
+    case 'boss':tone(80,1.1,'sawtooth',.22,40);tone(60,1,'square',.1,35,.08);noise(1,'lowpass',260,.5,110);noise(.25,'lowpass',180,.8,0,.85);break;
+    case 'cult':tone(240,.22,'square',.07,170);tone(360,.18,'sawtooth',.04,250,.04);noise(.08,'lowpass',900,.5,0,.2);tone(120,.1,'triangle',.3,60,.2);break;
+    default:tone(900,.55,'sawtooth',.08,1500);tone(1350,.45,'square',.04,700,.08);noise(.5,'highpass',2500,.25)}},
   craft(){tone(523,.12,'triangle',.2);tone(784,.2,'triangle',.18,0,.1)},
   place(){tone(110,.16,'sine',.35,70);noise(.08,'lowpass',500,.2)},
   thunder(){noise(2.6,'lowpass',160,.9,50);noise(.35,'lowpass',700,.5)},
@@ -1130,7 +1137,7 @@ function driveStep(dt,mx2,mz){const d=carD;if(!d||!objs.includes(d)){carD=null;r
     const kx=w.x-d.x,kz=w.z-d.z,kl=Math.hypot(kx,kz)||1,dm=w.boss?4:3;bounce(w._m);SFX.bite();d.spd*=.7;
     if(CLIENT())mpSend({t:'hitw',id:w.id,dmg:dm,kx:kx/kl*1.5,kz:kz/kl*1.5});else{w.hp-=dm;w.hit=.3;w.aggro=true;w.x+=kx/kl*2;w.z+=kz/kl*2;if(w.hp<=0)killWolf(w)}toast('Pang! Du körde på '+(w.cult?'en kultist':w.bear?'björnen':'vargen'))}
   carSync-=dt;if(carSync<=0){carSync=.15;mpTouch(d)}}
-let now2=0,carD=null;
+let now2=0,carD=null,hbT=0;
 // ================= trader =================
 const TRADE=[{k:'fron',n:3,c:{skrot:2},t:'Frön ×3'},{k:'batteri',n:1,c:{skrot:4},t:'Batteri'},{k:'bandage',n:2,c:{pals:1,skrot:2},t:'Bandage ×2'},{k:'kulor',n:10,c:{skrot:5},t:'Kulor ×10'},
   {k:'pilar',n:10,c:{ved:3,skrot:1},t:'Pilar ×10'},{tool:'gevar',c:{skrot:25,pals:4},t:'Gevär (5 skada per skott)'},{tool:'lampa2',c:{skrot:16,pals:2},t:'Stark ficklampa'},{k:'jarn',n:3,c:{skrot:8},t:'Järn ×3'},{tool:'sack3',c:{pals:6,skrot:10},t:'Stor packning (30 platser)'}];
@@ -1306,7 +1313,8 @@ function plist(){const l=[];if(!P.dead)l.push({id:NET.id,x:P.x,z:P.z,yaw:P.yaw,p
 function vdot(q,x,y,z){const fx=-Math.sin(q.yaw)*Math.cos(q.pitch),fy=Math.sin(q.pitch),fz=-Math.cos(q.yaw)*Math.cos(q.pitch);const dx=x-q.x,dy=y-(H(q.x,q.z)+1.65),dz=z-q.z,l=Math.hypot(dx,dy,dz)||1;return(fx*dx+fy*dy+fz*dz)/l}
 const inTower=(x,z)=>objs.some(d=>d.type==='tower'&&Math.abs(d.x-x)<1.1&&Math.abs(d.z-z)<1.1);
 const armor=()=>P.tools.rustning?.6:1;
-function hitPlayer(q,amt,msg,hv){if(q.local){P.hp-=amt*armor();hurt=hv||.5;SFX.hurt();toast(msg)}else mpSend({t:'dmg',to:q.id,amt,msg,hv:hv||.5})}
+const atkKind=m=>/Jättebjörn/.test(m)?'boss':/[Bb]jörn/.test(m)?'bear':/Kultist/.test(m)?'cult':/[Aa]lfa/.test(m)?'alpha':/[Vv]arg/.test(m)?'wolf':'mon';
+function hitPlayer(q,amt,msg,hv){if(q.local){P.hp-=amt*armor();hurt=hv||.5;SFX.atk(atkKind(msg||''));SFX.hurt();toast(msg)}else mpSend({t:'dmg',to:q.id,amt,msg,hv:hv||.5})}
 function goDown(){P.dead=true;P.lamp=false;hotKey='';
   if(NET.on&&NET.peers.size){P.deadT=45;P.bleed=true;toast('Du ligger nere! En vän måste väcka dig med ett bandage, annars tappar du allt.')}
   else{P.deadT=10;P.bleed=true;toast('Du svimmade!')}SFX.lose()}
@@ -1348,7 +1356,7 @@ function netMsg(m){switch(m.t){
   case 'kids':{const old=P.kids.slice();P.kids=m.kids;P.kidF=m.kidF;for(let i=0;i<4;i++)if(old[i]!=='home'&&m.kids[i]==='home'){SFX.kid();toast(`${KIDNAMES[i]} är hemma! (${m.by||'en vän'} räddade hen)`);gem(5,'för att '+KIDNAMES[i]+' kom hem')}
     for(const d of objs)if(d.type==='cage'&&m.kids[d.kid]!=='caged'&&!d.open){d.open=true;refreshVis(d)}break}
   case 'rev':if(m.to===NET.id&&P.dead){const p=NET.peers.get(m.from);P.dead=false;P.bleed=false;P.hp=m.hp||45;P.hunger=Math.max(P.hunger,30);P.thirst=Math.max(P.thirst,30);hurt=0;SFX.craft();toast(`${p?p.name:'En vän'} väckte dig!`)}break;
-  case 'dmg':if(m.to===NET.id&&!P.dead){P.hp-=m.amt*armor();hurt=m.hv||.5;SFX.hurt();SFX.bite();toast(m.msg)}break;
+  case 'dmg':if(m.to===NET.id&&!P.dead){P.hp-=m.amt*armor();hurt=m.hv||.5;SFX.atk(atkKind(m.msg||''));SFX.hurt();toast(m.msg)}break;
   case 'tame':{if(!NET.host)break;const w=wolves.find(x=>x.id===m.id);if(w&&!w.pet)tameWolf(w,m.from);break}
   case 'hitw':{if(!NET.host)break;const w=wolves.find(x=>x.id===m.id);if(!w||w.pet)break;w.hp-=m.dmg;w.hit=.3;w.aggro=true;bounce(w._m);w.x+=m.kx*1.2;w.z+=m.kz*1.2;
     if(w.hp<=0){poof(w.x,H(w.x,w.z)+.8,w.z,w.alpha?0xffffff:0x6f7685,12);removeWolf(w);mpSend({t:'wdie',id:w.id,killer:m.from,alpha:w.alpha?1:0,bear:w.bear?1:0,boss:w.boss?1:0,cult:w.cult?1:0})}break}
@@ -1443,7 +1451,7 @@ function step(dt){
   const moving=Math.hypot(mx2,mz)>.1,wantRun=(keys.ShiftLeft||keys.ShiftRight||P.runT||Math.hypot(joy.x,joy.y)>.95)&&moving;
   const run=wantRun&&P.stam>5;$('knob').classList.toggle('run',run);
   {const tf=70+(run?6:0)+(carD?Math.min(10,Math.abs(carD.spd||0)*.6):0);if(Math.abs(camera.fov-tf)>.05){camera.fov+=(tf-camera.fov)*Math.min(1,dt*5);camera.updateProjectionMatrix()}}
-  grassU.value=now/1000;ffStep(now,P.t/DAY>=NIGHT_AT);
+  grassU.value=now/1000;if(P.hp<30&&!P.dead&&alive){hbT-=dt;if(hbT<=0){hbT=P.hp<15?.6:.85;tone(58,.13,'sine',.55,40);tone(52,.11,'sine',.45,36,.17)}}ffStep(now,P.t/DAY>=NIGHT_AT);
   P.stam=clamp(P.stam+(run?-18*(isC('spejare')?.6:1):moving?6:14)*dt,0,100);
   const sp=(run?7:4.5)*dt*(isC('spejare')?1.15:1)*(inPond(P.x,P.z,-1.5)?.6:1),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
   const nx=P.x+(-sy*mz+cy*mx2)*sp,nz=P.z+(-cy*mz-sy*mx2)*sp;
