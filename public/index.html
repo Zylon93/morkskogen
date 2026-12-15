@@ -1127,10 +1127,10 @@ function updQuests(dt){updAch(dt);questT-=dt;if(questT>0)return;questT=1;if(!P.q
   const dn=P.q.list.filter(q=>q.done).length;$('qN').textContent=`Uppdrag ${dn}/3`}
 function benchUp(){const bn=bench(),bu=bn&&BENCHUP[bn.lvl+1];if(!bu||!have(bu))return;for(const [k,v] of Object.entries(bu))P[k]-=v;bn.lvl++;benchExtras(bn);mpTouch(bn);bounce(bn._m);SFX.craft();poof(bn.x,H(bn.x,bn.z)+1,bn.z,0xffd23f,20);toast('Arbetsbänken är nu nivå '+bn.lvl+'!');renderBag()}
 function grill(){const n=P.ratt+P.fisk;P.ratt=0;P.fisk=0;P.stekt+=n;P.st.grillat+=n;SFX.craft();toast(`Du grillade ${n} st`)}
-const FUELV={ved:[1,10],kol:[3,18],bensin:[8,45]};const fuelPts=()=>Object.entries(FUELV).reduce((a,[k,v])=>a+(P[k]||0)*v[0],0);const fuelCnt=()=>Object.keys(FUELV).reduce((a,k)=>a+(P[k]||0),0);
+const FUELV={ved:[1,10],kol:[3,18],bensin:[8,45]};const fuelPts=()=>Object.entries(FUELV).reduce((a,[k,v])=>a+(k==='ved'?Math.min(10,P[k]||0):(P[k]||0))*v[0],0);const fuelCnt=()=>Object.keys(FUELV).reduce((a,k)=>a+(P[k]||0),0);
 function feedCamp(c){bounce(c._m);const meat=P.ratt+P.fisk;
   if(fuelCnt()<1){if(meat>0)return grill();return toast(`Lägerelden ${Math.round(c.fuel)}%. Hugg ved och lägg i elden!`)}
-  let n=0,fu=0;for(const [k,[xp,f]] of Object.entries(FUELV)){const q=P[k]||0;if(!q)continue;n+=q*xp;fu+=q*f;P[k]=0}if(P.ved===0)tgAdd('ved',n);hotKey='';invKey='';const was=c.fuel;c.fuel=Math.min(100,c.fuel+fu);c.xp=(c.xp||0)+n;SFX.whoosh();poof(0,2.2,0,0xffb347,10+Math.min(20,n));
+  let n=0,fu=0;for(const [k,[xp,f]] of Object.entries(FUELV)){const q=k==='ved'?Math.min(10,P[k]||0):(P[k]||0);if(!q)continue;n+=q*xp;fu+=q*f;P[k]-=q}if(P.ved===0)tgAdd('ved',n);hotKey='';invKey='';const was=c.fuel;c.fuel=Math.min(100,c.fuel+fu);c.xp=(c.xp||0)+n;SFX.whoosh();poof(0,2.2,0,0xffb347,10+Math.min(20,n));
   let up=false;while(c.lvl<5&&c.xp>=FIRENEED[c.lvl+1]){c.xp-=FIRENEED[c.lvl+1];c.lvl++;up=true}if(c.lvl>=5)c.xp=0;
   if(up){c.fuel=Math.max(c.fuel,60);removeObj(c,true);spawn(c);SFX.craft();poof(0,2,0,0xffb347,30);toast('🔥 Lägerelden växte till nivå '+c.lvl+'!')}
   else{queueMicrotask(()=>mpTouch(c));toast(was<=0?'Lägerelden flammar upp igen!':c.lvl<5?`+${n} poäng · ${c.xp}/${FIRENEED[c.lvl+1]} till nivå ${c.lvl+1}`:`Lägerelden ${Math.round(c.fuel)}%`)}
@@ -2025,9 +2025,9 @@ function step(dt){
 function end(won){postScore(won);
   if(!alive)return;alive=false;try{document.exitPointerLock()}catch(_){}endPlace();
   const nights=won?GOAL:P.day-1,best=bestUpdate(nights);LS.del(SAVE);won?SFX.win():SFX.lose();
-  const S=P.st,home=P.kids.filter(k=>k==='home').length,stats=`<div class="stats" style="margin-top:10px">${[['Barn hemma',home+'/'+KN],['Vargar',S.vargar],['Alfavargar',S.alfa],['Träd',S.trad],['Kistor',S.kistor],['Km gått',S.km.toFixed(1)]].map(([n,v])=>`<div><b>${v}</b>${n}</div>`).join('')}</div>`;
+  const S=P.st,home=P.kids.filter(k=>k==='home').length,stats=`<div class="stats" style="margin-top:10px">${[['Barn hemma',home+'/'+KN],['Elden nivå',(camp()||{}).lvl||1],['Vargar',S.vargar],['Kultister',S.kult||0],['Bossar',(S.boss||0)+(S.kd_owl||0)+(S.kd_leader||0)+(S.kd_were||0)],['Träd',S.trad],['Kistor',S.kistor],['Dagbokssidor',(P.pages||[]).length+'/10'],['Km gått',S.km.toFixed(1)]].map(([n,v])=>`<div><b>${v}</b>${n}</div>`).join('')}</div>`;
   const gl=`<p class="gemline">◆ ${P.gems||0} diamanter den här omgången · totalt ${meta.d}</p>`;
-  $('card').innerHTML=won?`<h2>Du klarade 99 nätter!</h2><p>Gryningen bryter igenom träden. Skogen släpper taget${home===KN?' och alla barnen går hem med dig':''}.</p><div class="big">${home===4?'Perfekt!':'Seger!'}</div>${stats}${gl}<button id="again">Ny skog</button>`
+  $('card').innerHTML=won?`<h2>Du klarade 99 nätter!</h2><p>Gryningen bryter igenom träden. Skogen släpper taget${home===KN?' och alla barnen går hem med dig':''}.</p><div class="big">${home===KN?'Perfekt!':'Seger!'}</div>${stats}${gl}<button id="again">Ny skog</button>`
     :`<h2>Skogen tog dig</h2><p>Du överlevde</p><div class="big">${nights} ${nights===1?'natt':'nätter'}</div><p>Rekord: ${best} nätter</p>${stats}${gl}<button id="again">Försök igen</button>`;
   $('ov').hidden=false;$('again').onclick=()=>location.reload()}
 function frame(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;if(alive&&(!paused||NET.on))step(dt);renderer.render(scene,camera);requestAnimationFrame(frame)}
