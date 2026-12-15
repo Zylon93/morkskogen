@@ -1594,11 +1594,16 @@ function setupKids(){for(const k of kidsE)scene.remove(k._m);kidsE.length=0;
     g.position.set(k.x,H(k.x,k.z),k.z);scene.add(g);kidsE.push(k)}}
 function kidLeader(i){const f=P.kidF&&P.kidF[i];if(!f||f===NET.id)return{x:P.x,z:P.z,yaw:P.yaw,me:true};const p=NET.peers.get(f);return p?{x:p.x,z:p.z,yaw:p.st?p.st.yaw:0,me:false}:{x:P.x,z:P.z,yaw:P.yaw,me:true}}
 function updKids(dt,now){for(const k of kidsE){k.st=P.kids[k.i];
-  if(k.st==='follow'){const L=kidLeader(k.i),dx=L.x-k.x,dz=L.z-k.z,d=Math.hypot(dx,dz);if(d>30){k.x=L.x+Math.sin(L.yaw)*1.5;k.z=L.z+Math.cos(L.yaw)*1.5}
-    else if(d>1.8){const sp=Math.min(7.5,d*2)*dt;let nx=k.x+dx/d*sp,nz=k.z+dz/d*sp;if(!wallAt(nx,nz,.3)){k.x=nx;k.z=nz}}
+  if(k.st==='follow'){const L=kidLeader(k.i),dx=L.x-k.x,dz=L.z-k.z,d=Math.hypot(dx,dz);if(!k.trail)k.trail=[];const tl=k.trail,last=tl[tl.length-1];
+    if(!last||Math.hypot(L.x-last[0],L.z-last[1])>.6){tl.push([L.x,L.z]);if(tl.length>90)tl.shift()}
+    if(d>30){k.x=L.x+Math.sin(L.yaw)*1.5;k.z=L.z+Math.cos(L.yaw)*1.5;k.trail=[]}
+    else if(d>1.8){while(tl.length>1&&Math.hypot(tl[0][0]-k.x,tl[0][1]-k.z)<.5)tl.shift();
+      const direct=!lineBlocked(k.x,k.z,L.x,L.z),tx=direct||!tl.length?L.x:tl[0][0],tz=direct||!tl.length?L.z:tl[0][1];if(direct)k.trail=[];
+      const ex=tx-k.x,ez=tz-k.z,el=Math.hypot(ex,ez)||1,sp=Math.min(7.5,d*2)*dt;let nx=k.x+ex/el*sp,nz=k.z+ez/el*sp;
+      if(!wallAt(nx,nz,.3)){k.x=nx;k.z=nz}else if(!wallAt(nx,k.z,.3))k.x=nx;else if(!wallAt(k.x,nz,.3))k.z=nz}
     k._m.rotation.y=Math.atan2(-dx,-dz);k._m.position.set(k.x,H(k.x,k.z)+(d>1.8?Math.abs(Math.sin(now/110))*.12:0),k.z);
     if(L.me&&inSafe(k.x,k.z)&&inSafe(P.x,P.z)){P.kids[k.i]='home';k.st='home';mpSend({t:'kids',kids:P.kids,kidF:P.kidF,by:NET.name});rescued(k.i)}}
-  else if(k.st==='home'){const a=k.i*1.571+.4,tx=Math.cos(a)*3.3,tz=Math.sin(a)*3.3,d=Math.hypot(tx-k.x,tz-k.z);if(d>.1){const sp=Math.min(d,3*dt);k.x+=(tx-k.x)/d*sp;k.z+=(tz-k.z)/d*sp}
+  else if(k.st==='home'){const a=k.i*(6.283/KN)+.4,tx=Math.cos(a)*3.3,tz=Math.sin(a)*3.3,d=Math.hypot(tx-k.x,tz-k.z);if(d>.1){const sp=Math.min(d,3*dt);k.x+=(tx-k.x)/d*sp;k.z+=(tz-k.z)/d*sp}
     k._m.position.set(k.x,H(k.x,k.z)+(d<.2?.12:0),k.z);k._m.rotation.y=Math.atan2(k.x,k.z);if(d<.2)k._m.rotation.y=Math.atan2(k.x,k.z)+Math.sin(now/900+k.i)*.3}
   else{if(k.st==='caged'){const cg=objs.find(d=>d.type==='cage'&&d.kid===k.i);if(cg){k.x=cg.x;k.z=cg.z;k._m.position.set(k.x,H(k.x,k.z),k.z)}}k._m.rotation.y=Math.sin(now/700+k.i)*.8}}}
 function rescued(i){tgAdd('barn');SFX.kid();SFX.win();gem(5,'för att du räddade '+KIDNAMES[i]);const home=P.kids.filter(k=>k==='home').length;
@@ -2045,7 +2050,13 @@ function end(won){postScore(won);
   $('card').innerHTML=won?`<h2>Du klarade 99 nätter!</h2><p>Gryningen bryter igenom träden. Skogen släpper taget${home===KN?' och alla barnen går hem med dig':''}.</p><div class="big">${home===KN?'Perfekt!':'Seger!'}</div>${stats}${gl}<button id="again">Ny skog</button>`
     :`<h2>Skogen tog dig</h2><p>Du överlevde</p><div class="big">${nights} ${nights===1?'natt':'nätter'}</div><p>Rekord: ${best} nätter</p>${stats}${gl}<button id="again">Försök igen</button>`;
   $('ov').hidden=false;$('again').onclick=()=>location.reload()}
-function frame(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;if(alive&&(!paused||NET.on))step(dt);renderer.render(scene,camera);requestAnimationFrame(frame)}
+let pmT=0,pmN=0,pmS=0,gq=2;
+function perfMon(raw){if(!alive||paused)return;pmT+=raw;pmN++;if(pmT<4)return;const avg=pmT/pmN;pmT=0;pmN=0;pmS++;if(pmS<2||gq<=0||avg<.038)return;gq--;
+  if(gq===1){renderer.setPixelRatio(Math.min(devicePixelRatio,1));if(grassIM)grassIM.count=Math.floor(grassIM.count*.5)}
+  else{renderer.setPixelRatio(.8);if(grassIM)grassIM.visible=false;sun.castShadow=false;starsLow=true}
+  renderer.setSize(innerWidth,innerHeight);toast(gq===1?'Grafiken sänktes lite så att spelet flyter bättre':'Grafiken sänktes mer för att spelet ska flyta')}
+let starsLow=false;
+function frame(now){const raw=(now-lastT)/1000,dt=Math.min(.05,raw);lastT=now;if(raw<1)perfMon(raw);if(alive&&(!paused||NET.on))step(dt);renderer.render(scene,camera);requestAnimationFrame(frame)}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
