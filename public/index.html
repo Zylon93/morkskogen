@@ -329,7 +329,7 @@ const CLASSES=[
  {id:'vakt',n:'Lägervakten',p:30,d:'Lägerelden börjar på nivå 2 och brinner 35 % långsammare.'},
  {id:'mek',n:'Mekanikern',p:35,d:'Arbetsbänken börjar på nivå 2. Får 50 % mer skrot.'},
  {id:'ljus',n:'Ljusbäraren',p:40,d:'Ficklampan drar halva batteriet och skrämmer väsendet dubbelt så fort. Börjar med 3 batterier.'},
- {id:'spejare',n:'Spejaren',p:45,d:'Springer 15 % fortare med mer ork. Börjar med karta och vet var alla burar finns.'},
+ {id:'spejare',n:'Spejaren',p:45,d:'Springer 15 % fortare med mer ork. Börjar med en karta.'},
  {id:'lakare',n:'Läkaren',p:50,d:'Läker 60 % snabbare och bandage ger 50 hälsa. Börjar med 3 bandage.'},
  {id:'samlare',n:'Samlaren',p:20,d:'Säcken har 5 extra platser och buskar ger dubbelt så många bär.'},
  {id:'fiskare',n:'Fiskaren',p:25,d:'Börjar med fiskespö. Fisken nappar dubbelt så fort och varje fångst ger 2 fiskar.'},
@@ -345,6 +345,7 @@ const KIDBON=['Maten räcker längre (hunger −15 %)','Snabbare ork (+25 % åte
 const RLV=[0,11,15,19,23,28];
 const ZLV=[30,30,45,60,75,92];const zoneR=()=>{const c=objs.find(d=>d.type==='camp');return ZLV[c?Math.min(5,c.lvl):1]};
 const FIREUP=[null,null,{ved:15,sten:8},{ved:25,sten:15,skrot:5},{ved:40,sten:25,skrot:12},{ved:60,sten:40,skrot:25}];
+const FIRENEED=[0,0,15,35,60,100];
 const BENCHUP=[null,null,{skrot:8,ved:10},{skrot:20,sten:10,ved:10}];
 
 // ================= renderer & scene =================
@@ -1118,11 +1119,15 @@ function updAch(dt){achT-=dt;if(achT>0)return;achT=2;if(!meta.ach)meta.ach=[];fo
 function updQuests(dt){updAch(dt);questT-=dt;if(questT>0)return;questT=1;if(!P.q||P.q.day!==P.day)newQuests();
   for(const q of P.q.list){if(q.done)continue;if((P.st[q.k]||0)-q.base>=q.n){q.done=true;SFX.win();toast('Uppdrag klart: '+q.txt);gem(3,'för uppdraget')}}
   const dn=P.q.list.filter(q=>q.done).length;$('qN').textContent=`Uppdrag ${dn}/3`}
+function benchUp(){const bn=bench(),bu=bn&&BENCHUP[bn.lvl+1];if(!bu||!have(bu))return;for(const [k,v] of Object.entries(bu))P[k]-=v;bn.lvl++;benchExtras(bn);mpTouch(bn);bounce(bn._m);SFX.craft();poof(bn.x,H(bn.x,bn.z)+1,bn.z,0xffd23f,20);toast('Arbetsbänken är nu nivå '+bn.lvl+'!');renderBag()}
 function grill(){const n=P.ratt+P.fisk;P.ratt=0;P.fisk=0;P.stekt+=n;P.st.grillat+=n;SFX.craft();toast(`Du grillade ${n} st`)}
-function feedCamp(c){bounce(c._m);if(P.ratt+P.fisk>0)return grill();if(P.ved>0)tgAdd('ved',Math.min(P.ved,5));queueMicrotask(()=>mpTouch(c));
-  if(P.ved<1)return toast(`Lägerelden ${Math.round(c.fuel)}%. Hugg ved!`);
-  const n=Math.min(P.ved,Math.ceil((100-c.fuel)/10));if(n<=0)return toast('Elden brinner för fullt');
-  P.ved-=n;const was=c.fuel;c.fuel=Math.min(100,c.fuel+n*10);SFX.whoosh();poof(0,2.2,0,0xffb347,10);toast(was<=0?'Lägerelden flammar upp igen!':`Lägerelden ${Math.round(c.fuel)}% (−${n} ved)`)}
+function feedCamp(c){bounce(c._m);const meat=P.ratt+P.fisk;
+  if(P.ved<1){if(meat>0)return grill();return toast(`Lägerelden ${Math.round(c.fuel)}%. Hugg ved och lägg i elden!`)}
+  const n=P.ved;P.ved=0;hotKey='';invKey='';tgAdd('ved',n);const was=c.fuel;c.fuel=Math.min(100,c.fuel+n*10);c.xp=(c.xp||0)+n;SFX.whoosh();poof(0,2.2,0,0xffb347,10+Math.min(20,n));
+  let up=false;while(c.lvl<5&&c.xp>=FIRENEED[c.lvl+1]){c.xp-=FIRENEED[c.lvl+1];c.lvl++;up=true}if(c.lvl>=5)c.xp=0;
+  if(up){c.fuel=Math.max(c.fuel,60);removeObj(c,true);spawn(c);SFX.craft();poof(0,2,0,0xffb347,30);toast('🔥 Lägerelden växte till nivå '+c.lvl+'!')}
+  else{queueMicrotask(()=>mpTouch(c));toast(was<=0?'Lägerelden flammar upp igen!':c.lvl<5?`+${n} ved · ${c.xp}/${FIRENEED[c.lvl+1]} till nivå ${c.lvl+1}`:`Lägerelden ${Math.round(c.fuel)}%`)}
+  if(meat>0)setTimeout(grill,400)}
 const LOOT={3:[['kulor',6,10],['patroner',4,8],['pilar',8,14],['bandage',1,2],['batteri',1,2],['jarn',2,4]],1:[['fron',1,2],['batteri',1,1],['bandage',1,1],['skrot',3,5],['sten',3,5],['fiber',3,6],['stekt',1,2],['ved',4,6]],2:[['batteri',1,2],['bandage',1,2],['skrot',6,10],['pals',1,3],['stekt',2,3]]};
 const WPOOL={near:['kniv','machete','armborst','kniv','machete'],mid:['machete','armborst','revolver','slagga'],far:['revolver','hagel','gevar','hagel']};
 function starterAmmo(id){const a={armborst:['pilar',10],revolver:['kulor',12],gevar:['kulor',10],hagel:['patroner',8]}[id];if(a)P[a[0]]+=a[1];if(WEP[id]&&WEP[id].mag){if(!P.mag)P.mag={};P.mag[id]=WEP[id].mag}}
@@ -1353,26 +1358,24 @@ function renderBag(){
       return `<div class="rec"><div><b>${q.done?'✓ ':''}${q.txt}</b><div class="qbar"><i style="width:${pr/q.n*100}%"></i></div><small>${v} av ${q.n}</small></div><span class="qr">${q.done?'Klart':'◆ 3'}</span></div>`}).join('')+`</div>`;
     const got=meta.ach||[];h+=`<div class="sec">Prestationer · ${got.length} av ${ACH.length}</div><div class="recipes">`+ACH.map(([id,n,d,g])=>`<div class="rec"${got.includes(id)?'':' style="opacity:.55"'}><div><b>${got.includes(id)?'🏆 ':''}${n}</b><small>${d}</small></div><span class="qr">${got.includes(id)?'Klart':'◆ '+g}</span></div>`).join('')+`</div>`;
     B.innerHTML=h;return}
-  if(tab==='camp'){const c=camp(),bn=bench(),near=dist(c,P)<10;
-    const fu=FIREUP[c.lvl+1],bu=BENCHUP[bn.lvl+1];
-    h+=`<div class="sec">Lägerelden · nivå ${c.lvl}</div><div class="slots"><div class="slot"><b>${Math.round(c.fuel)}%</b>Bränsle</div><div class="slot"><b>${Math.round(safeR())} m</b>Trygg zon</div><div class="slot"><b>${P.ved}</b>Ved<button data-a="feed" ${P.ved<1||!near?'disabled':''}>Lägg i</button></div></div>`;
-    h+=fu?`<div class="rec" style="margin-top:8px"><div><b>Uppgradera till nivå ${c.lvl+1}</b><small>Större trygg zon (${RLV[c.lvl+1]} m) och dimman drar sig tillbaka ${ZLV[c.lvl+1]>=MAPR?'helt, hela skogen öppnas':'till '+ZLV[c.lvl+1]+' m'}.</small><div class="cost">${costHtml(fu)}</div></div><button data-a="upfire" ${have(fu)&&near?'':'disabled'}>Bygg</button></div>`:`<p style="color:#e6ecff">Lägerelden är på högsta nivå.</p>`;
-    h+=`<div class="sec">Arbetsbänken · nivå ${bn.lvl}</div>`+(bu?`<div class="rec"><div><b>Uppgradera till nivå ${bn.lvl+1}</b><small>Låser upp ${bn.lvl+1===2?'pälsrock, batterier, stenmur, grind, taggar och hydda':'stark ficklampa och stenstuga'}.</small><div class="cost">${costHtml(bu)}</div></div><button data-a="upbench" ${have(bu)&&near?'':'disabled'}>Bygg</button></div>`:`<p style="color:#e6ecff">Arbetsbänken är på högsta nivå.</p>`);
-    if(!near)h+=`<p style="color:#ffd23f">Gå till lägret för att bygga här.</p>`;
+  if(tab==='camp'){const c=camp(),bn=bench(),near=dist(c,P)<10,bu=BENCHUP[bn.lvl+1];
+    const need=FIRENEED[c.lvl+1];
+    h+=`<div class="sec">Lägerelden · nivå ${c.lvl}</div><div class="slots"><div class="slot"><b>${Math.round(c.fuel)}%</b>Bränsle</div><div class="slot"><b>${Math.round(safeR())} m</b>Trygg zon</div><div class="slot"><b>${zoneR()>=MAPR?'Hela':zoneR()+' m'}</b>Skogen</div></div>`;
+    h+=need?`<div class="rec" style="margin-top:8px"><div><b>Nästa nivå: ${c.lvl+1}</b><div class="qbar"><i style="width:${(c.xp||0)/need*100}%"></i></div><small>${c.xp||0} av ${need} ved. Gå fram till elden och tryck på den för att lägga i ved, så växer den av sig själv. Nästa nivå: trygg zon ${RLV[c.lvl+1]} m och dimman drar sig tillbaka ${ZLV[c.lvl+1]>=MAPR?'helt':'till '+ZLV[c.lvl+1]+' m'}.</small></div></div>`:`<p style="color:#e6ecff">Lägerelden är på högsta nivå. Hela skogen är öppen.</p>`;
+    h+=`<div class="sec">Arbetsbänken · nivå ${bn.lvl}</div><p style="color:#e6ecff;margin:0">Gå till arbetsbänken och tryck på den för att tillverka och uppgradera.</p>`;
     h+=`<div class="sec">Försvunna barn · ${P.kids.filter(k=>k==='home').length} av ${KN} hemma</div><div class="slots">`+KIDNAMES.map((n,i)=>`<div class="slot" title="${KIDBON[i]}"><b style="font-size:16px">${n}</b><small style="display:block;font-size:10px;opacity:.8">${KIDBON[i]}</small>${({caged:'Försvunnen',follow:'Följer dig',home:'Hemma vid elden'})[P.kids[i]]}</div>`).join('')+`</div>`;
     B.innerHTML=h;
     B.querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
-      if(a==='feed')feedCamp(c);
-      if(a==='upfire'&&have(fu)){for(const [k,v] of Object.entries(fu))P[k]-=v;c.lvl++;c.fuel=Math.max(c.fuel,60);removeObj(c,true);spawn(c);SFX.whoosh();SFX.craft();poof(0,2,0,0xffb347,24);toast('Lägerelden är nu nivå '+c.lvl+'!')}
       if(a==='upbench'&&have(bu)){for(const [k,v] of Object.entries(bu))P[k]-=v;bn.lvl++;benchExtras(bn);mpTouch(bn);bounce(bn._m);SFX.craft();toast('Arbetsbänken är nu nivå '+bn.lvl+'!')}
       renderBag()});return}
   if(tab==='craft'||tab==='build'){
     const list=RECIPES.filter(r=>tab==='build'?r.place:!r.place);let grp='';
+    {const bn=bench(),bu=bn&&BENCHUP[bn.lvl+1],atB=bn&&dist(bn,P)<6;if(tab==='craft'&&atB)h+=`<div class="sec">Arbetsbänken · nivå ${bn.lvl}</div>`+(bu?`<div class="rec"><div><b>Uppgradera till nivå ${bn.lvl+1}</b><small>Låser upp ${bn.lvl+1===2?'pälsrock, batterier, stenmur, grind, taggar, hydda, sköld och mer':'stark ficklampa, stenstuga, järnsaker och mer'}.</small><div class="cost">${costHtml(bu)}</div></div><button data-up="1" ${have(bu)?'':'disabled'}>Uppgradera</button></div>`:`<p style="color:#e6ecff">Arbetsbänken är på högsta nivå.</p>`)}
     if(tab==='craft'&&!nearBench())h+=`<p style="color:#ffd23f">Du är inte vid en arbetsbänk. Allt tillverkas vid arbetsbänken i lägret eller vid ett arbetsbord, men du ser vad som går att göra här.</p>`;
     h+=`<div class="recipes">`+list.map(r=>{const own=r.tool&&P.tools[r.id];let s='';if(r.g!==grp){grp=r.g;s=`<div class="sec">${grp}</div>`}
       const lock=benchLvl()<r.b,nd=r.need&&!P.tools[r.need]&&!own;
       return s+`<div class="rec"><div><b>${r.n}${own?' ✓':''}</b><small>${r.d}</small><div class="cost">${lock?`<span class="no">Kräver bänk nivå ${r.b}</span>`:nd?`<span class="no">Kräver ${RECIPES.find(x=>x.id===r.need).n.toLowerCase()} först</span>`:costHtml(r.c)}</div></div><button data-i="${RECIPES.indexOf(r)}" ${canMake(r)?'':'disabled'}>${own?'Har':r.place?'Bygg':'Gör'}</button></div>`}).join('')+`</div>`;
-    B.innerHTML=h;B.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>craft(RECIPES[+b.dataset.i]));return}
+    B.innerHTML=h;B.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>craft(RECIPES[+b.dataset.i]));B.querySelectorAll('button[data-up]').forEach(b=>b.onclick=benchUp);return}
   const S=P.st;
   h+=`<div class="sec">Statistik</div><div class="stats">${[['Träd fällda',S.trad],['Vargar',S.vargar],['Alfavargar',S.alfa],['Mat grillad',S.grillat],['Kistor',S.kistor],['Skrot',S.skrot]].map(([n,v])=>`<div><b>${v}</b>${n}</div>`).join('')}</div>`;
   h+=`<div class="sec">Inställningar</div><div class="set"><label>Känslighet när du tittar runt<input type="range" id="sens" min=".4" max="2.2" step=".1" value="${prefs.sens}"></label>
@@ -1464,15 +1467,14 @@ function hud(){
 }
 const mkV=new THREE.Vector3();
 function updMarks(){const list=[],c=camp(),dc=Math.hypot(P.x,P.z);
-  if(dc>Math.max(8,safeR()-2))list.push({x:0,y:H(0,0)+3.2,z:0,ico:'fire',t:Math.round(dc)+' m',low:c.fuel<25});
-  for(const d of objs)if(d.type==='cage'&&!d.open&&P.seen[d.kid])list.push({x:d.x,y:H(d.x,d.z)+3,z:d.z,ico:'cage',t:KIDNAMES[d.kid]+' · '+Math.round(Math.hypot(d.x-P.x,d.z-P.z))+' m'});
+  if(dc>Math.max(8,safeR()-2))list.push({x:0,y:H(0,0)+3.2,z:0,ico:'fire',t:Math.round(dc)+' m',low:c.fuel<25,onlyOn:1});
   for(const d of objs){if(d.type==='meteor')list.push({x:d.x,y:H(d.x,d.z)+2.5,z:d.z,ico:null,t:'Meteorit · '+Math.round(Math.hypot(d.x-P.x,d.z-P.z))+' m'});else if(d.type==='loot')list.push({x:d.x,y:H(d.x,d.z)+1.4,z:d.z,ico:null,t:(d.who?d.who+'s säck':'Säck')+' · '+Math.round(Math.hypot(d.x-P.x,d.z-P.z))+' m',low:true});else if(d.type==='trader'&&Math.hypot(d.x-P.x,d.z-P.z)<40)list.push({x:d.x,y:H(d.x,d.z)+2.8,z:d.z,ico:null,t:'Handlaren'})}
   for(const p of NET.peers.values())if(p.st&&p.st.dead)list.push({x:p.x,y:H(p.x,p.z)+1.4,z:p.z,ico:'band',t:p.name+' behöver hjälp!',low:true});else if(p.st)list.push({x:p.x,y:H(p.x,p.z)+2.5,z:p.z,ico:p.sayT>0?'chat':null,t:p.sayT>0?p.name+': '+p.say:p.name});
   const bx=$('marks');while(bx.children.length<list.length){const e=document.createElement('div');e.className='mk';bx.appendChild(e)}
   camera.updateMatrixWorld();
   [...bx.children].forEach((e,i)=>{const m=list[i];if(!m){e.style.display='none';return}e.style.display='';
     mkV.set(m.x,m.y,m.z).project(camera);let sx=(mkV.x*.5+.5)*innerWidth,sy=(-mkV.y*.5+.5)*innerHeight;
-    const W=innerWidth,Hh=innerHeight;if(mkV.z>1){sx=W-sx;sy=Hh*.45}
+    const W=innerWidth,Hh=innerHeight;if(m.onlyOn&&(mkV.z>1||sx<0||sx>W||sy<0||sy>Hh)){e.style.display='none';return}if(mkV.z>1){sx=W-sx;sy=Hh*.45}
     if(mkV.z>1||sx<40||sx>W-40||sy<95||sy>Hh-90){sx=clamp(sx,W*.24,W*.76);sy=clamp(sy,Hh*.2,Hh*.58)}
     e.style.left=sx+'px';e.style.top=sy+'px';const key=m.ico+m.t+m.low;if(e._k!==key){e._k=key;e.innerHTML=(m.ico?ICO[m.ico]:'')+'<span></span>';e.lastChild.textContent=m.t;e.classList.toggle('low',!!m.low)}})}
 const mapC=$('map'),mx=mapC.getContext('2d'),mapBase=document.createElement('canvas');mapBase.width=mapBase.height=200;
@@ -1851,7 +1853,7 @@ function step(dt){
     else if(d.type==='boat'&&!d.seen&&Math.abs(d.x-P.x)<16&&Math.abs(d.z-P.z)<16){d.seen=1;hint('boatseen','En gammal roddbåt vid sjön! Laga den så kan du ro ut till ön.')}
     else if(d.type==='car'&&!d.seen&&Math.abs(d.x-P.x)<20&&Math.abs(d.z-P.z)<20){d.seen=1;hint('carseen','Ett gammalt bilvrak! Laga det med skrot så kan du köra det.')}
     else if((d.type==='chest'||d.type==='scrap')&&!d.seen&&Math.abs(d.x-P.x)<20&&Math.abs(d.z-P.z)<20)d.seen=1;
-    else if(d.type==='cage'&&!P.seen[d.kid]&&Math.abs(d.x-P.x)<30&&Math.abs(d.z-P.z)<30){P.seen[d.kid]=1;toast('Du ser en bur långt bort…');hint('cage','En bur! Någon sitter där inne. Driv bort vargarna och öppna den.')}}
+    else if(d.type==='cage'&&!P.seen[d.kid]&&Math.hypot(d.x-P.x,d.z-P.z)<12){P.seen[d.kid]=1;toast('Du hittade '+KIDNAMES[d.kid]+'s bur! Den finns nu på kartan.');hint('cage','En bur! Någon sitter där inne. Driv bort vargarna och öppna den.')}}
 
   // ---- kids ----
   updKids(dt,now);
@@ -1968,7 +1970,7 @@ function step(dt){
   if(u){switch(u.type){
     case 'tree':pr='Hugg träd';break;case 'sapling':pr=`Planta · växer ${Math.floor(clamp((absT()-(u.pt||0))*(u.gm||1)/GROW,0,1)*100)}%`;break;case 'rock':pr='Hacka sten';break;case 'scrap':pr=`Skrota bilvraket (${u.hp})`;break;
     case 'grass':pr='Plocka fiber';break;case 'bush':pr=u.ripe?'Plocka bär':'Inga bär';break;case 'chest':pr=u.open?'Tom kista':'Öppna kistan';break;
-    case 'camp':pr=P.ratt+P.fisk>0?'Grilla maten':`Lägg i ved (${Math.round(u.fuel)}%)`;break;case 'bench':pr='Arbetsbänk';break;
+    case 'camp':pr=P.ved>0?(u.lvl<5?`Lägg i ${P.ved} ved · ${u.xp||0}/${FIRENEED[u.lvl+1]} till nivå ${u.lvl+1}`:`Lägg i ${P.ved} ved`):P.ratt+P.fisk>0?'Grilla maten':`Lägerelden ${Math.round(u.fuel)}% · behöver ved`;break;case 'bench':pr='Arbetsbänk';break;
     case 'cage':pr=u.open?'Tom bur':'Öppna buren';break;case 'kid':pr=KIDNAMES[u.i];break;
     case 'fire':pr=P.ratt+P.fisk>0?'Grilla maten':`Lägg på ved (${Math.round(u.fuel)} s)`;break;case 'post':pr=u.fuel>0?`Ståfackla (${Math.round(u.fuel)} s)`:'Tänd ståfacklan (1 fiber)';break;
     case 'loot':pr=`Ta upp ${u.who?u.who+'s':'den tappade'} säck`;break;case 'trader':pr='Handla med handlaren';break;case 'bed':pr=P.bed&&Math.abs(P.bed.x-u.x)<.1&&Math.abs(P.bed.z-u.z)<.1?'Din säng':'Gör till min säng';break;case 'table':pr='Tillverka vid bordet';break;case 'lantern':pr=u.fuel>0?'Lykta':'Byt batteri i lyktan';break;case 'flag':pr='Flagga';break;case 'well':pr='Drick ur brunnen';break;case 'beartrap':pr=u.armed?'Björnsax (gillrad)':'Gillra saxen';break;case 'alarm':pr='Snubbeltråd';break;case 'firetrap':pr='Eldfälla · lägg i ved';break;case 'malm':pr=`Bryt järnmalm (${u.hp})`;break;case 'meteor':pr=`Bryt meteoriten (${u.hp})`;break;
@@ -2021,7 +2023,7 @@ function goFull(msgEl){const el=document.documentElement,f=el.requestFullscreen|
 function startGame(saved,snap){
   auInit();try{AU.ctx&&AU.ctx.resume()}catch(e){}
   const fresh=()=>{P.diff=prefs.diff||'normal';P.cls=meta.own.includes(meta.sel)?meta.sel:'vandrare';P.gems=0;P.runT=false;
-    if(isC('hugg'))P.tools.yxa=1;if(isC('jagare'))P.tools.spjut=1;if(isC('ljus'))P.batteri=3;if(isC('lakare'))P.bandage=3;if(isC('spejare')){P.seen={0:1,1:1,2:1,3:1};P.tools.karta=1}
+    if(isC('hugg'))P.tools.yxa=1;if(isC('jagare'))P.tools.spjut=1;if(isC('ljus'))P.batteri=3;if(isC('lakare'))P.bandage=3;if(isC('spejare'))P.tools.karta=1
     if(isC('fiskare'))P.tools.spo=1;if(isC('kock'))P.stekt=3;if(isC('odlare'))P.fron=6;if(isC('smed')){P.tools.hacka=1;P.jarn=4}if(isC('skytt')){P.tools.bage=1;P.pilar=20}if(isC('krigare'))P.tools.skold=1;if(isC('djur'))P.dog=1;
     if(P.tools.yxa)P.equip='yxa';if(P.tools.spjut)P.equip='spjut';if(isC('skytt'))P.equip='bage'};
   if(snap){NET.on=true;NET.host=false;SEED=snap.seed;fresh();P.day=snap.day;P.t=snap.tt;P.wx=snap.wx;P.kids=snap.kids;P.kidF=snap.kidF||[null,null,null,null];P.seen=Object.assign(P.seen||{},snap.seen||{});
