@@ -13,4 +13,10 @@ services:
       - GITHUB_TOKEN=${GITHUB_TOKEN}
       # Hur ofta servern kollar efter nya versioner (sekunder)
       - UPDATE_EVERY=120
+    volumes:
+      # Topplistan och spelets data sparas här så att de överlever omstarter
+      - morkskogen-data:/data
     restart: unless-stopped
+
+volumes:
+  morkskogen-data:

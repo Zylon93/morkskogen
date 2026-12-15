@@ -12,9 +12,34 @@ const MAX_PLAYERS = +process.env.MAX_PLAYERS || 4;
 const PUB = path.join(__dirname, 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 
+// ---------- topplista ----------
+const DATA_DIR = process.env.DATA_DIR || (fs.existsSync('/data') ? '/data/scores' : path.join(__dirname, 'data'));
+const SCORES = path.join(DATA_DIR, 'scores.json');
+let scores = [];
+try { fs.mkdirSync(DATA_DIR, { recursive: true }); scores = JSON.parse(fs.readFileSync(SCORES, 'utf8')) || []; } catch (e) { scores = []; }
+function saveScores() { fs.writeFile(SCORES, JSON.stringify(scores), () => {}); }
+function handleScores(req, res) {
+  const out = (code, obj) => { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-cache' }); res.end(JSON.stringify(obj)); };
+  if (req.method === 'GET') return out(200, scores.slice().sort((a, b) => b.nights - a.nights || b.kids - a.kids).slice(0, 20));
+  if (req.method !== 'POST') return out(405, { error: 'method' });
+  let body = '';
+  req.on('data', d => { body += d; if (body.length > 2048) req.destroy(); });
+  req.on('end', () => {
+    let j; try { j = JSON.parse(body); } catch (e) { return out(400, { error: 'json' }); }
+    const name = String(j.name || '').trim().slice(0, 16); if (!name) return out(400, { error: 'name' });
+    const e = { name, nights: Math.max(0, Math.min(99, j.nights | 0)), kids: Math.max(0, Math.min(6, j.kids | 0)), cls: String(j.cls || '').slice(0, 16), win: !!j.win, date: new Date().toISOString().slice(0, 10) };
+    const old = scores.find(s => s.name.toLowerCase() === name.toLowerCase());
+    if (!old) scores.push(e);
+    else if (e.nights > old.nights || (e.nights === old.nights && e.kids > old.kids) || (e.win && !old.win)) Object.assign(old, e, { win: old.win || e.win });
+    if (scores.length > 200) scores = scores.sort((a, b) => b.nights - a.nights).slice(0, 200);
+    saveScores(); out(200, { ok: true });
+  });
+}
+
 // ---------- static files ----------
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent((req.url || '/').split('?')[0]);
+  if (p === '/api/scores') return handleScores(req, res);
   if (p === '/') p = '/index.html';
   if (p === '/health') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ ok: true, players: players().length, host: hostName() })); }
   const file = path.join(PUB, path.normalize(p));
