@@ -1245,10 +1245,10 @@ const RECIPES=[
 const have=c=>Object.entries(c).every(([k,v])=>P[k]>=v);
 const benchLvl=()=>(bench()||{lvl:1}).lvl;
 const nearBench=()=>{const b=bench();return b&&dist(b,P)<9||objs.some(d=>d.type==='table'&&Math.abs(d.x-P.x)<3.5&&Math.abs(d.z-P.z)<3.5)};
-const canMake=r=>(!r.need||P.tools[r.need])&&have(r.c)&&!(r.tool&&P.tools[r.id])&&benchLvl()>=r.b&&(r.place||nearBench()||r.g==='Förnödenheter'&&r.id==='bandage');
+const canMake=r=>(!r.need||P.tools[r.need])&&have(r.c)&&!(r.tool&&P.tools[r.id])&&benchLvl()>=r.b&&(r.id==='planta'||nearBench());
 function craft(r){
   if(benchLvl()<r.b)return toast('Kräver arbetsbänk nivå '+r.b);
-  if(!r.place&&!nearBench()&&r.id!=='bandage')return toast('Gå till arbetsbänken vid lägret');
+  if(r.id!=='planta'&&!nearBench())return toast('Gå till arbetsbänken vid lägret (eller ett arbetsbord)');
   if(!canMake(r))return;
   if(r.place){if(r.max>1&&count(r.place)>=r.max)return toast(`Du kan ha max ${r.max}`);toggleBag();endPlace();startPlace(r);return}
   for(const [k,v] of Object.entries(r.c))P[k]-=v;SFX.craft();
@@ -1320,7 +1320,7 @@ function renderBag(){
       renderBag()});return}
   if(tab==='craft'||tab==='build'){
     const list=RECIPES.filter(r=>tab==='build'?r.place:!r.place);let grp='';
-    if(tab==='craft'&&!nearBench())h+=`<p style="color:#ffd23f">Verktyg tillverkas vid arbetsbänken i lägret.</p>`;
+    if(tab==='craft'&&!nearBench())h+=`<p style="color:#ffd23f">Du är inte vid en arbetsbänk. Allt tillverkas vid arbetsbänken i lägret eller vid ett arbetsbord, men du ser vad som går att göra här.</p>`;
     h+=`<div class="recipes">`+list.map(r=>{const own=r.tool&&P.tools[r.id];let s='';if(r.g!==grp){grp=r.g;s=`<div class="sec">${grp}</div>`}
       const lock=benchLvl()<r.b,nd=r.need&&!P.tools[r.need]&&!own;
       return s+`<div class="rec"><div><b>${r.n}${own?' ✓':''}</b><small>${r.d}</small><div class="cost">${lock?`<span class="no">Kräver bänk nivå ${r.b}</span>`:nd?`<span class="no">Kräver ${RECIPES.find(x=>x.id===r.need).n.toLowerCase()} först</span>`:costHtml(r.c)}</div></div><button data-i="${RECIPES.indexOf(r)}" ${canMake(r)?'':'disabled'}>${own?'Har':r.place?'Bygg':'Gör'}</button></div>`}).join('')+`</div>`;
