@@ -258,7 +258,8 @@ html,body{font-family:Fredoka,system-ui,sans-serif;font-weight:500}
 #btns #bRun{grid-column:1;grid-row:2;width:66px;height:66px;border-radius:50%;font-size:12px;background:rgba(20,16,36,.72);color:#fff;border-color:#1b1530}
 #btns #bRun.on{background:#fff;color:#e03131}
 #chatMenu .emos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}#chatMenu .emos button{font-size:24px;padding:6px 2px;line-height:1.1}#chatMenu .emos small{display:block;font-size:10px}
-#card .dfrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0;font-size:14px}#card .dfrow button{padding:6px 12px;font-size:14px;min-height:0;width:auto}#card .dfrow button.on{background:#ffd23f;color:#1b1530}
+#card .dfrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0;font-size:14px}#card .dfrow button{padding:6px 12px;font-size:14px;min-height:0;width:auto;background:#fff;color:#1b1530}#card .dfrow button.on{background:#ffd23f;color:#1b1530;outline:3px solid #1b1530}
+#news{background:#ffd23f;color:#1b1530;border-radius:14px;padding:10px 14px;margin:8px 0;font-size:14px;text-align:left}#news ul{margin:6px 0 8px 18px;padding:0}#news li{color:#1b1530!important;margin:2px 0}#news button{padding:6px 16px;min-height:0;width:auto;font-size:14px}
 #lb{background:rgba(0,0,0,.25);border-radius:14px;padding:8px 12px;margin:8px 0;font-size:14px}#lb[hidden]{display:none}#lb div{display:flex;gap:6px;padding:2px 0}#lb em{margin-left:auto;font-style:normal;opacity:.8}
 #teamN{display:block;color:#8ae0ff;font-weight:700}#teamN[hidden]{display:none}
 #btns #bBlock{grid-column:1;grid-row:1;width:66px;height:66px;border-radius:50%;font-size:12px;background:rgba(20,16,36,.72);color:#fff;border-color:#1b1530}#btns #bBlock[hidden]{display:none}#btns #bBlock.on{background:#8ab4ff;color:#1b1530}
@@ -724,7 +725,7 @@ const P={x:START[0],z:START[1],yaw:0,pitch:-.05,hp:100,hunger:90,thirst:90,stam:
   ved:0,sten:0,fiber:0,skrot:0,pals:0,jarn:0,planta:0,patroner:0,mag:{},pilar:0,kulor:0,fron:0,morot:0,gryta:0,bar:2,ratt:0,fisk:0,stekt:0,vatten:0,bandage:0,batteri:1,
   kv:1,tools:{},equip:'hand',day:1,t:10,wx:'klart',hints:{},kids:['caged','caged','caged','caged','caged','caged'],kidF:[null,null,null,null,null,null],seen:{},
   st:{trad:0,vargar:0,alfa:0,grillat:0,km:0,kistor:0,fisk:0,skrot:0,bjornar:0}};
-const isC=id=>P.cls===id;const FOODM=()=>isC('kock')?1.5:1;
+const NEWSV=3;const isC=id=>P.cls===id;const FOODM=()=>isC('kock')?1.5:1;
 const DIFFS={latt:{n:'Lätt',dmg:.55,hp:.8,hunger:.7,spawn:.7},normal:{n:'Normal',dmg:1,hp:1,hunger:1,spawn:1},mardrom:{n:'Mardröm',dmg:1.5,hp:1.35,hunger:1.25,spawn:1.4}};let NETDIFF=null;
 const DF=()=>DIFFS[(NET.on&&!NET.host&&NETDIFF)||P.diff]||DIFFS.normal;
 function gem(n,why){meta.d+=n;saveMeta();P.gems=(P.gems||0)+n;invKey='';setTimeout(()=>alive&&toast(`+${n} ◆ ${why}`),1100)}
@@ -866,6 +867,9 @@ const SFX={
   scream(){tone(900,.9,'sawtooth',.06,2200);tone(1350,.8,'triangle',.05,600,.1);noise(.8,'bandpass',2000,.15,600,0,2)},
   click(){tone(1800,.03,'square',.06)},
   step(){noise(.06,'lowpass',420,.07,0,0,.5)},
+  cricket(){const f=4200+R()*500;for(let i=0;i<3;i++)tone(f,.03,'sine',.018,f*.98,i*.06)},
+  drip(){const f=900+R()*500;tone(f,.08,'sine',.07,f*1.8);tone(f*.7,.25,'sine',.025,f*.6,.12)},
+  crunch(){noise(.09,'highpass',2500,.12,800)},
   bird(){const f=2200+R()*900;tone(f,.07,'sine',.035,f*1.3);tone(f*1.1,.09,'sine',.03,f*1.45,.12)},
   owl(){tone(420,.35,'sine',.05,380);tone(420,.5,'sine',.05,360,.5)},
   kid(){[660,880,990].forEach((f,i)=>tone(f,.18,'triangle',.18,0,i*.12))},
@@ -1320,7 +1324,7 @@ function renderBag(){
   if(tab==='camp'){const c=camp(),bn=bench(),near=dist(c,P)<10;
     const fu=FIREUP[c.lvl+1],bu=BENCHUP[bn.lvl+1];
     h+=`<div class="sec">Lägerelden · nivå ${c.lvl}</div><div class="slots"><div class="slot"><b>${Math.round(c.fuel)}%</b>Bränsle</div><div class="slot"><b>${Math.round(safeR())} m</b>Trygg zon</div><div class="slot"><b>${P.ved}</b>Ved<button data-a="feed" ${P.ved<1||!near?'disabled':''}>Lägg i</button></div></div>`;
-    h+=fu?`<div class="rec" style="margin-top:8px"><div><b>Uppgradera till nivå ${c.lvl+1}</b><small>Större trygg zon (${RLV[c.lvl+1]} m) där vargar och väsendet inte når dig.</small><div class="cost">${costHtml(fu)}</div></div><button data-a="upfire" ${have(fu)&&near?'':'disabled'}>Bygg</button></div>`:`<p style="color:#e6ecff">Lägerelden är på högsta nivå.</p>`;
+    h+=fu?`<div class="rec" style="margin-top:8px"><div><b>Uppgradera till nivå ${c.lvl+1}</b><small>Större trygg zon (${RLV[c.lvl+1]} m) och dimman drar sig tillbaka ${ZLV[c.lvl+1]>=MAPR?'helt, hela skogen öppnas':'till '+ZLV[c.lvl+1]+' m'}.</small><div class="cost">${costHtml(fu)}</div></div><button data-a="upfire" ${have(fu)&&near?'':'disabled'}>Bygg</button></div>`:`<p style="color:#e6ecff">Lägerelden är på högsta nivå.</p>`;
     h+=`<div class="sec">Arbetsbänken · nivå ${bn.lvl}</div>`+(bu?`<div class="rec"><div><b>Uppgradera till nivå ${bn.lvl+1}</b><small>Låser upp ${bn.lvl+1===2?'pälsrock, batterier, stenmur, grind, taggar och hydda':'stark ficklampa och stenstuga'}.</small><div class="cost">${costHtml(bu)}</div></div><button data-a="upbench" ${have(bu)&&near?'':'disabled'}>Bygg</button></div>`:`<p style="color:#e6ecff">Arbetsbänken är på högsta nivå.</p>`);
     if(!near)h+=`<p style="color:#ffd23f">Gå till lägret för att bygga här.</p>`;
     h+=`<div class="sec">Försvunna barn · ${P.kids.filter(k=>k==='home').length} av ${KN} hemma</div><div class="slots">`+KIDNAMES.map((n,i)=>`<div class="slot" title="${KIDBON[i]}"><b style="font-size:16px">${n}</b><small style="display:block;font-size:10px;opacity:.8">${KIDBON[i]}</small>${({caged:'Försvunnen',follow:'Följer dig',home:'Hemma vid elden'})[P.kids[i]]}</div>`).join('')+`</div>`;
@@ -1379,7 +1383,7 @@ function driveStep(dt,mx2,mz){const d=carD;if(!d||!objs.includes(d)){carD=null;r
     const kx=w.x-d.x,kz=w.z-d.z,kl=Math.hypot(kx,kz)||1,dm=w.boss?4:3;bounce(w._m);SFX.bite();d.spd*=.7;
     if(CLIENT())mpSend({t:'hitw',id:w.id,dmg:dm,kx:kx/kl*1.5,kz:kz/kl*1.5});else{w.hp-=dm;w.hit=.3;w.aggro=true;w.x+=kx/kl*2;w.z+=kz/kl*2;if(w.hp<=0)killWolf(w)}toast('Pang! Du körde på '+(w.cult?'en kultist':w.bear?'björnen':'vargen'))}
   carSync-=dt;if(carSync<=0){carSync=.15;mpTouch(d)}}
-let now2=0,carD=null,hbT=0;
+let now2=0,carD=null,hbT=0,crT=1,drT=2;
 // ================= trader =================
 const TRADE=[{k:'fron',n:3,c:{skrot:2},t:'Frön ×3'},{k:'batteri',n:1,c:{skrot:4},t:'Batteri'},{k:'bandage',n:2,c:{pals:1,skrot:2},t:'Bandage ×2'},{k:'kulor',n:10,c:{skrot:5},t:'Kulor ×10'},
   {k:'pilar',n:10,c:{ved:3,skrot:1},t:'Pilar ×10'},{tool:'gevar',c:{skrot:25,pals:4},t:'Gevär (5 skada per skott)'},{tool:'lampa2',c:{skrot:16,pals:2},t:'Stark ficklampa'},{k:'jarn',n:3,c:{skrot:8},t:'Järn ×3'},{k:'patroner',n:6,c:{skrot:5},t:'Patroner ×6'},{tool:'revolver',c:{skrot:20,jarn:2},t:'Revolver (6 skott, 3,5 skada)'},{tool:'hagel',c:{skrot:30,jarn:4},t:'Hagelgevär (sprider hagel)'},{tool:'sack3',c:{pals:6,skrot:10},t:'Stor packning (30 platser)'}];
@@ -1907,7 +1911,9 @@ function step(dt){
     AU.wind.gain.setTargetAtTime(storm?.2:night?.06:.04,t,1.5);AU.rain.gain.setTargetAtTime(wet?(storm?.2:.1):0,t,1);
     AU.fire.gain.setTargetAtTime(c.fuel>0?clamp(1-Math.hypot(P.x,P.z)/14,0,1)*.12:0,t,.4);
     AU.drone.gain.setTargetAtTime(monNear<30?(1-monNear/30)*.12:0,t,.8);
-    if(moving){stepT-=dt;if(stepT<=0){stepT=run?.3:.45;SFX.step()}}
+    if(moving&&!carD){stepT-=dt;if(stepT<=0){stepT=run?.3:.45;if(P.day>30)SFX.crunch();else SFX.step()}}
+    if(night&&!wet&&P.day<=30){crT-=dt;if(crT<=0){crT=.6+R()*1.6;SFX.cricket()}}
+    if(caveK>.5){drT-=dt;if(drT<=0){drT=1.5+R()*3;SFX.drip()}}
     if(!night&&!wet){birdT-=dt;if(birdT<=0){birdT=4+R()*7;SFX.bird()}}
     if(night){owlT-=dt;if(owlT<=0){owlT=8+R()*12;SFX.owl()}howlT-=dt;if(howlT<=0){howlT=15+R()*20;SFX.howl(.6)}}}
 
@@ -2017,7 +2023,8 @@ function renderStart(msg){if(typeof msg!=="string")msg="";
     mp=`<div class="mpbox"><label>Ditt namn <input id="nameI" maxlength="16" value="${esc(prefs.name||'')}" placeholder="Skriv ditt namn"></label>`+
       (r?`<p>${esc(r.host)}s skog är igång · natt ${r.day} · ${r.n} av 4 spelare</p>`:`<p>Ingen skog är igång. Starta en så kan de andra gå med.</p>`)+(msg?`<p style="color:#ffd23f">${esc(msg)}</p>`:'')+`</div>`}
   const dfs=Object.entries(DIFFS).map(([k,v])=>`<button data-df="${k}" class="${(prefs.diff||'normal')===k?'on':''}">${v.n}</button>`).join('');
-  $('startBtns').insertAdjacentHTML('beforebegin',`<div id="lb" hidden></div><div class="dfrow"><span>Svårighet för ny skog:</span>${dfs}</div><p class="gemline">Klass: <b>${cl.n}</b> · ◆ ${meta.d} diamanter</p>`+mp);
+  const NEWS=prefs.news!==NEWSV?`<div id="news"><b>Nytt i skogen!</b><ul><li>Dimman: uppgradera elden för att se mer av skogen</li><li>Grotta, bunker, stugor och en sjö med en ö och en båt</li><li>Nya vapen, sköld, fällor och 17 klasser</li><li>Varulv, jätteuggla, kultledare och galna kaniner</li><li>Sex barn att rädda, dagbokssidor och lagmål</li></ul><button id="newsOk">Okej!</button></div>`:'';
+  $('startBtns').insertAdjacentHTML('beforebegin',NEWS+`<div id="lb" hidden></div><div class="dfrow"><span>Svårighet för ny skog:</span>${dfs}</div><p class="gemline">Klass: <b>${cl.n}</b> · ◆ ${meta.d} diamanter</p>`+mp);
   const r=NET.avail&&NET.room;
   $('startBtns').innerHTML=`<button id="fsB" class="sec2">Helskärm</button><button id="clsB" class="sec2">Klasser</button>`+
     (r?`<button id="joinB">Gå med i ${esc(r.host)}s skog</button>`:(saved&&saved.v===1?`<button id="cont">Fortsätt (natt ${saved.P.day})</button><button id="newg" class="sec2">Ny skog</button>`:`<button id="newg">Gå in i skogen</button>`));
@@ -2026,7 +2033,7 @@ function renderStart(msg){if(typeof msg!=="string")msg="";
   $('cont')&&($('cont').onclick=()=>go(saved));
   $('newg')&&($('newg').onclick=()=>{LS.del(SAVE);go(null)});
   $('joinB')&&($('joinB').onclick=()=>{if(!nameOk())return;mpRaw({t:'join'});$('joinB').disabled=true;$('joinB').textContent='Går med…'});
-  $('fsB').onclick=()=>goFull($('load'));loadScores();
+  $('fsB').onclick=()=>goFull($('load'));loadScores();if($('newsOk'))$('newsOk').onclick=()=>{prefs.news=NEWSV;LS.set(PREF,prefs);$('news').remove()};
   $('card').querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>{prefs.diff=b.dataset.df;LS.set(PREF,prefs);$('card').querySelectorAll('[data-df]').forEach(x=>x.classList.toggle('on',x===b))});
   $('clsB').onclick=()=>renderShop()}
 function renderShop(msg){if(typeof msg!=="string")msg="";
