@@ -1654,7 +1654,7 @@ function startGame(saved,snap){
 const saved=LS.get(SAVE);
 const introHTML=$('card').innerHTML;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-function renderStart(msg){
+function renderStart(msg){if(typeof msg!=="string")msg="";
   if(alive)return;
   $('card').innerHTML=introHTML;
   $('load').textContent=saved&&saved.v===1?`Sparad skog: natt ${saved.P.day}.`:'Skogen väntar.';
@@ -1673,8 +1673,8 @@ function renderStart(msg){
   $('newg')&&($('newg').onclick=()=>{LS.del(SAVE);go(null)});
   $('joinB')&&($('joinB').onclick=()=>{if(!nameOk())return;mpRaw({t:'join'});$('joinB').disabled=true;$('joinB').textContent='Går med…'});
   $('fsB').onclick=()=>goFull($('load'));
-  $('clsB').onclick=renderShop}
-function renderShop(msg){
+  $('clsB').onclick=()=>renderShop()}
+function renderShop(msg){if(typeof msg!=="string")msg="";
   $('card').innerHTML=`<h2>Klasser</h2><p class="gemline">◆ ${meta.d} diamanter</p><p>Diamanter får du för varje natt du klarar, varje räddat barn, alfavargar och diamantkistor långt ute i skogen. De sparas mellan omgångarna. Klassen gäller när du startar en ny skog.</p>
   <div class="recipes" style="text-align:left;margin-top:10px">${CLASSES.map(c=>{const own=meta.own.includes(c.id),sel=meta.sel===c.id;
     return `<div class="rec"><div><b>${c.n}${sel?' ✓':''}</b><small>${c.d}</small><div class="cost">${own?'':`<span class="${meta.d<c.p?'no':''}">◆ ${c.p}</span>`}</div></div><button data-c="${c.id}" ${sel||(!own&&meta.d<c.p)?'disabled':''}>${sel?'Vald':own?'Välj':'Köp'}</button></div>`}).join('')}</div>
@@ -1682,7 +1682,7 @@ function renderShop(msg){
   $('card').querySelectorAll('button[data-c]').forEach(b=>b.onclick=()=>{const c=CLASSES.find(x=>x.id===b.dataset.c);
     if(!meta.own.includes(c.id)){if(meta.d<c.p)return;meta.d-=c.p;meta.own.push(c.id);tone(784,.15,'triangle',.2);}
     meta.sel=c.id;saveMeta();renderShop(`${c.n} vald!${saved?' Gäller när du startar en ny skog.':''}`)});
-  $('backB').onclick=renderStart}
+  $('backB').onclick=()=>renderStart()}
 renderStart();netConnect();
 requestAnimationFrame(frame);
 }
