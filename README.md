@@ -35,3 +35,8 @@ Spelet byter automatiskt till säker anslutning (wss) när det öppnas över htt
 - Servern har inga beroenden, bara Node.js. `GET /health` visar antal spelare och vem som är värd.
 - Klasser, diamanter och rekord sparas per webbläsare.
 - Ingen inloggning: exponera inte porten mot internet, använd hemmanätverket eller Tailscale.
+
+
+## Topplista
+Servern sparar en topplista över hur många nätter varje spelare har överlevt. Den syns på startskärmen.
+Listan sparas i volymen `morkskogen-data` (mappen `/data` i containern). Lägg gärna in volymen genom att uppdatera stacken i Dockhand en gång, annars nollställs listan när containern byggs om.
