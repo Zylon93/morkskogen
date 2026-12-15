@@ -814,15 +814,21 @@ function updRing(){const r=safeR();if(Math.abs(r-ringR)<.15)return;ringR=r;const
   for(let i=0;i<RING_N;i++){const a=i/RING_N*6.283,x=Math.cos(a)*r,z=Math.sin(a)*r;p[i*3]=x;p[i*3+1]=H(x,z)+.08;p[i*3+2]=z}ringGeo.attributes.position.needsUpdate=true;ring.visible=r>0}
 
 // ================= targeting =================
+const standR=w=>w.boss?3.1:w.bear?2.25:w.alpha?2:w.pet?1.1:1.4;
 const ray=new THREE.Raycaster();ray.far=4.2;const center=new THREE.Vector2(0,0);
 function target(){
   const near=[];for(const d of objs)if(Math.abs(d.x-P.x)<8&&Math.abs(d.z-P.z)<8)near.push(d._m);
   for(const a of anim)if(Math.abs(a.x-P.x)<7&&Math.abs(a.z-P.z)<7)near.push(a._m);
   for(const w of wolves)if(Math.abs(w.x-P.x)<8&&Math.abs(w.z-P.z)<8)near.push(w._m);
   if(!near.length)return null;
-  ray.setFromCamera(center,camera);
-  for(const h of ray.intersectObjects(near,true)){let o=h.object;while(o&&!o.userData.type)o=o.parent;if(o)return o.userData}
-  return null}
+  ray.setFromCamera(center,camera);let hit=null,hd=1e9;
+  for(const h of ray.intersectObjects(near,true)){let o=h.object;while(o&&!o.userData.type)o=o.parent;if(o){hit=o.userData;hd=h.distance;break}}
+  if(hit&&hit.type==='wolf')return hit;
+  // melee assist: an enemy right in front of you counts even if the crosshair is inside or just beside it
+  const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);let best=null,bs=1e9;
+  for(const w of wolves){const dx=w.x-P.x,dz=w.z-P.z,d=Math.hypot(dx,dz)||.01;if(d>standR(w)+1.6)continue;const dot=(dx*fx+dz*fz)/d;if(dot<(d<standR(w)+.3?.2:.72))continue;const sc=d-dot*2;if(sc<bs){bs=sc;best=w}}
+  if(best&&(!hit||hd>Math.hypot(best.x-P.x,best.z-P.z)-standR(best)*.5))return best._m.userData;
+  return hit}
 function nearPond(){return PONDS.find(p=>Math.hypot(P.x-p.x,P.z-p.z)<p.r*.8+1.2)}
 const ahead=d=>[P.x-Math.sin(P.yaw)*d,P.z-Math.cos(P.yaw)*d];
 function nearFire(r){return objs.find(d=>d.type==='fire'&&d.fuel>0&&dist(d,P)<r)}
@@ -1458,7 +1464,8 @@ function step(dt){
   now2=now/1000;if(carD&&P.dead)exitCar();
   if(carD)driveStep(dt,mx2,mz);
   else if(P.dead){P.deadT-=dt;if(P.deadT<=0)respawn();else if((P.deadT*10|0)%10===0)toast((NET.peers.size?'Väntar på hjälp… annars tappar du allt om ':'Du svimmade… vaknar om ')+Math.ceil(P.deadT)+' s')}
-  else if(Math.hypot(nx,nz)<88){if(!wallAt(nx,nz,.45)){P.x=nx;P.z=nz}else if(!wallAt(nx,P.z,.45))P.x=nx;else if(!wallAt(P.x,nz,.45))P.z=nz}
+  else if(Math.hypot(nx,nz)<88){if(!wallAt(nx,nz,.45)){P.x=nx;P.z=nz}else if(!wallAt(nx,P.z,.45))P.x=nx;else if(!wallAt(P.x,nz,.45))P.z=nz;
+    for(const w of wolves){const mr=standR(w)*.85,dx=P.x-w.x,dz=P.z-w.z,d=Math.hypot(dx,dz);if(d<mr&&d>.001){const px=w.x+dx/d*mr,pz=w.z+dz/d*mr;if(!wallAt(px,pz,.45)){P.x=px;P.z=pz}}}}
   if(lastPos)P.st.km+=Math.hypot(P.x-lastPos[0],P.z-lastPos[1])/1000;lastPos=[P.x,P.z];
   const gh=H(P.x,P.z),bob=moving?Math.sin(now/(run?85:120))*(run?.08:.05):0;
   const upT=!carD&&inTower(P.x,P.z);camera.position.set(P.x,gh+(carD?2.3:upT?4.95:1.65+bob),P.z);if(upT&&!P.hints.tower)hint('tower','Du står i tornet. Härifrån ser du långt och vargarna når dig inte.');camera.rotation.y=P.yaw;camera.rotation.x=P.pitch;
@@ -1563,7 +1570,7 @@ function step(dt){
     let vx=0,vz=0,spd=0;
     if(flee){const fx=w.x-flee.x,fz=w.z-flee.z,fd=Math.hypot(fx,fz)||1;vx=fx/fd;vz=fz/fd;spd=5}
     else if(w.cult&&!w.aggro){const cd2=Math.hypot(w.x,w.z)||1;if(cd2>2.8){vx=-w.x/cd2;vz=-w.z/cd2;spd=3.6}else{const c=camp();if(c.fuel>0){c.fuel=Math.max(0,c.fuel-dt*2.5);if(!cultMsg){cultMsg=true;toast('Kultisterna släcker lägerelden! Stoppa dem!');mpSend({t:'fx',k:'cultfire'})}}w.face=Math.atan2(-w.x,-w.z)}}
-    else if(w.aggro&&(!tsafe||w.cult)){vx=dx/d;vz=dz/d;spd=w.cult?4.2:w.boss?4.8:w.bear?4.3:(night?5.3:4.8)*(w.alpha?1.05:1)}
+    else if(w.aggro&&(!tsafe||w.cult)){vx=dx/d;vz=dz/d;spd=w.cult?4.2:w.boss?4.8:w.bear?4.3:(night?5.3:4.8)*(w.alpha?1.05:1);const mr=standR(w);if(!tg.skip&&d<mr+.2){spd=0;w.face=Math.atan2(dx,dz);if(d<mr){const k=(mr-d)*Math.min(1,dt*8);w.x-=dx/d*k;w.z-=dz/d*k}}}
     else if(w.aggro&&tsafe){const a=Math.atan2(w.z,w.x)+.4,tr=sr+3,tx=Math.cos(a)*tr,tz=Math.sin(a)*tr,td=Math.hypot(tx-w.x,tz-w.z)||1;vx=(tx-w.x)/td;vz=(tz-w.z)/td;spd=3}
     else{if(w.t<=0){w.t=2+R()*3;w.mv=R()<.6;w.dir=R()*6.28;if(w.guard!=null&&Math.hypot(w.x-w.gx,w.z-w.gz)>9)w.dir=Math.atan2(w.gz-w.z,w.gx-w.x)}if(w.mv){vx=Math.cos(w.dir);vz=Math.sin(w.dir);spd=1.6}}
     w._mv=spd>0?1:0;
