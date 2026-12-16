@@ -1070,7 +1070,7 @@ function use(){
     case 'camp':feedCamp(u);return;
     case 'bench':toggleBag('craft');return;
     case 'cage':freeKid(u);return;
-    case 'kid':toast(KIDNAMES[u.i]+': '+(P.kids[u.i]==='home'?'Tack för att du hittade mig!':'Jag följer dig!'));return;
+    case 'kid':if(P.kids[u.i]==='home')return kidWish(u.i);toast(KIDNAMES[u.i]+': Jag följer dig!');return;
     case 'fire':bounce(u._m);if(P.ratt+P.fisk>0)return grill();if(P.ved>0){P.ved--;u.fuel=Math.min(300,u.fuel+40);toast(`Elden matas (${Math.round(u.fuel)} s)`)}else toast('Du har ingen ved');return;
     case 'post':if(P.fiber>0){P.fiber--;u.fuel=Math.min(300,u.fuel+80);toast('Ståfacklan brinner ('+Math.round(u.fuel)+' s)')}else toast('Ståfacklan behöver 1 fiber');return;
     case 'store':case 'store2':openStore(u);return;
@@ -1185,7 +1185,7 @@ function lootWolf(w){const xp=isC('jagare')?1:0;tgAdd('varg');
 const QPOOL=[['trad','Hugg {n} träd',[10,15,20]],['vargar','Döda {n} vargar',[2,3,4]],['grillat','Grilla {n} mat',[3,5]],['kistor','Öppna {n} kistor',[1,2]],['skrot','Samla {n} skrot',[8,12]],['fisk','Fånga {n} fiskar',[2,3]],['km','Gå {n} km',[1,2]],['bjornar','Fäll {n} björn',[1]]];
 function newQuests(){const pool=QPOOL.slice();P.q={day:P.day,list:[]};for(let i=0;i<3;i++){const [k,t,ns]=pool.splice(R()*pool.length|0,1)[0];const n=ns[R()*ns.length|0];P.q.list.push({k,txt:t.replace('{n}',n),n,base:P.st[k]||0,done:false})}}
 let questT=0;
-const ACH=[['forsta','Första natten','Överlev en natt',2,()=>P.day>=2],['vasen','Ljusbringaren','Besegra Väsendet',20,()=>(P.st.kd_lord||0)>=1],['n10','Tio nätter','Överlev 10 nätter',5,()=>P.day>=11],['n30','Vintern kommer','Överlev 30 nätter',10,()=>P.day>=31],
+const ACH=[['forsta','Första natten','Överlev en natt',2,()=>P.day>=2],['onskan','Storasyskon','Uppfyll 10 barnönskningar',8,()=>(P.st.onskan||0)>=10],['ryttare','Ryttare','Tämj ett rådjur',4,()=>(P.st.tamr||0)>=1],['vasen','Ljusbringaren','Besegra Väsendet',20,()=>(P.st.kd_lord||0)>=1],['n10','Tio nätter','Överlev 10 nätter',5,()=>P.day>=11],['n30','Vintern kommer','Överlev 30 nätter',10,()=>P.day>=31],
   ['n50','Halvvägs','Överlev 50 nätter',15,()=>P.day>=51],['barn1','Hjälte','Rädda ett barn',3,()=>P.kids.includes('home')],['barn4','Alla hemma','Rädda alla sex barn',10,()=>P.kids.every(k=>k==='home')],
   ['varg25','Vargjägare','Fäll 25 vargar',5,()=>P.st.vargar>=25],['kult10','Kultkrossare','Fäll 10 kultister',5,()=>(P.st.kult||0)>=10],['boss','Björnbetvingare','Besegra jättebjörnen',10,()=>(P.st.boss||0)>=1],
   ['bil','Mekaniker','Laga bilen',5,()=>objs.some(d=>d.type==='car'&&d.fix>=3)],['skord','Odlare','Skörda 10 gånger',3,()=>(P.st.skord||0)>=10],['hund','Bästa vän','Tämj en varg',3,()=>(P.st.tamt||0)>=1],
@@ -1236,9 +1236,9 @@ const PAGES=[
  'Dag 17. Kultisterna tror att väsendet är en gud. De vill släcka alla eldar i skogen så att det kan vandra fritt.',
  'Dag 21. Jag hittade en grotta full av järn och fladdermöss. Någon har bott där inne. Det fanns små fotspår…',
  'Dag 26. Militären byggde en bunker här för länge sedan. Det sägs att de försökte fånga väsendet. Det gick inte.',
- 'Dag 30. Ljuset skrämmer det. Men lys inte för länge, då blir det rasande. Det har jag lärt mig den hårda vägen.',
+ 'Dag 30. Ljuset skrämmer det. Men lys inte för länge, då blir det rasande. Och när elden brinner som starkast är det inte rädd längre. Då kommer det själv.',
  'Dag 33. Barnen är försvunna. Alla sex. Kultisterna har tagit dem till olika delar av skogen. Jag ska hitta dem.',
- 'Dag 34. Om någon hittar den här dagboken: håll elden vid liv. Hela vägen till den 99:e natten. Då bryts förbannelsen.'];
+ 'Dag 34. Om någon hittar den här dagboken: hitta alla sex barnen och låt elden växa så stor den kan. Då kommer väsendet för att släcka den. Möt det tillsammans, på avstånd, med allt ni har. Bara så bryts förbannelsen.'];
 function genPages(){if(objs.some(o=>o.type==='page'))return;const rng=mb(SEED*53+11);const find=(t,r0,r1)=>objs.find(o=>o.type===t&&Math.hypot(o.x,o.z)>=r0&&Math.hypot(o.x,o.z)<=r1);
   const at=[];const p0=spot(rng,10,14,2);if(p0)at.push([p0[0],p0[1],0]);
   for(const [t,r0,r1,lx,lz,h] of [['cabin',14,28,0,-1.4,.86],['shed',29,44,.6,-.5,0],['cabin',44,59,0,-1.4,.86],['cave',48,64,0,1,0],['ruin',56,74,0,-2.5,.5],['bunker',75,88,1.8,-1,0]]){const o=find(t,r0,r1);if(o){const p=lw(o,lx,lz);at.push([p[0],p[1],h])}}
@@ -1246,6 +1246,13 @@ function genPages(){if(objs.some(o=>o.type==='page'))return;const rng=mb(SEED*53
   while(at.length<PAGES.length){const p=spot(rng,30,84,2);if(p)at.push([p[0],p[1],0]);else break}
   at.slice(0,PAGES.length).forEach((a,i)=>spawn({type:'page',x:a[0],z:a[1],ry:0,pg:i,h:a[2]}))}
 let pageOpen=false;
+const WISH=[['bar',5,'Jag är så hungrig. Kan du ge mig 5 bär?'],['ved',10,'Det är kallt. Kan du hämta 10 ved till elden?'],['fisk',2,'Jag vill smaka fisk! Har du 2 fiskar?'],['pals',2,'Jag fryser om fötterna. Har du 2 pälsar?'],['sten',8,'Jag bygger ett slott. Kan jag få 8 stenar?'],['morot',2,'Kaninerna är så söta. Har du 2 morötter till dem?'],['fiber',6,'Jag vill fläta armband. Kan du hitta 6 fibrer?'],['stekt',2,'Mmm, det luktar gott. Får jag 2 grillade köttbitar?']];
+const WREW=[['bandage',2],['pilar',10],['batteri',1],['kol',4],['jarn',3],['kulor',8]];
+function kidWish(i){if(!P.kw)P.kw={};let w=P.kw[i];const nm=KIDNAMES[i];
+  if(!w||(w.done&&w.day!==P.day)){const o=WISH[(i*3+P.day+(R()*3|0))%WISH.length];w=P.kw[i]={k:o[0],n:o[1],t:o[2],day:P.day,done:false}}
+  if(w.done)return toast(nm+': Tack igen! Kom tillbaka i morgon.');
+  if((P[w.k]||0)>=w.n){P[w.k]-=w.n;w.done=true;hotKey='';invKey='';const r=WREW[(i+P.day)%WREW.length];give(r[0],r[1],true);gem(3,'för att du hjälpte '+nm);P.st.onskan=(P.st.onskan||0)+1;SFX.kid();bigMsg(nm+' blev glad!','+'+r[1]+' '+NAMES[r[0]].toLowerCase()+' och ◆ 3');return}
+  toast(nm+': '+w.t+' (du har '+(P[w.k]||0)+'/'+w.n+')')}
 function readPage(i){if(!P.pages)P.pages=[];const first=!P.pages.includes(i);if(first){P.pages.push(i);SFX.craft()}
   curTrade=true;$('stT').textContent=`Dagbokssida ${i+1} av ${PAGES.length}`;$('stS').textContent=`Du har hittat ${P.pages.length} av ${PAGES.length} sidor`;
   $('stBody').innerHTML=`<p style="font-family:Georgia,serif;font-size:17px;line-height:1.5;color:#f2ead2;background:rgba(0,0,0,.25);padding:14px;border-radius:12px">${PAGES[i]}</p>`+(P.pages.length===PAGES.length&&first?'<p class="sempty">Du har hittat hela dagboken! ◆ 5</p>':'');
@@ -2120,7 +2127,7 @@ function step(dt){
     case 'tree':pr='Hugg träd';break;case 'sapling':pr=`Planta · växer ${Math.floor(clamp((absT()-(u.pt||0))*(u.gm||1)/GROW,0,1)*100)}%`;break;case 'rock':pr='Hacka sten';break;case 'scrap':pr=`Skrota bilvraket (${u.hp})`;break;
     case 'grass':pr='Plocka fiber';break;case 'bush':pr=u.ripe?'Plocka bär':'Inga bär';break;case 'chest':pr=u.open?'Tom kista':chHold&&chHold.d===u?'Öppnar…':third()&&touch?'Tryck för att öppna kistan':touch?'Håll inne Använd för att öppna':'Håll inne E för att öppna';break;
     case 'camp':pr=fuelCnt()>0?(u.lvl<5?`Lägg i bränsle (+${fuelPts()}) · ${u.xp||0}/${FIRENEED[u.lvl+1]} till nivå ${u.lvl+1}`:`Lägg i bränsle`):P.ratt+P.fisk>0?'Grilla maten':`Lägerelden ${Math.round(u.fuel)}% · behöver ved`;break;case 'bench':pr='Arbetsbänk';break;
-    case 'cage':pr=u.open?'Tom bur':'Öppna buren';break;case 'kid':pr=KIDNAMES[u.i];break;
+    case 'cage':pr=u.open?'Tom bur':'Öppna buren';break;case 'kid':{const w=P.kw&&P.kw[u.i];pr=P.kids[u.i]==='home'?(w&&!w.done&&w.day===P.day&&(P[w.k]||0)>=w.n?'Ge '+w.n+' '+NAMES[w.k].toLowerCase()+' till '+KIDNAMES[u.i]:'Prata med '+KIDNAMES[u.i]):KIDNAMES[u.i]}break;
     case 'fire':pr=P.ratt+P.fisk>0?'Grilla maten':`Lägg på ved (${Math.round(u.fuel)} s)`;break;case 'post':pr=u.fuel>0?`Ståfackla (${Math.round(u.fuel)} s)`:'Tänd ståfacklan (1 fiber)';break;
     case 'loot':pr=`Ta upp ${u.who?u.who+'s':'den tappade'} säck`;break;case 'trader':pr='Handla med handlaren';break;case 'bed':pr=P.bed&&Math.abs(P.bed.x-u.x)<.1&&Math.abs(P.bed.z-u.z)<.1?'Din säng':'Gör till min säng';break;case 'table':pr='Tillverka vid bordet';break;case 'lantern':pr=u.fuel>0?'Lykta':'Byt batteri i lyktan';break;case 'flag':pr='Flagga';break;case 'well':pr='Drick ur brunnen';break;case 'beartrap':pr=u.armed?'Björnsax (gillrad)':'Gillra saxen';break;case 'alarm':pr='Snubbeltråd';break;case 'firetrap':pr='Eldfälla · lägg i ved';break;case 'malm':pr=`Bryt järnmalm (${u.hp})`;break;case 'meteor':pr=`Bryt meteoriten (${u.hp})`;break;
     case 'farm':{if(!u.crop)pr=P.fron>0?'Så frön':P.bar>=2?'Så 2 bär':'Behöver frön eller 2 bär';else{const g=clamp((absT()-u.pt)*(u.gm||1)/GROW,0,1);pr=g>=1?'Skörda':`Växer… ${Math.floor(g*100)}%`}break}
