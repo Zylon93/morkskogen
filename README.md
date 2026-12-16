@@ -1,6 +1,6 @@
 # Mörkskogen
 
-Ett tecknat 3D-överlevnadsspel för hela familjen. Håll lägerelden vid liv, rädda de fyra barnen och klara 99 nätter, ensam eller upp till fyra tillsammans.
+Ett 3D-överlevnadsspel med blockfigurer för hela familjen. Håll lägerelden vid liv, rädda de sex barnen och klara 99 nätter, ensam eller upp till fyra tillsammans.
 
 ## Installera i Dockhand
 
@@ -44,4 +44,4 @@ Listan sparas i volymen `morkskogen-data` (mappen `/data` i containern). Lägg g
 
 ## 3D-modeller
 
-Varg, hund, fladdermus och figurerna kommer från Quaternius (CC0) via OpenGameArt, konverterade till glTF (JSON). Ligger i `public/models/`.
+Varg, hund och fladdermus kommer från Quaternius (CC0) via OpenGameArt, konverterade till glTF (JSON). Ligger i `public/models/`.
