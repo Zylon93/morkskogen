@@ -5016,7 +5016,7 @@ function quad(o){const g=new THREE.Group(),m=o.m,m2=o.m2||o.m,dk=o.dk||mBlack;co
   g.userData.legs=legs;g.userData.head=head;return g}
 
 // ---- real 3D models (Quaternius, CC0) ----
-const GLB={},GLBS={wolf:'models/wolf.glb',dog:'models/dog.glb',bat:'models/bat.glb',man:'models/casual_male.glb',woman:'models/casual_female.glb',wizard:'models/wizard.glb'},MXS=new Set();
+const GLB={},GLBS={wolf:'models/wolf.json',dog:'models/dog.json',bat:'models/bat.json',man:'models/casual_male.json',woman:'models/casual_female.json',wizard:'models/wizard.json'},MXS=new Set();
 function loadGLBs(){if(!THREE.GLTFLoader||!THREE.SkeletonUtils||loadGLBs.on)return;loadGLBs.on=1;const L=new THREE.GLTFLoader();for(const k in GLBS)L.load(GLBS[k],g=>{try{prepGLB(k,g)}catch(e){console.warn('glb',k,e)}},undefined,()=>{})}
 function prepGLB(k,g){const o=g.scene;o.updateMatrixWorld(true);const bx=new THREE.Box3(),v=new THREE.Vector3();let head=null;
   o.traverse(n=>{if(n.isBone&&!head&&/head/i.test(n.name))head=n;if(n.isSkinnedMesh&&n.boneTransform){const P=n.geometry.attributes.position;for(let i=0;i<P.count;i+=3){v.fromBufferAttribute(P,i);n.boneTransform(i,v);v.applyMatrix4(n.matrixWorld);bx.expandByPoint(v)}}else if(n.isMesh&&!n.isSkinnedMesh){n.geometry.computeBoundingBox();bx.union(n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld))}});

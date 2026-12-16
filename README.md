@@ -44,4 +44,4 @@ Listan sparas i volymen `morkskogen-data` (mappen `/data` i containern). Lägg g
 
 ## 3D-modeller
 
-Varg, hund, fladdermus och figurerna kommer från Quaternius (CC0) via OpenGameArt, konverterade till GLB. Ligger i `public/models/`.
+Varg, hund, fladdermus och figurerna kommer från Quaternius (CC0) via OpenGameArt, konverterade till glTF (JSON). Ligger i `public/models/`.
