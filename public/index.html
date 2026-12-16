@@ -497,7 +497,7 @@ function buildGrass(){if(grassIM){scene.remove(grassIM);grassIM.geometry.dispose
   const pos=[],col=[];for(let k=0;k<3;k++){const a=k*1.047,cx=Math.cos(a),cz=Math.sin(a);for(const o of[-.09,.09]){const w=.05,h=.42+Math.abs(o)*1.5,lx=o*1.2;
     pos.push(lx*cx-w*cx,0,lx*cz-w*cz, lx*cx+w*cx,0,lx*cz+w*cz, lx*cx*1.6,h,lx*cz*1.6);col.push(.35,.4,.3, .35,.4,.3, 1,1,1)}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
-  const mat=new THREE.MeshStandardMaterial({color:nat(P.day>30?0xb9c2aa:0x6f8a3a),vertexColors:true,side:THREE.DoubleSide,roughness:1});
+  const mat=new THREE.MeshStandardMaterial({color:nat(GRASSC[SEASON(P.day)]),vertexColors:true,side:THREE.DoubleSide,roughness:1});
   mat.onBeforeCompile=sh=>{sh.uniforms.uT=grassU;sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat ph=instanceMatrix[3].x*.31+instanceMatrix[3].z*.23;transformed.x+=sin(uT*1.6+ph)*.09*position.y;transformed.z+=cos(uT*1.3+ph)*.06*position.y;\n#endif')};
   const N=touch?6000:11000,im=new THREE.InstancedMesh(g,mat,N),dm=new THREE.Object3D(),rr=mb(SEED*11+5);let n=0;
   for(let t=0;t<N*3&&n<N;t++){const x=(rr()-.5)*172,z=(rr()-.5)*172,r=Math.hypot(x,z);if(r>84||r<6.5||inPond(x,z,.8))continue;if(r<12&&rr()<.7)continue;
@@ -1426,7 +1426,7 @@ function toggleBag(t){
   if(paused){try{document.exitPointerLock()}catch(_){}renderBag();joyId=null;lookId=null;joy={x:0,y:0};$('knob').style.display='none';save()}}
 const costHtml=c=>Object.entries(c).map(([k,v])=>`<span class="${P[k]<v?'no':''}">${v} ${NAMES[k].toLowerCase()}</span>`).join('');
 function renderBag(){
-  $('bagSub').textContent=`Natt ${Math.min(P.day,GOAL)} av ${GOAL} · ${(CLASSES.find(c=>c.id===P.cls)||CLASSES[0]).n} · ${DF().n} · ◆ ${meta.d}`;
+  $('bagSub').textContent=`Natt ${Math.min(P.day,GOAL)} av ${GOAL} · ${SNAME[SEASON(P.day)]} · ${(CLASSES.find(c=>c.id===P.cls)||CLASSES[0]).n} · ${DF().n} · ◆ ${meta.d}`;
   const T=[['inv','Saker'],['quest','Uppdrag'],['camp','Lägret'],['craft','Tillverka'],['build','Bygga'],['set','Mer']];
   $('tabs').innerHTML=T.map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${n}</button>`).join('');
   $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;renderBag()});
@@ -1643,11 +1643,22 @@ function lightFor(f){
   starMat.opacity=wet?0:(1-k)*(.8+.15*Math.sin(performance.now()/400));stars.position.copy(camera.position);
   moon.visible=k<.6&&!wet;moon.scale.setScalar(full?2:1);moonMat.color.set(full?0xfff6d8:0xe8e6f0);moon.position.set(camera.position.x-140,190,camera.position.z-240);
 }
-function snowify(){if(!terrain)return;const w=P.day>30;if(terrain.userData.snow===w)return;terrain.userData.snow=w;const a=terrain.geometry.attributes.color;
+const SEASON=d=>d>30?3:d>18?2:d>8?1:0,SNAME=['Våren','Sommaren','Hösten','Vintern'];
+const LEAFC=[0x74c24e,0x3f8a3c,0xd27a2a,0xc9d3d8],GRASSC=[0x7fae3e,0x6f8a3a,0xa89a4a,0xb9c2aa];let flowers=null,falls=null;
+function seasonApply(){const se=SEASON(P.day);if(seasonApply.s===se)return;const first=seasonApply.s==null;seasonApply.s=se;mLeaf.color.copy(nat(LEAFC[se]));if(grassIM&&grassIM.material&&grassIM.material.color)grassIM.material.color.copy(nat(GRASSC[se]));
+  if(!flowers&&THREE.InstancedMesh){const n=160,geo=new THREE.SphereGeometry(.07,6,4),fm=new THREE.MeshStandardMaterial({vertexColors:false,color:0xffffff,roughness:.8});const im=new THREE.InstancedMesh(geo,fm,n),o=new THREE.Object3D(),cs=[0xff6fa8,0xffe066,0xffffff,0xb68cff,0xff7a3d];
+    let k=0;for(let i=0;i<n*4&&k<n;i++){const a=R()*6.283,r=6+R()*70,x=Math.cos(a)*r,z=Math.sin(a)*r;if(inPond(x,z,1))continue;o.position.set(x,H(x,z)+.12,z);o.scale.setScalar(.7+R()*.8);o.updateMatrix();im.setMatrixAt(k,o.matrix);if(im.setColorAt)im.setColorAt(k,new THREE.Color(cs[k%cs.length]));k++}
+    im.count=k;im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.frustumCulled=false;flowers=im;scene.add(im)}
+  if(flowers)flowers.visible=se<2;if(!first)setTimeout(()=>alive&&bigMsg(SNAME[se]+' har kommit',['Blommorna slår ut','Långa ljusa dagar','Löven faller och nätterna blir kallare','Snön lägger sig över skogen'][se]),2500)}
+function fallStep(dt){const on=SEASON(P.day)===2&&!inCave(P.x,P.z);if(!falls){if(!on)return;const g=new THREE.BufferGeometry(),n=70,pos=new Float32Array(n*3),sd=[];for(let i=0;i<n;i++)sd.push({x:P.x+(R()-.5)*30,z:P.z+(R()-.5)*30,y:R()*9,p:R()*6,v:.6+R()*.6});g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    falls=new THREE.Points(g,new THREE.PointsMaterial({color:0xd9782a,size:.16,transparent:true,opacity:.9,depthWrite:false}));falls.frustumCulled=false;falls.userData.sd=sd;scene.add(falls)}
+  falls.visible=on;if(!on)return;const a=falls.geometry.attributes.position,sd=falls.userData.sd;for(let i=0;i<sd.length;i++){const q=sd[i];q.y-=q.v*dt;q.x+=Math.sin(now2*1.5+q.p)*dt*.8;q.z+=Math.cos(now2*1.1+q.p)*dt*.5;
+    if(q.y<0||Math.abs(q.x-P.x)>16||Math.abs(q.z-P.z)>16){q.x=P.x+(R()-.5)*30;q.z=P.z+(R()-.5)*30;q.y=7+R()*3}a.array[i*3]=q.x;a.array[i*3+1]=H(q.x,q.z)+q.y;a.array[i*3+2]=q.z}a.needsUpdate=true}
+function snowify(){seasonApply();if(!terrain)return;const w=P.day>30;if(terrain.userData.snow===w)return;terrain.userData.snow=w;const a=terrain.geometry.attributes.color;
   if(!terrain.userData.c0)terrain.userData.c0=a.array.slice();const c0=terrain.userData.c0;for(let i=0;i<a.array.length;i++)a.array[i]=w?c0[i]+(.93-c0[i])*.7:c0[i];a.needsUpdate=true;
   mPine.color.copy(nat(w?0x4f7a62:0x1d5a2e));mPine2.color.copy(nat(w?0xdfeef0:0x24683a));mLeaf.color.copy(nat(w?0x8a9a80:0x3f8a3c));mGrass.color.copy(nat(w?0xb9c2aa:0x6f8a3a));if(grassIM)grassIM.material.color.copy(nat(w?0xc9d2bc:0x6f8a3a))}
 function rollWeather(){const r=R();
-  if(P.day%5===0||P.day<2)P.wx='klart';else if(P.day>=4&&r<.1)P.wx='storm';else if(P.day>=3&&r<.2)P.wx='dimma';else if(r<(P.day>30?.45:.3))P.wx=P.day>30?'sno':'regn';else P.wx='klart';
+  if(P.day%5===0||P.day<2)P.wx='klart';else if(P.day>=4&&r<.1)P.wx='storm';else if(P.day>=3&&r<.2)P.wx='dimma';else if(r<(P.day>30?.45:.3))P.wx=P.day>30?'sno':'regn';if(SEASON(P.day)===1&&P.wx==='regn'&&R()<.5)P.wx='klart';else P.wx='klart';
   if(P.wx==='regn')toast(`Natt ${P.day}. Det regnar. Elden brinner fortare.`);if(P.wx==='storm')toast(`Natt ${P.day}. Storm! Håll elden vid liv.`);if(P.wx==='sno')toast(`Natt ${P.day}. Det snöar.`);if(P.wx==='dimma')toast(`Natt ${P.day}. Tät dimma i natt. Håll ihop och lyssna efter vargar!`)}
 
 // ================= save =================
@@ -1984,7 +1995,7 @@ function step(dt){
     if(d<(a.deer?13:7)){if(a.t<=0){a.dir=Math.atan2(dz,dx)+(R()-.5)*.8;a.t=.4}spd=a.deer?7.5:5.2}else{if(a.t<=0){a.t=1.5+R()*3;a.mv=R()<.6?1:0;a.dir+=(R()-.5)*2}spd=a.mv?(a.deer?1.1:1.4):0}
     if(spd){const nx2=a.x+Math.cos(a.dir)*spd*dt,nz2=a.z+Math.sin(a.dir)*spd*dt;if(Math.hypot(nx2,nz2)<85&&!inPond(nx2,nz2,.5)&&!wallAt(nx2,nz2,.3)){a.x=nx2;a.z=nz2}else{a.dir+=Math.PI*(.6+R()*.8);a.t=.6;a.mv=1}}
     if(a.deer){a._m.position.set(a.x,H(a.x,a.z)+(spd>3?Math.abs(Math.sin(now/140+a.x))*.35:0),a.z);const L=a._m.userData.legs;if(L)for(let i=0;i<4;i++)L[i].rotation.x=spd?Math.sin(now/(spd>3?70:160)+i*1.6)*.5:0}else a._m.position.set(a.x,H(a.x,a.z)+(spd?Math.abs(Math.sin(now/90+a.x))*.25:0),a.z);a._m.rotation.y=-a.dir-Math.PI/2}
-  birdStep(dt,night);flyStep(dt,night)
+  birdStep(dt,night);flyStep(dt,night);fallStep(dt)
   if(!night&&anim.length<8&&R()<dt*.3)addRabbit();
 
   // ---- wolves ----
