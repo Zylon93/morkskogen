@@ -29,6 +29,9 @@ button:focus-visible{outline:3px solid #ffb347;outline-offset:2px}
 #map{width:104px;height:104px;border-radius:50%;border:2px solid rgba(255,255,255,.5);box-shadow:0 2px 8px rgba(0,0,0,.4)}
 #inv{position:absolute;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top));display:flex;flex-wrap:wrap;justify-content:center;gap:5px;font-weight:700;font-size:12px;max-width:44vw}
 #inv span{background:rgba(0,0,0,.45);border-radius:999px;padding:2px 8px}
+#lordBar{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:min(60vw,420px);text-align:center;color:#ffd6cc;font-size:13px;text-shadow:0 1px 3px #000;pointer-events:none}#lordBar i{display:block;height:10px;margin-top:3px;border-radius:6px;background:rgba(0,0,0,.55);border:1px solid rgba(255,90,60,.6);overflow:hidden}#lordBar u{display:block;height:100%;background:linear-gradient(90deg,#ff3020,#ff8a3d);transition:width .2s}
+#bigMsg{position:absolute;left:50%;top:92px;padding:10px 18px;border-radius:16px;background:radial-gradient(ellipse at center,rgba(20,0,0,.55),transparent 75%);transform:translateX(-50%);text-align:center;pointer-events:none;color:#fff;text-shadow:0 2px 8px #000,0 0 30px rgba(255,60,30,.6);opacity:0;width:90vw}#bigMsg.on{animation:bigIn 5.2s ease forwards}#bigMsg b{display:block;font-size:clamp(28px,6vw,54px);letter-spacing:.04em}#bigMsg span{display:block;font-size:clamp(14px,2.4vw,20px);margin-top:6px}@keyframes bigIn{0%{opacity:0;transform:translate(-50%,10px) scale(.96)}12%{opacity:1;transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0}}
+.credits{height:120px;overflow:hidden;margin:12px 0;position:relative;-webkit-mask:linear-gradient(transparent,#000 20%,#000 80%,transparent);mask:linear-gradient(transparent,#000 20%,#000 80%,transparent)}.credits .roll{display:flex;flex-direction:column;align-items:center;gap:3px;animation:roll 22s linear infinite}.credits b{font-size:20px}.credits em{margin-top:10px;font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.1em}@keyframes roll{from{transform:translateY(120px)}to{transform:translateY(-100%)}}
 #holdR{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;pointer-events:none;background:conic-gradient(#ffd23f var(--p,0deg),rgba(255,255,255,.18) 0);-webkit-mask:radial-gradient(circle,transparent 16px,#000 17px);mask:radial-gradient(circle,transparent 16px,#000 17px);filter:drop-shadow(0 0 3px rgba(0,0,0,.6))}
 #cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 3px #000}
 #prompt{position:absolute;left:50%;top:calc(50% + 22px);transform:translateX(-50%);background:rgba(0,0,0,.55);padding:5px 12px;border-radius:999px;font-weight:700;white-space:nowrap;display:none}
@@ -45,7 +48,7 @@ button:focus-visible{outline:3px solid #ffb347;outline-offset:2px}
 #btns button{width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);font-weight:800;font-size:12px;line-height:1.1;padding:0}
 #btns #bUse{grid-column:span 2;width:100%;border-radius:32px;background:rgba(255,122,61,.75);font-size:15px}
 #btns button:active{background:rgba(255,255,255,.3)}
-.keys{position:fixed;left:12px;bottom:12px;font-size:12px;opacity:.7;text-shadow:0 1px 2px #000;max-width:60vw}
+.keys{position:fixed;left:12px;bottom:12px;font-size:12px;opacity:.7;text-shadow:0 1px 2px #000;max-width:calc(50vw - 220px);min-width:180px}
 #hotbar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;display:flex;gap:6px;z-index:2}
 body.touch #hotbar{left:auto;right:12px;transform:none;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 150px)}
 #hotbar button{width:52px;height:52px;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:rgba(0,0,0,.45);font-size:11px;font-weight:800;line-height:1.1;padding:2px}
@@ -60,7 +63,7 @@ body.touch #hotbar{left:auto;right:12px;transform:none;bottom:calc(max(14px,env(
 <div class="bars" id="bars"></div>
 <div id="gems"><span class="gi" id="gemI"></span><b id="gemN">0</b><small id="qN"></small><small id="sackN"></small><small id="teamN" hidden>✦ Laganda</small></div>
 <div id="inv"></div><div id="marks"></div>
-<div id="guide" hidden></div><div id="cross"></div><div id="holdR" hidden></div><div id="prompt"></div><div id="toast"></div><div id="hint"></div>
+<div id="guide" hidden></div><div id="bigMsg" hidden></div><div id="lordBar" hidden><b>Väsendet</b><i><u></u></i></div><div id="cross"></div><div id="holdR" hidden></div><div id="prompt"></div><div id="toast"></div><div id="hint"></div>
 </div>
 <div id="vign"></div><div id="flash"></div>
 <div id="knob"><i></i></div>
@@ -441,9 +444,9 @@ const stars=new THREE.Points(starGeo,starMat);scene.add(stars);
 const moonMat=new THREE.MeshBasicMaterial({color:0xf4f1de,fog:false});
 const moon=new THREE.Mesh(new THREE.SphereGeometry(14,16,12),moonMat);scene.add(moon);
 const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(20,16,12),new THREE.MeshBasicMaterial({color:0xffe066,fog:false}));scene.add(sunDisc);
-const mCloud=new THREE.MeshLambertMaterial({color:0xffffff,fog:false,transparent:true,opacity:.82}),clouds=[];
-for(let i=0;i<10;i++){const g=new THREE.Group(),n=4+(R()*3|0);for(let j=0;j<n;j++){const b=sph(6+R()*6,mCloud,12,9);b.position.set(j*7-n*3.5+R()*3,R()*3,R()*5);b.scale.y=.45;g.add(b)}
-  ink(g,.05,mInkC);const a=R()*6.28,r=150+R()*140;g.position.set(Math.cos(a)*r,80+R()*35,Math.sin(a)*r);g.rotation.y=R()*6;scene.add(g);clouds.push(g)}
+const mCloud=new THREE.MeshLambertMaterial({color:0xffffff,emissive:0xb8c2d0,fog:false,transparent:true,opacity:.78,depthWrite:false}),clouds=[];
+for(let i=0;i<10;i++){const g=new THREE.Group(),n=4+(R()*3|0);for(let j=0;j<n;j++){const b=sph(6+R()*6,mCloud,12,9);b.position.set(j*7-n*3.5+R()*3,R()*3,R()*5);b.scale.y=.42;g.add(b)}
+  const a=R()*6.28,r=150+R()*140;g.position.set(Math.cos(a)*r,80+R()*35,Math.sin(a)*r);g.rotation.y=R()*6;scene.add(g);clouds.push(g)}
 const RAIN_N=touch?900:1600,rainGeo=new THREE.BufferGeometry(),rp=new Float32Array(RAIN_N*3);
 for(let i=0;i<RAIN_N;i++){rp[i*3]=(R()-.5)*40;rp[i*3+1]=R()*20;rp[i*3+2]=(R()-.5)*40}
 rainGeo.setAttribute('position',new THREE.BufferAttribute(rp,3));
@@ -829,6 +832,7 @@ function makeWolf(alpha){const g=new THREE.Group(),mb2=alpha?mAlpha:mWolf,md=alp
   const tail=cyl(.07,.04,.6,mb2,6);tail.position.set(0,.85,.85);tail.rotation.x=-1;g.add(tail);
   ink(g,.07,mInkW);g.userData.legs=legs;if(alpha)g.scale.setScalar(1.45);return g}
 function makeKD(kd){const g=new THREE.Group();let legs=[];
+  if(kd==='lord'){const m=makeMonster();m.scale.setScalar(1.55);g.add(m);const gl=addGlow(g,2.6,5,.55);gl.material&&gl.material.color&&gl.material.color.set(0xff3020);g.userData.legs=(m.userData&&m.userData.legs)||[];return g}
   if(kd==='bat'){const b=sph(.18,M(0x2a2228),8,6);g.add(b);for(const s2 of[-1,1]){const w=box(.55,.03,.25,M(0x3a2a30));w.position.set(s2*.33,0,0);w.rotation.z=s2*.3;g.add(w);legs.push(w)}for(const s2 of[-1,1]){const e=sph(.03,new THREE.MeshBasicMaterial({color:0xff3030}),5,4);e.position.set(s2*.07,.05,-.16);g.add(e)}}
   else if(kd==='rabid'){const m=M(0x9a8a7a);const b=sph(.26,m,10,8);b.scale.z=1.3;b.position.y=.28;g.add(b);const h=sph(.16,m,8,6);h.position.set(0,.45,-.28);g.add(h);for(const s2 of[-1,1]){const e=cone(.05,.3,m,5);e.position.set(s2*.07,.66,-.28);g.add(e);const ey=sph(.035,new THREE.MeshBasicMaterial({color:0xff2020}),5,4);ey.position.set(s2*.07,.48,-.42);g.add(ey)}
     for(const s2 of[-1,1]){const l=cyl(.04,.04,.2,m,5);l.position.set(s2*.12,.1,.1);g.add(l);legs.push(l)}}
@@ -996,7 +1000,8 @@ const KD={bat:{hp:1,dmg:5,spd:5.5,rng:1.4,stand:.9,fly:1.8,aggro:9,name:'Fladder
  rabid:{hp:1.5,dmg:4,spd:6.6,rng:1.1,stand:.8,aggro:16,name:'Den galna kaninen',loot:[['ratt',1,1]],gem:0},
  leader:{hp:45,dmg:20,spd:4.4,rng:2.1,stand:1.7,aggro:9,name:'Kultledaren',loot:[['skrot',10,14],['jarn',3,5],['bandage',2,3]],gem:8},
  owl:{hp:30,dmg:18,spd:7,rng:2.2,stand:1.3,fly:5,aggro:40,name:'Jätteugglan',loot:[['pals',3,5],['ratt',4,6]],gem:8},
- ice:{hp:5,dmg:12,spd:5,rng:1.6,stand:1.4,aggro:22,name:'Isvargen',loot:[['ratt',2,3],['pals',2,3]],gem:1}};
+ ice:{hp:5,dmg:12,spd:5,rng:1.6,stand:1.4,aggro:22,name:'Isvargen',loot:[['ratt',2,3],['pals',2,3]],gem:1},
+ lord:{hp:90,dmg:22,spd:4.6,rng:2.8,stand:2.4,aggro:70,name:'Väsendet',loot:[],gem:30}};
 const standR=w=>w.kd?KD[w.kd].stand:w.boss?3.1:w.bear?2.25:w.alpha?2:w.pet?1.1:1.4;
 const ray=new THREE.Raycaster();ray.far=4.2;const center=new THREE.Vector2(0,0);
 function target(){
@@ -1144,6 +1149,7 @@ function updArrows(dt){for(let i=arrows.length-1;i>=0;i--){const a=arrows[i];a.t
   else if(a.t-a.stick>2.5||a.t>6){scene.remove(a.m);arrows.splice(i,1)}}}
 function killWolf(w){poof(w.x,H(w.x,w.z)+.8,w.z,w.cult?0x6a1424:w.alpha?0xffffff:0x6f7685,w.boss?40:w.alpha?20:12);removeWolf(w);if(NET.on)mpSend({t:'wdie',id:w.id,killer:NET.id,alpha:w.alpha?1:0,bear:w.bear?1:0,boss:w.boss?1:0,cult:w.cult?1:0,kd:w.kd||''});lootWolf(w)}
 function lootWolf(w){const xp=isC('jagare')?1:0;tgAdd('varg');
+  if(w.kd==='lord'){P.st.kd_lord=(P.st.kd_lord||0)+1;gem(30,'för att du besegrade Väsendet');mpSend({t:'fx',k:'lorddead'});setTimeout(()=>finale(),1800);toast('Väsendet föll!!');SFX.win();return}
   if(w.kd){const K=KD[w.kd];P.st['kd_'+w.kd]=(P.st['kd_'+w.kd]||0)+1;const got=[];for(const [k,a,b] of K.loot){const n=a+(R()*(b-a+1)|0);give(k,n,true);got.push('+'+n+' '+NAMES[k].toLowerCase())}toast(K.name+' föll! '+got.join(', '));if(K.gem)gem(K.gem,'för '+K.name.toLowerCase());if(w.kd==='leader'||w.kd==='owl'){SFX.win();mpSend({t:'fx',k:'kddead',kd:w.kd})}return}
   if(w.boss){P.st.boss=(P.st.boss||0)+1;give('ratt',8,true);give('pals',8,true);give('skrot',10,true);toast('Jättebjörnen föll!! +8 kött, +8 päls, +10 skrot');SFX.win();gem(10,'för jättebjörnen');mpSend({t:'fx',k:'bossdead'});return}
   if(w.cult){P.st.kult=(P.st.kult||0)+1;give('skrot',2+(R()*2|0),true);if(R()<.4)give('bandage',1,true);toast('Kultisten föll! +skrot');gem(1,'för kultisten');return}if(w.bear){P.st.bjornar++;give('ratt',6,true);give('pals',4+xp,true);toast('Björnen föll! +6 kött, +'+(4+xp)+' päls');gem(2,'för björnen');return}
@@ -1153,7 +1159,7 @@ function lootWolf(w){const xp=isC('jagare')?1:0;tgAdd('varg');
 const QPOOL=[['trad','Hugg {n} träd',[10,15,20]],['vargar','Döda {n} vargar',[2,3,4]],['grillat','Grilla {n} mat',[3,5]],['kistor','Öppna {n} kistor',[1,2]],['skrot','Samla {n} skrot',[8,12]],['fisk','Fånga {n} fiskar',[2,3]],['km','Gå {n} km',[1,2]],['bjornar','Fäll {n} björn',[1]]];
 function newQuests(){const pool=QPOOL.slice();P.q={day:P.day,list:[]};for(let i=0;i<3;i++){const [k,t,ns]=pool.splice(R()*pool.length|0,1)[0];const n=ns[R()*ns.length|0];P.q.list.push({k,txt:t.replace('{n}',n),n,base:P.st[k]||0,done:false})}}
 let questT=0;
-const ACH=[['forsta','Första natten','Överlev en natt',2,()=>P.day>=2],['n10','Tio nätter','Överlev 10 nätter',5,()=>P.day>=11],['n30','Vintern kommer','Överlev 30 nätter',10,()=>P.day>=31],
+const ACH=[['forsta','Första natten','Överlev en natt',2,()=>P.day>=2],['vasen','Ljusbringaren','Besegra Väsendet',20,()=>(P.st.kd_lord||0)>=1],['n10','Tio nätter','Överlev 10 nätter',5,()=>P.day>=11],['n30','Vintern kommer','Överlev 30 nätter',10,()=>P.day>=31],
   ['n50','Halvvägs','Överlev 50 nätter',15,()=>P.day>=51],['barn1','Hjälte','Rädda ett barn',3,()=>P.kids.includes('home')],['barn4','Alla hemma','Rädda alla sex barn',10,()=>P.kids.every(k=>k==='home')],
   ['varg25','Vargjägare','Fäll 25 vargar',5,()=>P.st.vargar>=25],['kult10','Kultkrossare','Fäll 10 kultister',5,()=>(P.st.kult||0)>=10],['boss','Björnbetvingare','Besegra jättebjörnen',10,()=>(P.st.boss||0)>=1],
   ['bil','Mekaniker','Laga bilen',5,()=>objs.some(d=>d.type==='car'&&d.fix>=3)],['skord','Odlare','Skörda 10 gånger',3,()=>(P.st.skord||0)>=10],['hund','Bästa vän','Tämj en varg',3,()=>(P.st.tamt||0)>=1],
@@ -1606,7 +1612,7 @@ function lightFor(f){
   const sr=safeR(),inside=Math.hypot(P.x,P.z)<sr;
   scene.fog.near=k>.5?14:2;scene.fog.far=((inTower(P.x,P.z)?12:0)+(wet?45:65)*k)*(P.wx==='dimma'?.38:1)*clamp((zoneR()-Math.hypot(P.x,P.z))/14+.35,.35,1)+(1-k)*(inside?Math.max(26,sr+10):(full?26:19))+(P.lamp&&P.batt>0?(1-k)*6:0);
   const dim=P.wx==='storm'?.55:wet?.75:1;
-  sun.intensity=(.06+1.1*k)*dim;sun.color.set(k<.3?0x8fa8ff:(f>.42&&f<.6)||f<.08?0xffb87a:0xfff1dc);hemi.intensity=(.07+.5*k)*dim+flashT*2.5;
+  sun.intensity=(.06+1.1*k)*dim;sun.color.set(k<.3?0x8fa8ff:(f>.42&&f<.6)||f<.08?0xffb87a:0xfff1dc);hemi.intensity=(.07+.5*k)*dim+flashT*2.5;mCloud.emissive.setRGB(.72*k*dim+.04,.76*k*dim+.05,.82*k*dim+.08);mCloud.opacity=.35+.43*k;
   const a=f*Math.PI*2;sun.position.set(P.x+Math.cos(a)*50,Math.max(10,Math.sin(a+.6)*60),P.z+30);sun.target.position.set(P.x,0,P.z);
   mCloud.color.copy(cWhite).lerp(cCloudN,1-k);if(wet)mCloud.color.lerp(cGray,.5);
   sunDisc.visible=k>.2&&!wet;if(sunDisc.visible){const sx=sun.position.x-P.x,sz=sun.position.z-P.z,L=Math.hypot(sx,sun.position.y,sz)||1;sunDisc.position.set(camera.position.x+sx/L*380,camera.position.y+sun.position.y/L*380,camera.position.z+sz/L*380)}
@@ -1733,7 +1739,7 @@ function netMsg(m){switch(m.t){
   case 'emo':{const p=NET.peers.get(m.from),e=EMO[m.e];if(!p||!e)break;p.emo=m.e;p.emoT=2.5;p.say=e[0];p.sayT=2.5;break}
   case 'chat':{const p=NET.peers.get(m.from),txt=CHAT[m.i];if(!txt)break;if(p){p.say=txt;p.sayT=5}toast((p?p.name:'Någon')+': '+txt);tone(660,.1,'triangle',.18);tone(990,.12,'triangle',.15,0,.1);break}
   case 'tg':if(NET.host)tgApply(m.k,m.n||1);break;
-  case 'fx':if(m.k==='shot'){const o=new THREE.Vector3(m.o[0],m.o[1],m.o[2]);for(const e of m.e||[])launch(o,new THREE.Vector3(e[0],e[1],e[2]),!!m.a,null);if(Math.hypot(m.o[0]-P.x,m.o[2]-P.z)<40)shotSnd(m.s)}else if(m.k==='fell')fellFx(m.x,m.z);else if(m.k==='tgdone')tgDone();else if(m.k==='alarm')alarmFx(m.x,m.z);else if(m.k==='ftrap'){const o=objById.get(m.id);if(o)o.burnT=2.5}else if(m.k==='rage'){SFX.scream();toast('Väsendet är RASANDE! Spring till elden eller göm dig!')}else if(m.k==='kddead'){SFX.win();toast(KD[m.kd].name+' är besegrad!')}else if(m.k==='kdspawn'){SFX.howl(1.5);toast(m.msg)}else if(m.k==='meteor')meteorFx(m.x,m.z);else if(m.k==='cult'){SFX.howl(.8);toast('Kultister är på väg mot lägerelden!')}else if(m.k==='cultfire')toast('Kultisterna släcker lägerelden!');else if(m.k==='boss'){SFX.howl(2);toast('Marken skakar… Jättebjörnen har vaknat!')}else if(m.k==='bossdead'){SFX.win();toast('Jättebjörnen är besegrad!')}
+  case 'fx':if(m.k==='shot'){const o=new THREE.Vector3(m.o[0],m.o[1],m.o[2]);for(const e of m.e||[])launch(o,new THREE.Vector3(e[0],e[1],e[2]),!!m.a,null);if(Math.hypot(m.o[0]-P.x,m.o[2]-P.z)<40)shotSnd(m.s)}else if(m.k==='fell')fellFx(m.x,m.z);else if(m.k==='tgdone')tgDone();else if(m.k==='alarm')alarmFx(m.x,m.z);else if(m.k==='ftrap'){const o=objById.get(m.id);if(o)o.burnT=2.5}else if(m.k==='rage'){SFX.scream();toast('Väsendet är RASANDE! Spring till elden eller göm dig!')}else if(m.k==='kddead'){SFX.win();toast(KD[m.kd].name+' är besegrad!')}else if(m.k==='lorddead'){SFX.win();toast('Väsendet föll!!');P.st.kd_lord=(P.st.kd_lord||0)+1;setTimeout(()=>finale(),1800)}else if(m.k==='lordcome'){SFX.howl(2.2);bigMsg('Sista natten','Väsendet kommer för att släcka elden')}else if(m.k==='kdspawn'){SFX.howl(1.5);toast(m.msg)}else if(m.k==='meteor')meteorFx(m.x,m.z);else if(m.k==='cult'){SFX.howl(.8);toast('Kultister är på väg mot lägerelden!')}else if(m.k==='cultfire')toast('Kultisterna släcker lägerelden!');else if(m.k==='boss'){SFX.howl(2);toast('Marken skakar… Jättebjörnen har vaknat!')}else if(m.k==='bossdead'){SFX.win();toast('Jättebjörnen är besegrad!')}
   else if(m.k==='scream'){SFX.scream();if(mon&&Math.hypot(mon.x-P.x,mon.z-P.z)<40)toast('Väsendet skriker!')}else if(m.k==='howl'){SFX.howl(2);toast('Alfavargen ylar…')}break;
   case 'ent':if(!CLIENT())break;netEnt(m);break;
 }}
@@ -1743,7 +1749,7 @@ function refreshVis(d){switch(d.type){case 'bush':d._berries.visible=d.ripe;brea
 let lastEnt=null;
 function netEnt(m){lastEnt=m;if(m.tg)P.tg=m.tg;if(m.df)NETDIFF=m.df;const c=camp();if(c)c.fuel=m.fuel;P.wx=m.wx;
   if(m.day!==P.day){const was=P.day;P.day=m.day;P.t=m.tt;clientDawn(was)}else if(Math.abs(P.t-m.tt)>1.5)P.t=m.tt;
-  const seen=new Set();for(const a of m.w){const [id,x,z,face,alpha,hit,mv]=a;seen.add(id);let w=wolves.find(q=>q.id===id);if(w&&(!!w.pet!==(a[8]===3)||(w.kd||'')!==(a[10]||''))){removeWolf(w);w=null}if(!w)w=addWolf({id,x,z,alpha:!!alpha,bear:!!a[7],boss:a[8]===1,cult:a[8]===2,pet:a[8]===3?a[9]:null,kd:a[10]||null});w.tx=x;w.tz=z;w.face=face;w.hit=hit?.2:0;w._mv=mv}
+  const seen=new Set();for(const a of m.w){const [id,x,z,face,alpha,hit,mv]=a;seen.add(id);let w=wolves.find(q=>q.id===id);if(w&&(!!w.pet!==(a[8]===3)||(w.kd||'')!==(a[10]||''))){removeWolf(w);w=null}if(!w)w=addWolf({id,x,z,alpha:!!alpha,bear:!!a[7],boss:a[8]===1,cult:a[8]===2,pet:a[8]===3?a[9]:null,kd:a[10]||null});w.tx=x;w.tz=z;w.face=face;w.hit=hit?.2:0;w._mv=mv;if(a[11]!==''&&a[11]!=null)w.hpf=a[11]}
   for(const w of wolves.slice())if(!seen.has(w.id))removeWolf(w);
   if(m.m){if(!mon){const g=makeMonster();scene.add(g);mon={x:m.m[0],z:m.m[1],_m:g,lit:0,flee:0,cd:0}}mon.tx=m.m[0];mon.tz=m.m[1];mon.face=m.m[2];mon.flee=m.m[3]?1:0;mon.lit=m.m[4]?1:0}
   else if(mon){scene.remove(mon._m);mon=null}}
@@ -1762,7 +1768,7 @@ function netTick(dt,now){if(!NET.on){document.body.classList.remove('mp');return
     if(p.emoT>0){p.emoT-=dt;const t=now/1000;const A=p.arms||[];if(p.emo===0&&A[1]){A[1].rotation.z=-2.6+Math.sin(t*12)*.4}else if(p.emo===1){p.g.rotation.y=(st.yaw||0)+t*6;p.g.position.y+=Math.abs(Math.sin(t*8))*.2;A.forEach((a,j)=>a.rotation.z=(j?-1:1)*(2.2+Math.sin(t*10+j)*.4))}else if(p.emo===2&&A[1]){A[1].rotation.x=-1.5;A[1].rotation.z=0}else if(p.emo===3){p.g.position.y+=Math.abs(Math.sin(t*7))*.7}}else if(p.arms)p.arms.forEach((a,j)=>{if(!j)a.rotation.x=0;a.rotation.z=(j?1:-1)*.15});p.sl.intensity=st.lamp?(st.strong?3:2.2):0}
   NET.sendT-=dt;if(NET.sendT<=0){NET.sendT=1/12;mpSend({t:'p',x:+P.x.toFixed(2),z:+P.z.toFixed(2),yaw:+P.yaw.toFixed(3),pitch:+P.pitch.toFixed(3),lamp:P.lamp&&P.batt>0,strong:!!P.tools.lampa2,rock:!!P.tools.rock,ljus:isC('ljus'),hp:Math.round(P.hp),dead:!!P.dead,drv:!!carD,tw:inTower(P.x,P.z),dv:isC('djur'),eq:P.equip,sw:swing>0?1:0})}
   if(NET.host){NET.entT-=dt;if(NET.entT<=0){NET.entT=.1;const c=camp();
-    mpSend({t:'ent',df:P.diff||'normal',tg:P.tg||null,tt:+P.t.toFixed(2),day:P.day,wx:P.wx,fuel:+c.fuel.toFixed(2),w:wolves.map(w=>[w.id,+w.x.toFixed(2),+w.z.toFixed(2),+(w.face||0).toFixed(2),w.alpha?1:0,w.hit>0?1:0,w._mv?1:0,w.bear?1:0,w.boss?1:w.cult?2:w.pet?3:0,w.pet||'',w.kd||'']),m:mon?[+mon.x.toFixed(2),+mon.z.toFixed(2),+(mon.face||0).toFixed(2),mon.flee>0?1:0,mon.lit>0?1:0]:null})}}}
+    mpSend({t:'ent',df:P.diff||'normal',tg:P.tg||null,tt:+P.t.toFixed(2),day:P.day,wx:P.wx,fuel:+c.fuel.toFixed(2),w:wolves.map(w=>[w.id,+w.x.toFixed(2),+w.z.toFixed(2),+(w.face||0).toFixed(2),w.alpha?1:0,w.hit>0?1:0,w._mv?1:0,w.bear?1:0,w.boss?1:w.cult?2:w.pet?3:0,w.pet||'',w.kd||'',w.kd==='lord'?+(w.hp/(w.hpMax||1)).toFixed(2):'']),m:mon?[+mon.x.toFixed(2),+mon.z.toFixed(2),+(mon.face||0).toFixed(2),mon.flee>0?1:0,mon.lit>0?1:0]:null})}}}
 
 const EMO=[['👋','Vinka'],['💃','Dansa'],['👉','Peka'],['🦘','Hoppa']];
 const CHAT=['Hjälp!','Kom hit!','Vargar!','Väsendet!','Jag behöver ved','Tillbaka till elden!','Bra jobbat!','Jag har hittat ett barn!'];
@@ -1835,13 +1841,18 @@ function loadScores(){if(!NET.avail)return;fetch('/api/scores').then(r=>r.ok?r.j
   el.innerHTML='<b>Topplista</b>'+j.slice(0,8).map((e,i)=>`<div><span>${['🥇','🥈','🥉'][i]||(i+1)+'.'}</span> ${esc(e.name)}<em>${e.nights} nätter${e.kids?' · '+e.kids+' barn':''}${e.win?' 🏆':''}</em></div>`).join('');el.hidden=false}).catch(()=>{})}
 function spawnCult(n){const a=R()*6.28;for(let i=0;i<n;i++){const aa=a+(R()-.5)*.4,r=56+R()*8;let x=Math.cos(aa)*r,z=Math.sin(aa)*r;if(inPond(x,z,1)){x*=.9;z*=.9}addWolf({x,z,cult:1})}
   toast('Kultister är på väg mot lägerelden!');SFX.howl(.8);mpSend({t:'fx',k:'cult'});hint('cult','Kultister vill släcka elden. De bryr sig inte om ljuset, så slå dem innan de når lägret!')}
+const finReady=()=>P.kids.length>=KN&&P.kids.every(k=>k==='home')&&((camp()||{}).lvl||1)>=5;
+function spawnLord(){const c=camp()||P;for(let n=0;n<16;n++){const a=R()*6.28,x=c.x+Math.cos(a)*38,z=c.z+Math.sin(a)*38;if(Math.hypot(x,z)>86||inPond(x,z,2))continue;
+  const w=addWolf({x,z,kd:'lord',aggro:true});w.hp*=1+.6*[...NET.peers.values()].filter(p=>!(p.st&&p.st.dead)).length;w.hpMax=w.hp;bigMsg('Sista natten','Väsendet kommer för att släcka elden');SFX.howl(2.2);mpSend({t:'fx',k:'lordcome'});hint('lord','Besegra Väsendet för att vinna! Det är inte rädd för elden. Skjut på avstånd och samarbeta.');return w}}
+function bigMsg(a,b){const el=$('bigMsg');if(!el)return;const tt=$('toast');if(tt)tt.style.opacity=0;el.innerHTML='<b>'+esc(a)+'</b><span>'+esc(b)+'</span>';el.hidden=false;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(bigMsg.t);bigMsg.t=setTimeout(()=>{el.hidden=true},5200)}
+function finale(){if(!alive)return;end('lord')}
 function spawnBoss(q){for(let n=0;n<14;n++){const a=R()*6.28,d=42,x=q.x+Math.cos(a)*d,z=q.z+Math.sin(a)*d;if(Math.hypot(x,z)>86||inPond(x,z,2)||inSafe(x,z,6))continue;
   addWolf({x,z,bear:true,boss:1,aggro:true});toast('Marken skakar… Jättebjörnen har vaknat!');SFX.howl(2);mpSend({t:'fx',k:'boss'});hint('boss','Jättebjörnen har 60 i hälsa. Samarbeta, använd pilbåge eller gevär, och håll dig bakom murar!');return}}
 function spawnMonster(q){q=q||P;for(let n=0;n<12;n++){const a=Math.atan2(q.z,q.x)+(R()-.5)*1.5,d=40,x=q.x+Math.cos(a)*d,z=q.z+Math.sin(a)*d;
   if(Math.hypot(x,z)>86||inSafe(x,z,4))continue;const g=makeMonster();g.position.set(x,H(x,z),z);scene.add(g);mon={x,z,_m:g,lit:0,flee:0,cd:0,dir:0};return}}
 function viewDot(x,y,z){const fx=-Math.sin(P.yaw)*Math.cos(P.pitch),fy=Math.sin(P.pitch),fz=-Math.cos(P.yaw)*Math.cos(P.pitch);const dx=x-camera.position.x,dy=y-camera.position.y,dz=z-camera.position.z,l=Math.hypot(dx,dy,dz)||1;return (fx*dx+fy*dy+fz*dz)/l}
 function step(dt){
-  const now=performance.now();holdStep(dt);
+  const now=performance.now();holdStep(dt);{const L=wolves.find(w=>w.kd==='lord'),el=$('lordBar');if(el){el.hidden=!L;if(L){const f=L.hpf!=null?L.hpf:L.hp/(L.hpMax||L.hp||1);el.lastChild.firstChild.style.width=(clamp(f,0,1)*100).toFixed(1)+'%'}}}
   // ---- movement ----
   let mx2=joy.x,mz=-joy.y;
   if(keys.KeyW||keys.ArrowUp)mz=1;if(keys.KeyS||keys.ArrowDown)mz=-1;if(keys.KeyA||keys.ArrowLeft)mx2=-1;if(keys.KeyD||keys.ArrowRight)mx2=1;
@@ -1872,7 +1883,8 @@ function step(dt){
   const f=P.t/DAY,night=f>=NIGHT_AT,full=P.day%5===0;
   flashT=Math.max(0,flashT-dt*3);
   if(!warned&&f>.47){warned=true;toast('Solen går ner…');hint('night'+Math.min(P.day,2),P.day===1?'Gå tillbaka till lägerelden innan det blir mörkt. Inom den orange ringen är du trygg.':'Något med horn vandrar i mörkret. Lys på det med ficklampan (T) så flyr det.')}
-  if(night&&!prevNight){toast(full?'Fullmånen lyser över skogen…':'Natten är här…');SFX.howl(1);for(const a of anim.slice())removeRabbit(a)}
+  if(night&&!prevNight){toast(full?'Fullmånen lyser över skogen…':'Natten är här…');SFX.howl(1);for(const a of anim.slice())removeRabbit(a);if(!CLIENT()&&finReady()&&!wolves.some(w=>w.kd==='lord'))spawnLord()}
+  if(!night&&!CLIENT()&&finReady()&&!P.finWarn&&alive){P.finWarn=1;bigMsg('Alla barn är hemma','Elden brinner starkt. I natt kommer Väsendet själv…');SFX.howl(.6)}
   prevNight=night;
 
   // ---- weather ----
@@ -1910,7 +1922,7 @@ function step(dt){
   // ---- flashlight ----
   if(P.lamp){P.batt=Math.max(0,P.batt-dt*(P.tools.lampa2?.55:.9)*(isC('ljus')?.5:1));if(P.batt<=0){P.lamp=false;hotKey='';toast('Ficklampan slocknade!');if(P.batteri>0)hint('batt','Byt batteri: tryck på Lampa igen eller öppna väskan.')}}
   const strong=!!P.tools.lampa2;lampL.intensity=P.lamp?(strong?3.2:2.4)*(P.batt<10?(.5+.5*Math.abs(Math.sin(now/60))):1):0;lampL.distance=strong?42:32;lampL.angle=strong?.52:.42;
-  lampVM.visible=P.lamp||P.batt>0;lampVM.userData.lens.material.color.set(P.lamp?0xfff6c8:0x555555);
+  lampVM.visible=(P.lamp||P.batt>0)&&!third();lampVM.userData.lens.material.color.set(P.lamp?0xfff6c8:0x555555);
 
   // ---- viewmodel ----
   swing=Math.max(0,swing-dt);const sw=swing>0?Math.sin(Math.PI*(1-swing/.3)):0;
@@ -1975,9 +1987,10 @@ function step(dt){
     if(!w.aggro&&d<aggroR&&!tsafe)w.aggro=true;
     if(w.aggro&&(d>45||tsafe&&d>sr+14))w.aggro=w.hunter&&night&&!tsafe;
     if(w.cult)w.aggro=d<9;
+    if(w.kd==='lord'){w.sum=(w.sum==null?10:w.sum)-dt;if(w.sum<=0){w.sum=14;for(let k=0;k<2;k++)addWolf({x:w.x+(R()-.5)*4,z:w.z+(R()-.5)*4,aggro:true,alpha:k===0&&R()<.4});poof(w.x,H(w.x,w.z)+1.5,w.z,0x401018,26);toast('Väsendet kallar på vargarna!');SFX.howl(1.2)}}
     if(w.kd==='leader'){w.sum=(w.sum||12)-dt;if(w.sum<=0){w.sum=15;for(let k=0;k<2;k++)addWolf({x:w.x+(R()-.5)*3,z:w.z+(R()-.5)*3,cult:1});poof(w.x,H(w.x,w.z)+1,w.z,0x6a1424,20)}}
     let flee=null;
-    if(!w.cult&&!w.boss&&!(K&&(w.kd==='were'||w.kd==='owl')))for(const o of FLEEO){if(o.fuel>0&&Math.abs(o.x-w.x)<7&&Math.abs(o.z-w.z)<7&&dist(o,w)<(o.type==='fire'?7:5.5)){flee=o;break}}
+    if(!w.cult&&!w.boss&&!(K&&(w.kd==='were'||w.kd==='owl'||w.kd==='lord')))for(const o of FLEEO){if(o.fuel>0&&Math.abs(o.x-w.x)<7&&Math.abs(o.z-w.z)<7&&dist(o,w)<(o.type==='fire'?7:5.5)){flee=o;break}}
     for(const q of PL)if(!w.bear&&!w.cult&&!(K&&w.kd!=='bat'&&w.kd!=='rabid')&&q.lamp&&Math.hypot(q.x-w.x,q.z-w.z)<16&&vdot(q,w.x,H(w.x,w.z)+.8,w.z)>.93){w.scare=w.alpha?.6:1.6;w.scareBy=q}
     if(w.scare>0)flee=w.scareBy||tg;
     let vx=0,vz=0,spd=0;
@@ -2085,14 +2098,16 @@ function step(dt){
   netTick(dt,now);
   if(P.hp<=0&&!P.dead){if(NET.on)goDown();else end(false)}
 }
+function credits(){const names=[prefs.name||'Du',...[...NET.peers.values()].map(p=>p.name)].filter(Boolean);
+  return `<div class="credits"><div class="roll"><b>Mörkskogen</b><span>Ett spel av Pontus och familjen</span><em>Hjältar</em>${names.map(n=>'<span>'+esc(n)+'</span>').join('')}<em>Räddade barn</em>${KIDNAMES.map(n=>'<span>'+esc(n)+'</span>').join('')}<em>Inspirerat av</em><span>99 Nights in the Forest</span><em>Tack för att ni spelade!</em><span>🔥</span></div></div>`}
 function end(won){postScore(won);
   if(!alive)return;alive=false;try{document.exitPointerLock()}catch(_){}endPlace();
-  const nights=won?GOAL:P.day-1,best=bestUpdate(nights);LS.del(SAVE);won?SFX.win():SFX.lose();
+  const lord=won==='lord',nights=lord?P.day:won?GOAL:P.day-1,best=bestUpdate(nights);LS.del(SAVE);won?SFX.win():SFX.lose();
   const S=P.st,home=P.kids.filter(k=>k==='home').length,stats=`<div class="stats" style="margin-top:10px">${[['Barn hemma',home+'/'+KN],['Elden nivå',(camp()||{}).lvl||1],['Vargar',S.vargar],['Kultister',S.kult||0],['Bossar',(S.boss||0)+(S.kd_owl||0)+(S.kd_leader||0)+(S.kd_were||0)],['Träd',S.trad],['Kistor',S.kistor],['Dagbokssidor',(P.pages||[]).length+'/10'],['Km gått',S.km.toFixed(1)]].map(([n,v])=>`<div><b>${v}</b>${n}</div>`).join('')}</div>`;
   const gl=`<p class="gemline">◆ ${P.gems||0} diamanter den här omgången · totalt ${meta.d}</p>`;
-  $('card').innerHTML=won?`<h2>Du klarade 99 nätter!</h2><p>Gryningen bryter igenom träden. Skogen släpper taget${home===KN?' och alla barnen går hem med dig':''}.</p><div class="big">${home===KN?'Perfekt!':'Seger!'}</div>${stats}${gl}<button id="again">Ny skog</button>`
+  $('card').innerHTML=lord?`<h2>Väsendet är besegrat!</h2><p>Elden flammar upp och dimman drar sig undan för gott. Alla barnen är hemma, och skogen är er igen.</p><div class="big">${nights} ${nights===1?'natt':'nätter'}</div>${stats}${gl}${credits()}<button id="again">Ny skog</button>`:won?`<h2>Du klarade 99 nätter!</h2><p>Gryningen bryter igenom träden. Skogen släpper taget${home===KN?' och alla barnen går hem med dig':''}.</p><div class="big">${home===KN?'Perfekt!':'Seger!'}</div>${stats}${gl}<button id="again">Ny skog</button>`
     :`<h2>Skogen tog dig</h2><p>Du överlevde</p><div class="big">${nights} ${nights===1?'natt':'nätter'}</div><p>Rekord: ${best} nätter</p>${stats}${gl}<button id="again">Försök igen</button>`;
-  $('ov').hidden=false;$('again').onclick=()=>location.reload()}
+  $('ov').hidden=false;$('card').scrollTop=0;$('again').onclick=()=>location.reload()}
 let pmT=0,pmN=0,pmS=0,gq=2;
 function perfMon(raw){if(!alive||paused)return;pmT+=raw;pmN++;if(pmT<4)return;const avg=pmT/pmN;pmT=0;pmN=0;pmS++;if(pmS<2||gq<=0||avg<.038)return;gq--;
   if(gq===1){renderer.setPixelRatio(Math.min(devicePixelRatio,1));if(grassIM)grassIM.count=Math.floor(grassIM.count*.5)}
@@ -2152,7 +2167,7 @@ function renderStart(msg){if(typeof msg!=="string")msg="";
     mp=`<div class="mpbox"><label>Ditt namn <input id="nameI" maxlength="16" value="${esc(prefs.name||'')}" placeholder="Skriv ditt namn"></label>`+
       (r?`<p>${esc(r.host)}s skog är igång · natt ${r.day} · ${r.n} av 4 spelare</p>`:`<p>Ingen skog är igång. Starta en så kan de andra gå med.</p>`)+(msg?`<p style="color:#ffd23f">${esc(msg)}</p>`:'')+`</div>`}
   const dfs=Object.entries(DIFFS).map(([k,v])=>`<button data-df="${k}" class="${(prefs.diff||'normal')===k?'on':''}">${v.n}</button>`).join('');
-  const NEWS=prefs.news!==NEWSV?`<div id="news"><b>Nytt i skogen!</b><ul><li>Håll inne Använd (eller E) för att öppna kistor. Finare kistor tar längre tid, och det går fortare när en kompis står nära</li><li>Elden växer när du lägger i ved, kol och bensin, och dimman drar sig tillbaka</li><li>Tredje person (ögonknappen) och synliga pilar och kulor</li><li>Grotta, bunker, stugor och en sjö med en ö och en båt</li><li>Nya vapen, sköld, fällor och 17 klasser</li><li>Varulv, jätteuggla, kultledare och galna kaniner</li><li>Sex barn att rädda, dagbokssidor och lagmål</li></ul><button id="newsOk">Okej!</button></div>`:'';
+  const NEWS=prefs.news!==NEWSV?`<div id="news"><b>Nytt i skogen!</b><ul><li>Håll inne Använd (eller E) för att öppna kistor. Finare kistor tar längre tid, och det går fortare när en kompis står nära</li><li>Elden växer när du lägger i ved, kol och bensin, och dimman drar sig tillbaka</li><li>Tredje person (ögonknappen) och synliga pilar och kulor</li><li>Grotta, bunker, stugor och en sjö med en ö och en båt</li></ul><button id="newsOk">Okej!</button></div>`:'';
   $('startBtns').insertAdjacentHTML('beforebegin',NEWS+`<div id="lb" hidden></div><div class="dfrow"><span>Svårighet för ny skog:</span>${dfs}</div><p class="gemline">Klass: <b>${cl.n}</b> · ◆ ${meta.d} diamanter</p>`+mp);
   const r=NET.avail&&NET.room;
   $('startBtns').innerHTML=`<button id="fsB" class="sec2">Helskärm</button><button id="clsB" class="sec2">Klasser</button>`+
