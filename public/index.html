@@ -619,7 +619,7 @@ const BUILD={
     for(const s2 of[-1,1]){const e=sph(.04,mBlack,6,4);e.position.set(s2*.1,1.58,-.24);e.userData.noInk=1;g.add(e)}
     const stall=box(1.6,.7,.7,M(0xb07a3c));stall.position.set(0,.35,-1.1);g.add(stall);const cl=box(1.7,.08,.8,M(0xff7a3d));cl.position.set(0,.72,-1.1);g.add(cl);return g},
   car(d){const g=new THREE.Group();const bm=M(0x8a4a2a,{roughness:.4,metalness:.35});d._bm=bm;g.add(extr(CARBODY,1.9,.1,bm));
-    const gm=M(0x9fd8ff,{roughness:.08,metalness:.6,transparent:true,opacity:.75});d._gm=gm;const gl=extr(CARCAB,1.62,.06,gm);gl.userData.noInk=1;g.add(gl);d._gl=gl;
+    const gm=M(0x9fd8ff,{roughness:.08,metalness:.6,transparent:true,opacity:.75});d._gmat=gm;const gl=extr(CARCAB,1.62,.06,gm);gl.userData.noInk=1;g.add(gl);d._gl=gl;
     const roof=box(1.5,.07,1.2,bm);roof.position.set(0,1.76,.25);g.add(roof);const bp=box(1.66,.64,.12,bm);bp.position.set(0,1.4,.32);g.add(bp);
     for(const z of[-1.97,1.95]){const b=cyl(.09,.09,1.84,mChrome,12);b.rotation.z=Math.PI/2;b.position.set(0,.6,z);g.add(b)}
     const gr=box(.95,.22,.05,mTire);gr.position.set(0,.82,-1.92);g.add(gr);
@@ -714,7 +714,7 @@ function boatVis(d){if(!d._hole)return;d._hole.visible=!(d.fix>=1);d._oars.visib
 function boatY(d){const L=LAKE();if(d._m&&L){d._m.position.y=L.lvl-.05}}
 function farmVis(d){const c=d._crop;if(!c)return;if(!d.crop){c.visible=false;return}c.visible=true;const g=clamp((absT()-d.pt)*(d.gm||1)/GROW,0,1),rp=g>=1;
   for(const p of c.children){p.scale.setScalar(.35+.65*g);p.userData.f.visible=rp;p.userData.f.material.color.set(d.crop==='bar'?0xff3b5c:0xff7a20)}}
-function carVis(d){if(!d._wh)return;const f=d.fix||0;d._wh.visible=f>=1;if(d._blk)d._blk.visible=f<1;d._ll.visible=f>=3;d._bm.color.set(f>=3?0x2f6fc4:0x8a4a2a);d._bm.roughness=f>=3?.32:.8;d._bm.metalness=f>=3?.45:.25;if(d._gm){d._gm.color.set(f>=2?0x9fd8ff:0x3a3f44);d._gm.opacity=f>=2?.72:.5}}
+function carVis(d){if(!d._wh)return;const f=d.fix||0;d._wh.visible=f>=1;if(d._blk)d._blk.visible=f<1;d._ll.visible=f>=3;d._bm.color.set(f>=3?0x2f6fc4:0x8a4a2a);d._bm.roughness=f>=3?.32:.8;d._bm.metalness=f>=3?.45:.25;if(d._gmat){d._gmat.color.set(f>=2?0x9fd8ff:0x3a3f44);d._gmat.opacity=f>=2?.72:.5}}
 function storeB(d,big){if(!d.inv)d.inv={};const g=new THREE.Group(),w=big?1.8:.95,mW=M(0xb07a3c),mE=M(0x6b4423),mL=M(0x9aa3b8);
   const b=box(w,.62,.8,mW);b.position.y=.31;g.add(b);
   for(const x of[-w/2+.04,w/2-.04])for(const z of[-.36,.36]){const e=box(.08,.64,.08,mE);e.position.set(x,.32,z);g.add(e)}
@@ -2043,7 +2043,7 @@ function step(dt){
   // ---- fx & culling ----
   for(const cl of clouds){cl.position.x+=dt*(storm?3:.8);if(cl.position.x>320)cl.position.x=-320}
   updFx(dt);updFish(dt);updArrows(dt);updQuests(dt);
-  for(const d of objs)if(d._gm&&d._gm.visible){d._gm.rotation.y=now/500;d._gm.position.y=1.1+Math.sin(now/300)*.08}
+  for(const d of objs)if(d._gm&&d._gm.isObject3D&&d._gm.visible){d._gm.rotation.y=now/500;d._gm.position.y=1.1+Math.sin(now/300)*.08}
   cullT-=dt;if(cullT<=0){cullT=.3;const fr=scene.fog.far+6,ir=0;
     for(const d of objs){const dd=Math.hypot(d.x-P.x,d.z-P.z);d._m.visible=dd<fr||d.type==='camp';if(d._inks){const iv=dd<ir;if(d._inkOn!==iv){d._inkOn=iv;for(const o of d._inks)o.visible=iv}}}
     for(const w of wolves)w._m.visible=Math.hypot(w.x-P.x,w.z-P.z)<fr+4}
