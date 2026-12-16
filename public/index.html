@@ -644,7 +644,7 @@ const BUILD={
   grass(d){const g=new THREE.Group();for(let i=0;i<7;i++){const b=cone(.05,.8+((i*37)%10)/14,mGrass,3);b.userData.noInk=1;b.position.set(Math.cos(i*2.4)*.28,.5,Math.sin(i*2.4)*.28);b.rotation.set(Math.sin(i)*.25,0,Math.cos(i)*.25);g.add(b)}return mergeGroup(g)},
   chest(d){const g=new THREE.Group(),mC=d.gem?mGemC:mChest;const b=box(.9,.45,.6,mC);b.position.y=.25;g.add(b);
     for(const x of[-.3,.3]){const s=box(.06,.47,.62,mBand);s.position.set(x,.25,0);g.add(s)}
-    const lid=new THREE.Group();lid.position.set(0,.47,-.3);const l=new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,.92,18,1,false,0,Math.PI),mC);l.rotation.z=Math.PI/2;l.position.set(0,0,.3);lid.add(l);for(const x of[-.3,.3]){const bd=new THREE.Mesh(new THREE.CylinderGeometry(.325,.325,.07,18,1,true,0,Math.PI),mBand);bd.rotation.z=Math.PI/2;bd.position.set(x,0,.3);lid.add(bd)}const lk=box(.12,.14,.05,M(0xd9b44a,{metalness:.7,roughness:.35}));lk.position.set(0,.0,.62);lid.add(lk);g.add(lid);d._lid=lid;if(d.gem&&!d.open){const gm=new THREE.Mesh(new THREE.OctahedronGeometry(.22,0),mGem);gm.position.y=1.1;gm.userData.noInk=1;g.add(gm);d._gm=gm}lid.rotation.x=d.open?-1.9:0;return g},
+    const lid=new THREE.Group();lid.position.set(0,.47,-.3);const l=new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,.92,18,1,false,0,Math.PI),mC);l.rotation.z=Math.PI/2;l.position.set(0,0,.3);lid.add(l);for(const x of[-.3,.3]){const bd=new THREE.Mesh(new THREE.CylinderGeometry(.325,.325,.07,18,1,true,0,Math.PI),mBand);bd.rotation.z=Math.PI/2;bd.position.set(x,0,.3);lid.add(bd)}const lk=box(.12,.14,.05,M(0xd9b44a,{metalness:.7,roughness:.35}));lk.position.set(0,.0,.62);lid.add(lk);g.add(lid);d._lid=lid;if(d.gem&&!d.open){const gm=new THREE.Mesh(new THREE.OctahedronGeometry(.22,0),mGem);gm.position.y=1.1;gm.userData.noInk=1;g.add(gm);d._gm=gm}lid.rotation.x=d.open?-1.9:0;return d.gem?g:mergeGroup(g)},
   scrap(d){if(d.hp==null)d.hp=4;const g=new THREE.Group();const v=(Math.abs(d.x*3.7+d.z*1.3)|0)%3;
     const b=extr(CARBODY,1.85,.09,v===1?mRust2:mRust);g.add(b);const c=extr(CARCAB,1.58,.06,mWreckIn);g.add(c);const rf=box(1.46,.07,1.15,mRust2);rf.position.set(0,1.75,.25);g.add(rf);
     for(const [x,z,k] of[[-.82,-1.18,0],[.82,-1.18,1],[-.82,1.18,2],[.82,1.18,3]]){if(k===v)continue;wheelTo(g,x,.4,z,.4,mRust2,1)}
@@ -2084,8 +2084,8 @@ function step(dt){
   for(const cl of clouds){cl.position.x+=dt*(storm?3:.8);if(cl.position.x>320)cl.position.x=-320}
   updFx(dt);updFish(dt);updArrows(dt);updQuests(dt);
   for(const d of objs)if(d._gm&&d._gm.isObject3D&&d._gm.visible){d._gm.rotation.y=now/500;d._gm.position.y=1.1+Math.sin(now/300)*.08}
-  cullT-=dt;if(cullT<=0){cullT=.3;const fr=scene.fog.far+6,ir=0;
-    for(const d of objs){const dd=Math.hypot(d.x-P.x,d.z-P.z);d._m.visible=dd<fr||d.type==='camp';if(d._inks){const iv=dd<ir;if(d._inkOn!==iv){d._inkOn=iv;for(const o of d._inks)o.visible=iv}}}
+  cullT-=dt;if(cullT<=0){cullT=.3;const fr=scene.fog.far+6,ir=0,zr=zoneR()+7;
+    for(const d of objs){const dd=Math.hypot(d.x-P.x,d.z-P.z);d._m.visible=(dd<fr&&(Math.abs(d.x)+Math.abs(d.z)<zr||Math.hypot(d.x,d.z)<zr+(RAD[d.type]||1)))||d.type==='camp';if(d._inks){const iv=dd<ir;if(d._inkOn!==iv){d._inkOn=iv;for(const o of d._inks)o.visible=iv}}}
     for(const w of wolves)w._m.visible=Math.hypot(w.x-P.x,w.z-P.z)<fr+4}
 
   // ---- prompt ----
