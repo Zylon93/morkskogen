@@ -265,7 +265,7 @@ html,body{font-family:Fredoka,system-ui,sans-serif;font-weight:500}
 #hotbar .c{position:absolute;right:5px;bottom:1px;font-size:13px;font-weight:700;text-shadow:0 1px 0 #1b1530,0 0 2px #1b1530}
 #btns{grid-template-columns:auto auto;align-items:end;gap:12px}
 #btns #bJump{grid-column:1;grid-row:1;width:64px;height:64px;border-radius:50%;font-size:13px}#bRun{grid-column:1;grid-row:2}
-#bUse{grid-column:2;grid-row:1 / span 2;width:96px;height:96px;border-radius:50%;font-size:16px}
+#btns #bUse{grid-column:2;grid-row:1 / span 2;width:96px;height:96px;border-radius:50%;font-size:16px}
 #btns #bRun{grid-column:1;grid-row:2;width:66px;height:66px;border-radius:50%;font-size:12px;background:rgba(20,16,36,.72);color:#fff;border-color:#1b1530}
 #btns #bRun.on{background:#fff;color:#e03131}
 #chatMenu .emos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}#chatMenu .emos button{font-size:24px;padding:6px 2px;line-height:1.1}#chatMenu .emos small{display:block;font-size:10px}
@@ -5028,7 +5028,7 @@ const GLB={},GLBS={wolf:'models/wolf.json',dog:'models/dog.json',bat:'models/bat
 function loadGLBs(){if(!THREE.GLTFLoader||!THREE.SkeletonUtils||loadGLBs.on)return;loadGLBs.on=1;const L=new THREE.GLTFLoader();for(const k in GLBS)L.load(GLBS[k],g=>{try{prepGLB(k,g)}catch(e){console.warn('glb',k,e)}},undefined,()=>{})}
 function prepGLB(k,g){const o=g.scene;o.updateMatrixWorld(true);const bx=new THREE.Box3(),v=new THREE.Vector3();let head=null;
   o.traverse(n=>{if(n.isBone&&!head&&/head/i.test(n.name))head=n;if(n.isSkinnedMesh&&n.boneTransform){const P=n.geometry.attributes.position;for(let i=0;i<P.count;i+=3){v.fromBufferAttribute(P,i);n.boneTransform(i,v);v.applyMatrix4(n.matrixWorld);bx.expandByPoint(v)}}else if(n.isMesh&&!n.isSkinnedMesh){n.geometry.computeBoundingBox();bx.union(n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld))}});
-  const ctr=bx.getCenter(new THREE.Vector3()),size=bx.getSize(new THREE.Vector3());let rot=/man|woman|wizard/.test(k)?0:Math.PI;
+  const ctr=bx.getCenter(new THREE.Vector3()),size=bx.getSize(new THREE.Vector3());let rot=Math.PI; // allt i spelet tittar åt -z
   if(/wolf|dog/.test(k)){let sx=0,sz=0,n=0;const top=bx.max.y-size.y*.18;o.traverse(m=>{if(m.isSkinnedMesh&&m.boneTransform){const P=m.geometry.attributes.position;for(let i=0;i<P.count;i+=2){v.fromBufferAttribute(P,i);m.boneTransform(i,v);v.applyMatrix4(m.matrixWorld);if(v.y>top){sx+=v.x-ctr.x;sz+=v.z-ctr.z;n++}}}});
     if(n){const lx=size.x>size.z;rot=Math.PI-Math.atan2(lx?Math.sign(sx):0,lx?0:Math.sign(sz))}}
   GLB[k]={g,ctr,min:bx.min.clone(),size,rot}}
@@ -5045,7 +5045,7 @@ const _mv=new THREE.Vector3();
 function mxStep(dt){for(const g of MXS){if(!g.parent&&!g.__keep){MXS.delete(g);continue}const u=g.__mx;g.getWorldPosition(_mv);const sp=u.lx==null?0:Math.hypot(_mv.x-u.lx,_mv.z-u.lz)/Math.max(dt,1e-3);u.lx=_mv.x;u.lz=_mv.z;u.sp=u.sp==null?sp:u.sp*.75+Math.min(sp,20)*.25;
     if(u.hold){mxPlay(u,u.hold,.3)}else if(u.onceT>0)u.onceT-=dt;else{const want=u.fly&&u.acts.fly?'fly':u.sp>.35?'walk':'idle';mxPlay(u,want)}
     if(u.cur==='walk'&&u.acts.walk)u.acts.walk.timeScale=clamp(u.sp/u.walkRef,.6,2.6);
-    if(u.proxy&&u.hand){u.hand.getWorldPosition(_mv);g.worldToLocal(_mv);u.proxy.position.set(_mv.x,_mv.y+.62*(1/(g.scale.x||1)),_mv.z)}
+    if(u.proxy&&u.carry)u.proxy.position.set(0,1.02,-.5);else if(u.proxy&&u.hand){u.hand.getWorldPosition(_mv);g.worldToLocal(_mv);u.proxy.position.copy(_mv)}
     if(g.visible!==false&&Math.abs(_mv.x-P.x)+Math.abs(_mv.z-P.z)<90)u.mixer.update(dt)}}
 function makeDog(){const q=glbInst('dog',{len:1.5,color:0xc8924a,walkRef:1.2});if(q){const c=cyl(.11,.12,.07,M(0xff3b5c),10);c.position.set(0,.62,-.38);c.rotation.x=1.2;q.add(c);q.userData.legs=[];return q}
   return makeDogOld()}
@@ -5115,7 +5115,7 @@ function human(o){const g=new THREE.Group(),sk=o.skin||mSkin,sh=o.shirt,pa=o.pan
     const fa=cyl(.062*th+.004,.05*th+.004,.3*(o.longArm||1),o.sleeve?sh:sk,10);fa.position.y=-.47*(o.longArm||1);ap.add(fa);
     const hn=o.claw?cone(.06,.28,so,6):sph(.06,sk,10,8);hn.position.y=-.64*(o.longArm||1)-(o.claw?.1:0);if(o.claw)hn.rotation.x=Math.PI;ap.add(hn);arms.push(ap)}
   if(o.scale)g.scale.setScalar(o.scale);g.userData.legs=legs;g.userData.arms=arms;g.userData.head=head;return g}
-function makeKid(i){{const q=glbHuman({k:i%2?'woman':'man',h:1.12,walkRef:1.1,tint:{shirt:KIDCOL[i],pants:[0x3b4a7a,0x5a3a6a,0x2f5a4a][i%3],hair:[0x5a3a22,0xd8b060,0x2a1e18,0xa0522d,0x3a2a1a,0xe0c080][i%6],skin:0xffdcbc}});if(q){q.userData={type:'kid',i,legs:[]};return q}}
+function makeKid(i){{const q=glbHuman({k:i%2?'woman':'man',h:1.12,walkRef:1.1,tint:{shirt:KIDCOL[i],pants:[0x3b4a7a,0x5a3a6a,0x2f5a4a][i%3],hair:[0x5a3a22,0xd8b060,0x2a1e18,0xa0522d,0x3a2a1a,0xe0c080][i%6],skin:0xe8a06c,face:0x1a100a}});if(q){q.userData={type:'kid',i,legs:[]};return q}}
   const g=human({shirt:M(KIDCOL[i]),pants:M([0x3b4a7a,0x5a3a6a,0x2f5a4a][i%3]),hair:M([0x5a3a22,0xd8b060,0x2a1e18,0xa0522d,0x3a2a1a,0xe0c080][i%6]),long:i%2===1,sleeve:i%3===0,scale:.6});g.userData.head.scale.setScalar(1.25);g.userData.head.position.y=1.9;ink(g,.09);g.userData={type:'kid',i,legs:g.userData.legs};return g}
 
 // ================= audio =================
@@ -5278,6 +5278,8 @@ function target(){
   const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);let best=null,bs=1e9;
   for(const w of wolves){const dx=w.x-P.x,dz=w.z-P.z,d=Math.hypot(dx,dz)||.01;if(d>standR(w)+1.6+(W().reach||0))continue;const dot=(dx*fx+dz*fz)/d;if(dot<(d<standR(w)+.3?.2:.72))continue;const sc=d-dot*2;if(sc<bs){bs=sc;best=w}}
   if(best&&(!hit||hd>Math.hypot(best.x-P.x,best.z-P.z)-standR(best)*.5))return best._m.userData;
+  // låga saker på marken är svåra att sikta på: ta den närmaste framför fötterna om siktet inte träffar något
+  if(!hit&&!P.carry){let b=null,bd=2.9;for(const d of objs){if(d.type!=='klabb'&&d.type!=='skrotbit')continue;const dx=d.x-P.x,dz=d.z-P.z,q=Math.hypot(dx,dz);if(q<bd&&(q<.9||(dx*fx+dz*fz)/q>.5)){bd=q;b=d}}if(b)return b}
   return hit}
 function nearPond(){return PONDS.find(p=>Math.hypot(P.x-p.x,P.z-p.z)<p.r*.8+1.2)}
 const ahead=d=>[P.x-Math.sin(P.yaw)*d,P.z-Math.cos(P.yaw)*d];
@@ -5285,8 +5287,9 @@ function nearFire(r){return objs.find(d=>d.type==='fire'&&d.fuel>0&&dist(d,P)<r)
 
 // ================= actions =================
 let cd=0;
-function use(){if(P.carry&&alive&&!P.dead){const u0=target();if(!(u0&&(u0.type==='klabb'||u0.type==='skrotbit')))return useCarry(u0)}
-  {const u1=target();if(u1&&(u1.type==='klabb'||u1.type==='skrotbit')&&alive){if(P.carry)return toast('Du bär redan något');removeObj(u1);setCarry({k:u1.type==='klabb'?'ved':'skrot',n:u1.n||2});SFX.pick();return}}
+function use(){if(!alive||place||carD||fishS||downedPeer())return use0();
+  if(P.carry&&!P.dead)return useCarry(target());
+  {const u1=target();if(u1&&(u1.type==='klabb'||u1.type==='skrotbit')&&!P.dead){removeObj(u1);setCarry({k:u1.type==='klabb'?'ved':'skrot',n:u1.n||2});SFX.pick();return}}
   return use0()}
 function use0(){
   if(place)return confirmPlace();
@@ -5450,10 +5453,10 @@ let carryVM=null;const THROWN=[];
 function setCarry(c){P.carry=c;hotKey='';if(!carryVM){carryVM=new THREE.Group();const l=cyl(.17,.19,1.1,mTrunk,10);l.rotation.z=Math.PI/2;carryVM.add(l);for(const x of[-.555,.555]){const e=cyl(.155,.155,.02,M(0xd9b07a),10);e.rotation.z=Math.PI/2;e.position.x=x;carryVM.add(e)}carryVM.position.set(0,-.55,-1.05);carryVM.rotation.y=.15;camera.add(carryVM)}if(c&&carryVM.userData.k!==c.k){carryVM.userData.k=c.k;while(carryVM.children.length)carryVM.remove(carryVM.children[0]);if(c.k==='skrot'){const a=box(.7,.06,.5,mRust);a.rotation.x=1.2;carryVM.add(a);const w=new THREE.Mesh(new THREE.TorusGeometry(.18,.07,6,12),mTire);w.position.set(-.25,.05,.05);carryVM.add(w)}else{const l=cyl(.17,.19,1.1,mTrunk,10);l.rotation.z=Math.PI/2;carryVM.add(l)}}carryVM.visible=!!c&&!third();if(vm)vm.visible=!c}
 function useCarry(u){const c=camp(),cr=P.carry;if(!cr)return false;const bn=bench();
   if(bn&&((u&&u.type==='bench')||(cr.k==='skrot'&&dist(bn,P)<9))){depositBench(cr.k,cr.n);setCarry(null);return true}
-  if(cr.k==='skrot'){if(give('skrot',cr.n,true)>=cr.n){setCarry(null);toast('Skrotet ligger i säcken');SFX.pick();return true}const [x,z]=ahead(1.6);spawn({type:'skrotbit',x,z,ry:P.yaw,n:cr.n});setCarry(null);return true}
+  if(cr.k==='skrot'){const g=give('skrot',cr.n,true);if(g>=cr.n){setCarry(null);toast('Skrotet ligger i säcken');SFX.pick();return true}const [x,z]=ahead(1.6);spawn({type:'skrotbit',x,z,ry:P.yaw,n:cr.n-g});setCarry(null);toast('Säcken är full, du släppte skrotet');return true}
   if(c&&Math.hypot(c.x-P.x,c.z-P.z)<6.5){const m=new THREE.Group();const l=cyl(.17,.19,1.1,mTrunk,8);l.rotation.z=Math.PI/2;m.add(l);const o=new THREE.Vector3(P.x,H(P.x,P.z)+1.4,P.z);m.position.copy(o);scene.add(m);THROWN.push({m,a:o.clone(),b:new THREE.Vector3(c.x,H(c.x,c.z)+.6,c.z),t:0,c,n:cr.n});setCarry(null);tone(300,.12,'triangle',.08,180);return true}
-  if(give('ved',cr.n,true)>=cr.n){setCarry(null);toast('Stocken ligger i säcken');SFX.pick();return true}
-  const [x,z]=ahead(1.6);spawn({type:'klabb',x,z,ry:P.yaw,n:cr.n});setCarry(null);toast('Säcken är full, du släppte stocken');return true}
+  const g=give('ved',cr.n,true);if(g>=cr.n){setCarry(null);toast('Stocken ligger i säcken');SFX.pick();return true}
+  const [x,z]=ahead(1.6);spawn({type:'klabb',x,z,ry:P.yaw,n:cr.n-g});setCarry(null);toast('Säcken är full, du släppte stocken');return true}
 function throwStep(dt){for(const t of THROWN.slice()){t.t+=dt/.55;const k=Math.min(1,t.t);t.m.position.set(t.a.x+(t.b.x-t.a.x)*k,t.a.y+(t.b.y-t.a.y)*k,t.a.z+(t.b.z-t.a.z)*k);t.m.position.y+=Math.sin(k*Math.PI)*1.6;t.m.rotation.x+=dt*9;
     if(k>=1){scene.remove(t.m);THREE_rm(THROWN,t);feedFuel(t.c,'ved',t.n)}}}
 function THREE_rm(a,x){const i=a.indexOf(x);if(i>=0)a.splice(i,1)}
@@ -6031,9 +6034,9 @@ function heldMesh(k){const g=new THREE.Group();if(k==='skrotbit'){const a=box(.6
   else if(k==='gevar'||k==='hagel'){const b=box(.06,.08,1,mHeldD);b.position.z=-.35;g.add(b);const st=box(.07,.12,.3,mHeldW);st.position.set(0,-.04,.1);g.add(st)}
   else if(k==='spo'){stick(1.6,null,.015)}
   return g}
-function setHeld(pl,k){if(!pl||!pl.arms||!pl.arms[1]||pl.heldK===k)return;if(pl.held)pl.arms[1].remove(pl.held);pl.heldK=k;if(!k||k==='hand'){pl.held=null;return}pl.held=heldMesh(k);pl.held.position.set(0,-.62,0);pl.held.rotation.x=Math.PI/2;if(pl.g&&pl.g.__mx)pl.held.scale.setScalar(1.8);pl.arms[1].add(pl.held)}
+function setHeld(pl,k){if(!pl||!pl.arms||!pl.arms[1]||pl.heldK===k)return;if(pl.held)pl.arms[1].remove(pl.held);pl.heldK=k;const mx=pl.g&&pl.g.__mx,cr=k==='klabb'||k==='skrotbit';if(mx)mx.carry=cr;if(!k||k==='hand'){pl.held=null;return}pl.held=heldMesh(k);pl.held.position.set(0,mx?0:-.62,0);pl.held.rotation.x=Math.PI/2;if(mx)pl.held.scale.setScalar(cr?1.2:1.8);pl.arms[1].add(pl.held)}
 function glbHuman(o){const q=glbInst(o.k,{h:o.h,tint:o.tint,raw:1,walkRef:o.walkRef||1.3});if(!q)return null;const prox=new THREE.Group();q.add(prox);q.__mx.proxy=prox;q.userData.legs=[];q.userData.arms=[new THREE.Group(),prox];return q}
-function makePlayer(i,name){{const HAIR=[0x4a2a16,0x1e140e,0xc8963c,0x7a3a1a];const q=glbHuman({k:i%2?'woman':'man',h:1.85,tint:{shirt:PCOL[i%4],pants:0x34404e,hair:HAIR[i%4],skin:0xffd9b8,belt:0x3a2a1a}});
+function makePlayer(i,name){{const HAIR=[0x4a2a16,0x1e140e,0xc8963c,0x7a3a1a];const q=glbHuman({k:i%2?'woman':'man',h:1.85,tint:{shirt:PCOL[i%4],pants:0x34404e,hair:HAIR[i%4],skin:0xe39a66,face:0x1a100a,belt:0x3a2a1a}});
   if(q){const sl=new THREE.SpotLight(0xfff2d0,0,30,.42,.45,1.2);sl.position.set(0,1.6,0);const tgt=new THREE.Object3D();tgt.position.set(0,1.2,-6);q.add(tgt);sl.target=tgt;q.add(sl);const arms=q.userData.arms;q.userData={type:'peer'};scene.add(q);return{g:q,legs:[],sl,arms}}}
   const col=M(PCOL[i%4]);const g=human({shirt:col,pants:M(0x3b4a5a),hair:M([0x5a3a22,0x2a1e18,0xc89a50,0x7a3a1a][i%4]),beanie:col,sleeve:true});const legs=g.userData.legs,arms=g.userData.arms;
   ink(g,.07);const sl=new THREE.SpotLight(0xfff2d0,0,30,.42,.45,1.2);sl.position.set(0,1.6,0);const tgt=new THREE.Object3D();tgt.position.set(0,1.2,-6);g.add(tgt);sl.target=tgt;g.add(sl);
@@ -6226,7 +6229,7 @@ function step(dt){
     if(tp&&!tpMe){tpMe=makePlayer(0,prefs.name||'Du');if(tpMe.sl)tpMe.sl.intensity=0}
     if(tpMe){tpMe.g.visible=tp&&!carD&&!P.dead;if(tpMe.g.visible){const gy=H(P.x,P.z)+(upT?3.3:0);tpMe.g.position.set(P.x,gy+emoY,P.z);tpMe.g.rotation.y=P.yaw;tpMe.legs.forEach((l,j)=>l.rotation.x=moving?Math.sin(now/90+j*3)*.6:0);
       if(swing>0&&!tpMe._sw)mxOnce(tpMe.g,'punch');tpMe._sw=swing>0;
-      setHeld(tpMe,P.carry?'klabb':P.equip);if(tpMe.arms&&tpMe.arms[1]){tpMe.arms[1].rotation.x=swing>0?-1.6*Math.sin(swing/.3*Math.PI):W().r?-1.3:-.35}if(tpMe.sl)tpMe.sl.intensity=0}}}
+      setHeld(tpMe,P.carry?(P.carry.k==='skrot'?'skrotbit':'klabb'):P.equip);if(tpMe.arms&&tpMe.arms[1]){tpMe.arms[1].rotation.x=swing>0?-1.6*Math.sin(swing/.3*Math.PI):W().r?-1.3:-.35}if(tpMe.sl)tpMe.sl.intensity=0}}}
 
   // ---- time ----
   P.t+=dt;if(P.t>=DAY){if(CLIENT())P.t=DAY-.01;else{dawn();if(!alive)return}}
@@ -6443,7 +6446,7 @@ function step(dt){
   if(place)pr=placeSpot().ok?'Placera här':'Kan inte bygga här';
   if(carD)pr='Kliv ur bilen';
   {const dp=downedPeer();if(dp&&!place)pr=P.bandage>0?`Väck ${dp.name} (1 bandage)`:`${dp.name} behöver ett bandage`}
-  if(P.carry&&!(u&&(u.type==='klabb'||u.type==='skrotbit'))){const c=camp(),bn=bench(),sk=P.carry.k==='skrot';pr=(u&&u.type==='bench')||(sk&&bn&&dist(bn,P)<9)?'Lägg i arbetsbänken':!sk&&c&&Math.hypot(c.x-P.x,c.z-P.z)<6.5?'Kasta stocken i elden':'Lägg i säcken'}
+  if(P.carry&&!place&&!carD&&!fishS&&!downedPeer()){const c=camp(),bn=bench(),sk=P.carry.k==='skrot';pr=(u&&u.type==='bench')||(sk&&bn&&dist(bn,P)<9)?'Lägg i arbetsbänken':!sk&&c&&Math.hypot(c.x-P.x,c.z-P.z)<6.5?'Kasta stocken i elden':'Lägg i säcken'}
   const pe=$('prompt');pe.style.display=pr?'block':'none';pe.textContent=pr+(touch||!pr?'':' [E]');
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0}
   if(hintT>0){hintT-=dt;if(hintT<=0)$('hint').style.opacity=0}
