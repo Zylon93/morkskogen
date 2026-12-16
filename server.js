@@ -76,7 +76,8 @@ function frame(str, opcode = 1) {
 }
 
 const clients = new Map();
-let nextId = 1, hostId = null, roomDay = 1;
+let nextId = 1, hostId = null, roomDay = 1, away = null; // away: värden tappade anslutningen och har en stund på sig att komma tillbaka
+const AWAY_MS = +process.env.AWAY_MS || 45000;
 
 function addClient(sock) {
   const c = { id: 'p' + (nextId++), sock, buf: Buffer.alloc(0), parts: [], name: 'Spelare', inGame: false, alive: true };
@@ -116,21 +117,31 @@ function onData(c, chunk) {
 function send(c, obj) { if (!c || c.sock.destroyed) return; try { c.sock.write(frame(JSON.stringify(obj))); } catch (e) {} }
 const players = () => [...clients.values()].filter(x => x.inGame);
 const hostName = () => (hostId && clients.get(hostId) ? clients.get(hostId).name : null);
-function roomInfo() { const h = hostId && clients.get(hostId); return h ? { host: h.name, day: roomDay, n: players().length, names: players().map(p => p.name) } : null; }
+function roomInfo() { const h = hostId && clients.get(hostId); if (h) return { host: h.name, day: roomDay, n: players().length, names: players().map(p => p.name) }; if (away) return { host: away.name, day: roomDay, n: players().length + 1, names: [away.name, ...players().map(p => p.name)], away: true }; return null; }
 function lobbyAll() { const r = roomInfo(); for (const c of clients.values()) if (!c.inGame) send(c, { t: 'lobby', room: r }); }
 function toGame(obj, except) { for (const c of players()) if (c !== except) send(c, obj); }
 
 function onMsg(c, m) {
   switch (m.t) {
-    case 'name': c.name = String(m.name || 'Spelare').slice(0, 16); return;
-    case 'host':
+    case 'name': c.name = String(m.name || 'Spelare').slice(0, 16); if (m.tok) c.tok = String(m.tok).slice(0, 40); return;
+    case 'rehost': {
       if (hostId && clients.has(hostId)) return send(c, { t: 'hostfail', room: roomInfo() });
+      if (away && away.tok !== c.tok) return send(c, { t: 'hostfail', room: roomInfo() });
+      if (away) clearTimeout(away.timer);
+      const wasAway = !!away; away = null; hostId = c.id; c.inGame = true; roomDay = +m.day || roomDay;
+      send(c, { t: 'rehostok', peers: players().filter(p => p !== c).map(p => ({ id: p.id, name: p.name })) });
+      toGame({ t: 'hostback', id: c.id, name: c.name }, c); lobbyAll(); log(c.name + (wasAway ? ' är tillbaka som värd' : ' tog upp skogen igen'));
+      return;
+    }
+    case 'host':
+      if (away && (players().length === 0 || away.tok === c.tok)) { clearTimeout(away.timer); away = null; }
+      if ((hostId && clients.has(hostId)) || away) return send(c, { t: 'hostfail', room: roomInfo() });
       hostId = c.id; c.inGame = true; roomDay = +m.day || 1;
       send(c, { t: 'hostok' }); lobbyAll(); log(c.name + ' startade en skog');
       return;
     case 'join': {
       const h = hostId && clients.get(hostId);
-      if (!h) return send(c, { t: 'joinfail', why: 'Ingen skog är igång.' });
+      if (!h) return send(c, { t: 'joinfail', why: away ? 'Värden återansluter, vänta en liten stund.' : 'Ingen skog är igång.', away: !!away });
       if (players().length >= MAX_PLAYERS) return send(c, { t: 'joinfail', why: 'Skogen är full.' });
       c.inGame = true;
       send(c, { t: 'peers', list: players().filter(p => p !== c).map(p => ({ id: p.id, name: p.name })) });
@@ -140,7 +151,7 @@ function onMsg(c, m) {
       return;
     }
     case 'day': if (c.id === hostId) { roomDay = +m.day || roomDay; lobbyAll(); } return;
-    case 'leave': leaveGame(c); return;
+    case 'leave': leaveGame(c, true); return;
     default:
       if (!c.inGame) return;
       m.from = c.id;
@@ -149,16 +160,28 @@ function onMsg(c, m) {
   }
 }
 
-function leaveGame(c) {
+function leaveGame(c, voluntary) {
   if (!c.inGame) return;
   c.inGame = false;
-  toGame({ t: 'left', id: c.id, name: c.name });
-  if (hostId === c.id) {
-    const next = players()[0];
-    hostId = next ? next.id : null;
-    if (next) { toGame({ t: 'newhost', id: next.id, name: next.name }); log(next.name + ' tar över som värd'); }
-    else log('Skogen är tom');
+  if (hostId === c.id && !voluntary && c.tok && players().length > 0) {
+    // värden tappade anslutningen: vänta en stund innan någon annan tar över
+    hostId = null;
+    away = { tok: c.tok, name: c.name, timer: setTimeout(handOver, AWAY_MS) };
+    toGame({ t: 'hostaway', id: c.id, name: c.name }); log(c.name + ' tappade anslutningen, väntar på att värden kommer tillbaka');
+    lobbyAll(); return;
   }
+  toGame({ t: 'left', id: c.id, name: c.name });
+  if (away && players().length === 0) { clearTimeout(away.timer); away = null; log('Skogen är tom'); }
+  if (hostId === c.id) { hostId = null; handOver(); return; }
+  lobbyAll();
+}
+
+function handOver() {
+  if (away) { clearTimeout(away.timer); toGame({ t: 'left', id: 'away', name: away.name }); away = null; }
+  const next = players()[0];
+  hostId = next ? next.id : null;
+  if (next) { toGame({ t: 'newhost', id: next.id, name: next.name }); log(next.name + ' tar över som värd'); }
+  else log('Skogen är tom');
   lobbyAll();
 }
 

@@ -5027,7 +5027,7 @@ function prepGLB(k,g){const o=g.scene;o.updateMatrixWorld(true);const bx=new THR
   o.traverse(n=>{if(n.isBone&&!head&&/head/i.test(n.name))head=n;if(n.isSkinnedMesh&&n.boneTransform){const P=n.geometry.attributes.position;for(let i=0;i<P.count;i+=3){v.fromBufferAttribute(P,i);n.boneTransform(i,v);v.applyMatrix4(n.matrixWorld);bx.expandByPoint(v)}}else if(n.isMesh&&!n.isSkinnedMesh){n.geometry.computeBoundingBox();bx.union(n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld))}});
   const ctr=bx.getCenter(new THREE.Vector3()),size=bx.getSize(new THREE.Vector3());let rot=/man|woman|wizard/.test(k)?0:Math.PI;
   if(/wolf|dog/.test(k)){let sx=0,sz=0,n=0;const top=bx.max.y-size.y*.18;o.traverse(m=>{if(m.isSkinnedMesh&&m.boneTransform){const P=m.geometry.attributes.position;for(let i=0;i<P.count;i+=2){v.fromBufferAttribute(P,i);m.boneTransform(i,v);v.applyMatrix4(m.matrixWorld);if(v.y>top){sx+=v.x-ctr.x;sz+=v.z-ctr.z;n++}}}});
-    if(n){const lx=size.x>size.z;rot=Math.PI-Math.atan2(lx?Math.sign(sx):0,lx?0:Math.sign(sz))+(k==='dog'?Math.PI:0)}}
+    if(n){const lx=size.x>size.z;rot=Math.PI-Math.atan2(lx?Math.sign(sx):0,lx?0:Math.sign(sz))}}
   GLB[k]={g,ctr,min:bx.min.clone(),size,rot}}
 function mxName(n){n=n.split('|').pop().toLowerCase();return n.includes('walk')?'walk':n.includes('fly')?'fly':n.includes('idle')?'idle':n.includes('punch')||n==='bat_attack'?'punch':n.includes('defeat')||n.includes('death')?'defeat':n}
 function glbInst(k,o){const G=GLB[k];if(!G)return null;let c;try{c=THREE.SkeletonUtils.clone(G.g.scene)}catch(e){return null}
@@ -5949,7 +5949,7 @@ function rollWeather(){const r=R();
 // ================= save =================
 const MEKEY=()=>'morkskogen-me-'+SEED+'-'+(prefs.name||'').toLowerCase();
 const MEP=()=>Object.keys(STACK).concat(['vatten','tools','equip','hp','hunger','thirst','stam','batt','mag','pages','st','bed','dog','q','lamp','guide']);
-function clientSave(){if(!alive||!CLIENT())return;const o={};for(const k of MEP())if(P[k]!==undefined)o[k]=P[k];o.x=P.x;o.z=P.z;o.cls=P.cls;o.at=Date.now();LS.set(MEKEY(),o)}
+function clientSave(f){if(!alive||(!CLIENT()&&!f))return;const o={};for(const k of MEP())if(P[k]!==undefined)o[k]=P[k];o.x=P.x;o.z=P.z;o.cls=P.cls;o.at=Date.now();LS.set(MEKEY(),o)}
 function clientLoad(){const o=LS.get(MEKEY());if(!o||Date.now()-(o.at||0)>1000*3600*24*30)return false;for(const k of MEP())if(o[k]!==undefined)P[k]=o[k];if(o.hp<=0)P.hp=60;if(typeof o.x==='number'){P.x=o.x;P.z=o.z}return true}
 function save(){if(CLIENT())return clientSave();if(!alive)return;try{
   const o=objs.map(d=>{const r={};for(const k in d)if(k[0]!=='_')r[k]=d[k];return r});
@@ -6027,21 +6027,33 @@ function makePlayer(i,name){{const HAIR=[0x4a2a16,0x1e140e,0xc8963c,0x7a3a1a];co
 function addPeer(id,name){if(NET.peers.has(id)||id===NET.id)return;const i=NET.peers.size+1;const m=makePlayer(i,name);NET.peers.set(id,{id,name,x:2,z:2,tx:2,tz:2,yaw:0,st:null,...m})}
 function removePeer(id){const p=NET.peers.get(id);if(!p)return;scene.remove(p.g);NET.peers.delete(id);
   for(let i=0;i<KN;i++)if(P.kids[i]==='follow'&&P.kidF[i]===id&&NET.host){P.kidF[i]=NET.id;mpSend({t:'kids',kids:P.kids,kidF:P.kidF})}}
-function netConnect(){if(!/^https?:$/.test(location.protocol))return;let ws;try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws')}catch(e){return}
+function netConnect(){if(!/^https?:$/.test(location.protocol))return;let ws;try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws')}catch(e){if(NET.lost||AUTOJ())netRetry();return}
   NET.ws=ws;ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}netMsg(m)};
-  ws.onclose=()=>{const was=NET.on;NET.avail=false;NET.ws=null;if(was&&alive){NET.on=false;NET.host=true;for(const id of[...NET.peers.keys()])removePeer(id);toast('Anslutningen bröts, du spelar vidare ensam')}if(!alive)renderStart()}}
+  ws.onclose=()=>{const was=NET.on;NET.avail=false;NET.ws=null;if(was&&alive){NET.lost=true;NET.wasHost=NET.host;NET.on=false;toast('Anslutningen bröts, återansluter…')}if(!alive&&!AUTOJ())renderStart();netRetry()}}
+let netRT=null,netDelay=1000;function netRetry(){if(netRT)return;netRT=setTimeout(()=>{netRT=null;if(NET.ws)return;netDelay=Math.min(5000,netDelay*1.5);netConnect()},netDelay)}
+addEventListener('pagehide',e=>{if(!e.persisted&&!NET.reloading&&NET.on)mpRaw({t:'leave'})});
+addEventListener('visibilitychange',()=>{if(!document.hidden&&!NET.ws){clearTimeout(netRT);netRT=null;netDelay=800;netConnect()}});
+const NTOK=(()=>{try{let t=sessionStorage.getItem('mk-tok');if(!t){t=Math.random().toString(36).slice(2)+Date.now().toString(36);sessionStorage.setItem('mk-tok',t)}return t}catch(e){return 'x'+Math.random()}})();
+const AUTOJ=()=>{try{const v=+sessionStorage.getItem('mk-autojoin');return v&&Date.now()-v<120000}catch(e){return false}};
+function rejoin(){NET.reloading=true;try{clientSave(true)}catch(e){}try{sessionStorage.setItem('mk-autojoin',Date.now())}catch(e){}location.reload()}
+function tryAutoJoin(){if(!AUTOJ()||alive)return;const r=NET.room;if(r&&!r.away){mpRaw({t:'join'});const b=$('joinB');if(b){b.disabled=true;b.textContent='Går med igen…'}}else{const b=$('joinB');if(b){b.disabled=true;b.textContent='Väntar på värden…'}}}
 function netMsg(m){switch(m.t){
-  case 'hi':NET.avail=true;NET.id=m.id;NET.room=m.room;mpRaw({t:'name',name:prefs.name||'Spelare'});if(!alive)renderStart();break;
-  case 'lobby':NET.room=m.room;if(!alive&&$('ov').hidden===false&&$('startBtns'))renderStart();break;
+  case 'hi':NET.avail=true;NET.id=m.id;NET.room=m.room;netDelay=1000;mpRaw({t:'name',name:prefs.name||'Spelare',tok:NTOK});
+    if(NET.lost&&alive){if(NET.wasHost)mpRaw({t:'rehost',day:P.day});else if(m.room&&!m.room.away)rejoin();else NET.waitJoin=true;break}
+    if(!alive){renderStart();tryAutoJoin()}break;
+  case 'lobby':NET.room=m.room;if(NET.lost&&alive&&NET.waitJoin&&m.room&&!m.room.away){rejoin();break}if(NET.lost&&alive&&NET.wasHost&&!m.room){mpRaw({t:'rehost',day:P.day});break}if(!alive&&$('ov').hidden===false&&$('startBtns')){renderStart();tryAutoJoin()}break;
+  case 'rehostok':NET.on=true;NET.host=true;NET.lost=false;for(const id of[...NET.peers.keys()])removePeer(id);for(const p of m.peers)addPeer(p.id,p.name);toast('Ansluten igen! Du är fortfarande värd');break;
+  case 'hostaway':NET.awayId=m.id;toast(m.name+' tappade anslutningen, väntar på att hen kommer tillbaka…');break;
+  case 'hostback':if(NET.awayId)removePeer(NET.awayId);NET.awayId=null;addPeer(m.id,m.name);toast(m.name+' är tillbaka!');break;
   case 'hostok':NET.on=true;NET.host=true;startGame(NET.pendingSave);break;
-  case 'hostfail':NET.room=m.room;renderStart('Någon annan startade precis en skog. Gå med i den!');break;
-  case 'joinfail':renderStart(m.why);break;
+  case 'hostfail':NET.room=m.room;if(NET.lost&&alive){if(m.room&&!m.room.away)rejoin();else NET.waitJoin=true,NET.wasHost=false;break}renderStart('Någon annan startade precis en skog. Gå med i den!');break;
+  case 'joinfail':if(m.away&&AUTOJ()){renderStart('Värden återansluter, vi går med så fort skogen är tillbaka…');tryAutoJoin();break}renderStart(m.why);break;
   case 'peers':for(const p of m.list)addPeer(p.id,p.name);break;
   case 'peer':addPeer(m.id,m.name);if(alive)toast(m.name+' gick med i skogen!');break;
-  case 'left':removePeer(m.id);if(alive)toast(m.name+' lämnade skogen');break;
+  case 'left':if(m.id==='away'){if(NET.awayId)removePeer(NET.awayId);NET.awayId=null;break}removePeer(m.id);if(alive)toast(m.name+' lämnade skogen');break;
   case 'newhost':if(m.id===NET.id){NET.host=true;toast('Du är nu värd för skogen');for(const w of wolves){w.t=0;w.cd=0}}else toast(m.name+' är nu värd');break;
   case 'join':{if(!NET.host)break;addPeer(m.from,m.name);mpSend({t:'snap',to:m.from,seed:SEED,objs:objs.map(ser),kids:P.kids,kidF:P.kidF,tt:P.t,day:P.day,wx:P.wx,seen:P.seen});break}
-  case 'snap':if(!alive)startGame(null,m);break;
+  case 'snap':if(!alive){try{sessionStorage.removeItem('mk-autojoin')}catch(e){}startGame(null,m)}break;
   case 'p':{const p=NET.peers.get(m.from);if(!p)break;const wasD=!!(p.st&&p.st.dead);p.st=m;if(!wasD&&m.dead&&alive){bigMsg((p.name||'En vän')+' har svimmat!',DF().keep||P.bandage>0?'Spring dit och tryck Använd för att väcka':'Du behöver ett bandage för att väcka');tone(660,.15,'square',.08,440);tone(660,.15,'square',.08,440,.25)}p.tx=m.x;p.tz=m.z;if(p.x===2&&p.z===2){p.x=m.x;p.z=m.z}break}
   case 'spawn':if(!objById.has(m.d.id)){applying++;try{spawn(m.d)}finally{applying--}if(m.d.type==='trader')toast('En handlare har kommit till lägret!')}break;
   case 'rem':{const d=objById.get(m.id);if(d){applying++;try{removeObj(d)}finally{applying--}}break}
