@@ -40,3 +40,8 @@ Spelet byter automatiskt till säker anslutning (wss) när det öppnas över htt
 ## Topplista
 Servern sparar en topplista över hur många nätter varje spelare har överlevt. Den syns på startskärmen.
 Listan sparas i volymen `morkskogen-data` (mappen `/data` i containern). Lägg gärna in volymen genom att uppdatera stacken i Dockhand en gång, annars nollställs listan när containern byggs om.
+
+
+## 3D-modeller
+
+Varg, hund, fladdermus och figurerna kommer från Quaternius (CC0) via OpenGameArt, konverterade till GLB. Ligger i `public/models/`.
