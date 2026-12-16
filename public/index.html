@@ -256,7 +256,7 @@ html,body{font-family:Fredoka,system-ui,sans-serif;font-weight:500}
 #hotbar .n{position:absolute;left:5px;top:2px;font-size:11px;font-weight:700;opacity:.75;display:block}
 #hotbar,body.touch #hotbar{flex-wrap:wrap-reverse;justify-content:center;width:max-content;max-width:calc(100vw - 360px)}
 @media (orientation:landscape){#hotbar button{width:clamp(38px,calc((100vw - 410px) / 9),60px);height:clamp(38px,calc((100vw - 410px) / 9),60px)}}
-@media (orientation:portrait){#hotbar,body.touch #hotbar{max-width:calc(100vw - 12px);gap:4px}#hotbar button{width:min(46px,calc((100vw - 52px) / 9));height:min(46px,calc((100vw - 52px) / 9))}}
+@media (orientation:portrait){#hotbar,body.touch #hotbar{max-width:calc(100vw - 12px);gap:5px}#hotbar button{width:min(54px,calc((100vw - 48px) / 7));height:min(54px,calc((100vw - 48px) / 7))}}
 #hotbar .c{position:absolute;right:5px;bottom:1px;font-size:13px;font-weight:700;text-shadow:0 1px 0 #1b1530,0 0 2px #1b1530}
 #btns{grid-template-columns:auto auto;align-items:end;gap:12px}
 #btns #bUse{grid-column:2;grid-row:1 / span 2;width:96px;height:96px;border-radius:50%;font-size:16px}
@@ -948,6 +948,8 @@ const SFX={
   lose(){[392,330,262,196].forEach((f,i)=>tone(f,.45,'triangle',.2,0,i*.22))},
   chest(){tone(300,.12,'triangle',.12,450);[784,988,1175].forEach((f,i)=>tone(f,.2,'triangle',.16,0,.15+i*.1))}
 };
+function buzz(p){try{if(touch&&prefs.vib!==false&&navigator.vibrate)navigator.vibrate(p)}catch(_){}}
+for(const [k,p] of[['hurt',[70]],['bite',[25]],['chest',[30,40,30]],['metal',[20]],['kid',[40,60,40]],['win',[60,80,120]]]){const f=SFX[k];if(f)SFX[k]=(...a)=>{buzz(p);return f(...a)}}
 
 // ================= input =================
 let lookS=null;const keys={};let joy={x:0,y:0},lookId=null,joyId=null,last={},joyO={},mdown=false;
@@ -1114,7 +1116,7 @@ const longRay=new THREE.Raycaster();longRay.far=34;const arrows=[];
 let reloadT=0;
 function reload(){const w=W();if(!w.mag||reloadT>0)return;if(P[w.am]<1)return toast('Du har ingen ammunition ('+NAMES[w.am].toLowerCase()+')');reloadT=w.rel*(isC('skytt')?.6:1);toast('Laddar om…');tone(1500,.03,'square',.1);tone(1100,.04,'square',.1,0,.25)}
 function reloadStep(dt){if(reloadT<=0)return;reloadT-=dt;if(reloadT<=0){reloadT=0;const w=W();if(!w.mag)return;const k=P.equip,cur=P.mag[k]||0,n=Math.min(w.mag-cur,P[w.am]);P[w.am]-=n;P.mag[k]=cur+n;hotKey='';tone(1700,.03,'square',.12);tone(900,.05,'square',.12,0,.06)}}
-function meleeSnd(){const k=P.equip;if(k==='slagga'){tone(70,.2,'sine',.6,40);noise(.12,'lowpass',500,.6)}else if(k==='kniv'||k==='machete'||k==='svard'){noise(.08,'highpass',3000,.2);SFX.bite()}else SFX.bite()}
+function meleeSnd(){buzz(20);const k=P.equip;if(k==='slagga'){tone(70,.2,'sine',.6,40);noise(.12,'lowpass',500,.6)}else if(k==='kniv'||k==='machete'||k==='svard'){noise(.08,'highpass',3000,.2);SFX.bite()}else SFX.bite()}
 function shotSnd(t){if(t==='gun'){noise(.35,'lowpass',2500,.9,200);tone(90,.25,'square',.3,40);flashT=.15}else if(t==='shot'){noise(.55,'lowpass',1600,1,120);tone(60,.35,'square',.4,30);flashT=.2}else if(t==='xbow'){tone(260,.09,'triangle',.35,110);noise(.12,'bandpass',2200,.35,800)}else noise(.18,'bandpass',1600,.35,500)}
 let tpMe=null,forcedT=null,camDist=4.2;const pickRay=new THREE.Raycaster();
 function tapPick(x,y){pickRay.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},camera);pickRay.far=80;
@@ -1465,11 +1467,12 @@ function renderBag(){
   h+=`<div class="sec">Statistik</div><div class="stats">${[['Träd fällda',S.trad],['Vargar',S.vargar],['Alfavargar',S.alfa],['Mat grillad',S.grillat],['Kistor',S.kistor],['Skrot',S.skrot]].map(([n,v])=>`<div><b>${v}</b>${n}</div>`).join('')}</div>`;
   h+=`<div class="sec">Inställningar</div><div class="set"><label>Känslighet när du tittar runt<input type="range" id="sens" min=".4" max="2.2" step=".1" value="${prefs.sens}"></label>
   <div class="row"><button id="muteB">${prefs.mute?'Slå på ljud':'Stäng av ljud'}</button><button id="saveB">Spara nu</button></div>
-  <div class="row"><button id="inkB">Skuggor: ${prefs.shadow?'på':'av'}</button><button id="helpB">Tips</button></div><button id="fsB2">Helskärm av/på</button><button id="newB">Ny skog</button></div><p id="setMsg" style="color:#e6ecff;font-size:14px"></p>`;
+  <div class="row"><button id="inkB">Skuggor: ${prefs.shadow?'på':'av'}</button>${touch?`<button id="vibB">Vibration: ${prefs.vib!==false?'på':'av'}</button>`:''}<button id="helpB">Tips</button></div><button id="fsB2">Helskärm av/på</button><button id="newB">Ny skog</button></div><p id="setMsg" style="color:#e6ecff;font-size:14px"></p>`;
   B.innerHTML=h;
   $('sens').oninput=e=>{prefs.sens=+e.target.value;LS.set(PREF,prefs)};
   $('muteB').onclick=()=>{setMute(!prefs.mute);renderBag()};
   $('saveB').onclick=()=>{save();$('setMsg').textContent='Sparat.'};
+  if($('vibB'))$('vibB').onclick=()=>{prefs.vib=prefs.vib===false;LS.set(PREF,prefs);if(prefs.vib)buzz(60);renderBag()};
   $('inkB').onclick=()=>{prefs.shadow=!prefs.shadow;LS.set(PREF,prefs);sun.castShadow=prefs.shadow;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});renderBag()};
   $('fsB2').onclick=()=>goFull($('setMsg'));
   $('helpB').onclick=()=>{$('setMsg').innerHTML='<b>Lägerelden</b> är allt: inom den orange ringen når varken vargar eller väsendet dig. Mata den med ved, kol och bensin så växer den av sig själv och dimman drar sig tillbaka, och skogen blir större.<br><b>Tillverka</b> vid arbetsbänken eller ett arbetsbord.<br><b>Väsendet</b> dyker upp från natt två. Lys på det så flyr det, men lys inte för länge, då blir det rasande.<br><b>Sex barn</b> sitter fångna: fyra i burar, ett i grottan och ett i bunkern. Varje räddat barn ger en bonus.<br><b>Faror:</b> kultister från natt 3, galna kaniner från natt 8, varulv på fullmåne, jättebjörn var 10:e natt, kultledaren var 15:e och jätteugglan var 20:e natt. Efter natt 30 kommer vintern.<br><b>Tillsammans:</b> håll ihop för laganda, hjälp varandra med lagmålet och väck varandra med bandage.'};
@@ -2131,7 +2134,8 @@ function end(won){postScore(won);
   $('card').innerHTML=lord?`<h2>Väsendet är besegrat!</h2><p>Elden flammar upp och dimman drar sig undan för gott. Alla barnen är hemma, och skogen är er igen.</p><div class="big">${nights} ${nights===1?'natt':'nätter'}</div>${stats}${gl}${credits()}<button id="again">Ny skog</button>`:won?`<h2>Du klarade 99 nätter!</h2><p>Gryningen bryter igenom träden. Skogen släpper taget${home===KN?' och alla barnen går hem med dig':''}.</p><div class="big">${home===KN?'Perfekt!':'Seger!'}</div>${stats}${gl}<button id="again">Ny skog</button>`
     :`<h2>Skogen tog dig</h2><p>Du överlevde</p><div class="big">${nights} ${nights===1?'natt':'nätter'}</div><p>Rekord: ${best} nätter</p>${stats}${gl}<button id="again">Försök igen</button>`;
   $('ov').hidden=false;$('card').scrollTop=0;$('again').onclick=()=>location.reload()}
-let pmT=0,pmN=0,pmS=0,gq=2;
+let pmT=0,pmN=0,pmS=0,gq=2;const LOWEND=touch&&((navigator.deviceMemory&&navigator.deviceMemory<=3)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4));
+function lowStart(){if(!LOWEND||gq<2)return;gq=1;renderer.setPixelRatio(Math.min(devicePixelRatio,1));if(grassIM)grassIM.count=Math.floor(grassIM.count*.5);sun.castShadow=false}
 function perfMon(raw){if(!alive||paused)return;pmT+=raw;pmN++;if(pmT<4)return;const avg=pmT/pmN;pmT=0;pmN=0;pmS++;if(pmS<2||gq<=0||avg<.038)return;gq--;
   if(gq===1){renderer.setPixelRatio(Math.min(devicePixelRatio,1));if(grassIM)grassIM.count=Math.floor(grassIM.count*.5)}
   else{renderer.setPixelRatio(.8);if(grassIM)grassIM.visible=false;sun.castShadow=false;starsLow=true}
@@ -2148,7 +2152,7 @@ function goFull(msgEl){const el=document.documentElement,f=el.requestFullscreen|
   if(!f)return fail();
   try{const p=f.call(el,{navigationUI:'hide'});const lock=()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}};
     if(p&&p.then)p.then(lock).catch(fail);else lock()}catch(e){fail()}}
-function startGame(saved,snap){setTimeout(()=>{const k=$('keys');if(k)k.style.opacity=0},40000);
+function startGame(saved,snap){setTimeout(lowStart,500);setTimeout(()=>{const k=$('keys');if(k)k.style.opacity=0},40000);
   auInit();try{AU.ctx&&AU.ctx.resume()}catch(e){}
   const fresh=()=>{P.diff=prefs.diff||'normal';P.cls=meta.own.includes(meta.sel)?meta.sel:'vandrare';P.gems=0;P.runT=false;
     if(isC('hugg'))P.tools.yxa=1;if(isC('jagare'))P.tools.spjut=1;if(isC('ljus'))P.batteri=3;if(isC('lakare'))P.bandage=3;if(isC('spejare'))P.tools.karta=1
