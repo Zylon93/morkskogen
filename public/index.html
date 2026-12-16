@@ -118,6 +118,7 @@ body.touch #hotbar{left:auto;right:12px;transform:none;bottom:calc(max(14px,env(
 <style>
 .ov{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(8,14,34,.82);z-index:5}
 .ov[hidden]{display:none}
+.slotrow button small{display:block;font-size:10px;opacity:.75}
 .card{max-width:400px;width:100%;max-height:100%;overflow:auto;background:#13224a;border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:22px;text-align:center}
 .card h1,.card h2{margin:0 0 8px;font-size:30px;line-height:1.1;color:#ffb347}
 .card p{margin:6px 0;color:#c9d4ee}
@@ -297,7 +298,7 @@ if(!window.THREE){$('load').textContent='Kunde inte ladda 3D-motorn. Kontrollera
 const touch=matchMedia('(pointer:coarse)').matches;
 if(touch){document.body.classList.add('touch');$('keys').style.display='none'}else $('btns').style.display='none';
 
-const SAVE='morkskogen-save-v1',BEST='morkskogen-best',PREF='morkskogen-prefs';
+const SAVEK=()=>'morkskogen-save-v1'+(prefs.slot>1?'-s'+prefs.slot:''),BEST='morkskogen-best',PREF='morkskogen-prefs';
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const prefs=Object.assign({mute:false,sens:1,ink:true},LS.get(PREF)||{});
 const DAY=180,NIGHT_AT=.6,R=Math.random,GOAL=99;
@@ -775,7 +776,7 @@ const P={x:START[0],z:START[1],yaw:0,pitch:-.05,hp:100,hunger:90,thirst:90,stam:
   ved:0,sten:0,fiber:0,skrot:0,pals:0,jarn:0,planta:0,kol:0,bensin:0,patroner:0,mag:{},pilar:0,kulor:0,fron:0,morot:0,gryta:0,bar:2,ratt:0,fisk:0,stekt:0,vatten:0,bandage:0,batteri:1,
   kv:1,tools:{},equip:'hand',day:1,t:10,wx:'klart',hints:{},kids:['caged','caged','caged','caged','caged','caged'],kidF:[null,null,null,null,null,null],seen:{},
   st:{trad:0,vargar:0,alfa:0,grillat:0,km:0,kistor:0,fisk:0,skrot:0,bjornar:0}};
-const NEWSV=5;const isC=id=>P.cls===id;const FOODM=()=>isC('kock')?1.5:1;
+const NEWSV=6;const isC=id=>P.cls===id;const FOODM=()=>isC('kock')?1.5:1;
 const DIFFS={familj:{n:'Familj',dmg:.3,hp:.6,hunger:.5,spawn:.5,keep:1},latt:{n:'Lätt',dmg:.55,hp:.8,hunger:.7,spawn:.7},normal:{n:'Normal',dmg:1,hp:1,hunger:1,spawn:1},mardrom:{n:'Mardröm',dmg:1.5,hp:1.35,hunger:1.25,spawn:1.4}};let NETDIFF=null;
 const DF=()=>DIFFS[(NET.on&&!NET.host&&NETDIFF)||P.diff]||DIFFS.normal;
 function gem(n,why){meta.d+=n;saveMeta();P.gems=(P.gems||0)+n;invKey='';setTimeout(()=>alive&&toast(`+${n} ◆ ${why}`),1100)}
@@ -1476,7 +1477,7 @@ function renderBag(){
   $('inkB').onclick=()=>{prefs.shadow=!prefs.shadow;LS.set(PREF,prefs);sun.castShadow=prefs.shadow;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});renderBag()};
   $('fsB2').onclick=()=>goFull($('setMsg'));
   $('helpB').onclick=()=>{$('setMsg').innerHTML='<b>Lägerelden</b> är allt: inom den orange ringen når varken vargar eller väsendet dig. Mata den med ved, kol och bensin så växer den av sig själv och dimman drar sig tillbaka, och skogen blir större.<br><b>Tillverka</b> vid arbetsbänken eller ett arbetsbord.<br><b>Väsendet</b> dyker upp från natt två. Lys på det så flyr det, men lys inte för länge, då blir det rasande.<br><b>Sex barn</b> sitter fångna: fyra i burar, ett i grottan och ett i bunkern. Varje räddat barn ger en bonus.<br><b>Faror:</b> kultister från natt 3, galna kaniner från natt 8, varulv på fullmåne, jättebjörn var 10:e natt, kultledaren var 15:e och jätteugglan var 20:e natt. Efter natt 30 kommer vintern.<br><b>Tillsammans:</b> håll ihop för laganda, hjälp varandra med lagmålet och väck varandra med bandage.'};
-  $('newB').onclick=()=>{$('setMsg').innerHTML='Säker? Den här skogen försvinner. <button id="newYes" style="margin-top:8px;width:100%">Ja, börja om</button>';$('newYes').onclick=()=>{LS.del(SAVE);location.reload()}};
+  $('newB').onclick=()=>{$('setMsg').innerHTML='Säker? Den här skogen försvinner. <button id="newYes" style="margin-top:8px;width:100%">Ja, börja om</button>';$('newYes').onclick=()=>{LS.del(SAVEK());location.reload()}};
 }
 
 // ================= storage =================
@@ -1656,7 +1657,7 @@ function clientSave(){if(!alive||!CLIENT())return;const o={};for(const k of MEP(
 function clientLoad(){const o=LS.get(MEKEY());if(!o||Date.now()-(o.at||0)>1000*3600*24*30)return false;for(const k of MEP())if(o[k]!==undefined)P[k]=o[k];if(o.hp<=0)P.hp=60;if(typeof o.x==='number'){P.x=o.x;P.z=o.z}return true}
 function save(){if(CLIENT())return clientSave();if(!alive)return;try{
   const o=objs.map(d=>{const r={};for(const k in d)if(k[0]!=='_')r[k]=d[k];return r});
-  localStorage.setItem(SAVE,JSON.stringify({v:1,seed:SEED,P,objs:o}))}catch(e){}}
+  localStorage.setItem(SAVEK(),JSON.stringify({v:1,seed:SEED,P,objs:o}))}catch(e){}}
 function bestUpdate(n){const b=LS.get(BEST)||0;if(n>b)LS.set(BEST,n);return Math.max(b,n)}
 
 // ================= kids =================
@@ -2128,7 +2129,7 @@ function credits(){const names=[prefs.name||'Du',...[...NET.peers.values()].map(
   return `<div class="credits"><div class="roll"><b>Mörkskogen</b><span>Ett spel av Pontus och familjen</span><em>Hjältar</em>${names.map(n=>'<span>'+esc(n)+'</span>').join('')}<em>Räddade barn</em>${KIDNAMES.map(n=>'<span>'+esc(n)+'</span>').join('')}<em>Inspirerat av</em><span>99 Nights in the Forest</span><em>Tack för att ni spelade!</em><span>🔥</span></div></div>`}
 function end(won){postScore(won);
   if(!alive)return;alive=false;try{document.exitPointerLock()}catch(_){}endPlace();
-  const lord=won==='lord',nights=lord?P.day:won?GOAL:P.day-1,best=bestUpdate(nights);LS.del(SAVE);won?SFX.win():SFX.lose();
+  const lord=won==='lord',nights=lord?P.day:won?GOAL:P.day-1,best=bestUpdate(nights);LS.del(SAVEK());won?SFX.win():SFX.lose();
   const S=P.st,home=P.kids.filter(k=>k==='home').length,stats=`<div class="stats" style="margin-top:10px">${[['Barn hemma',home+'/'+KN],['Elden nivå',(camp()||{}).lvl||1],['Vargar',S.vargar],['Kultister',S.kult||0],['Bossar',(S.boss||0)+(S.kd_owl||0)+(S.kd_leader||0)+(S.kd_were||0)],['Träd',S.trad],['Kistor',S.kistor],['Dagbokssidor',(P.pages||[]).length+'/10'],['Km gått',S.km.toFixed(1)]].map(([n,v])=>`<div><b>${v}</b>${n}</div>`).join('')}</div>`;
   const gl=`<p class="gemline">◆ ${P.gems||0} diamanter den här omgången · totalt ${meta.d}</p>`;
   $('card').innerHTML=lord?`<h2>Väsendet är besegrat!</h2><p>Elden flammar upp och dimman drar sig undan för gott. Alla barnen är hemma, och skogen är er igen.</p><div class="big">${nights} ${nights===1?'natt':'nätter'}</div>${stats}${gl}${credits()}<button id="again">Ny skog</button>`:won?`<h2>Du klarade 99 nätter!</h2><p>Gryningen bryter igenom träden. Skogen släpper taget${home===KN?' och alla barnen går hem med dig':''}.</p><div class="big">${home===KN?'Perfekt!':'Seger!'}</div>${stats}${gl}<button id="again">Ny skog</button>`
@@ -2182,7 +2183,7 @@ function startGame(saved,snap){setTimeout(lowStart,500);setTimeout(()=>{const k=
   if(NET.on&&NET.host)setTimeout(()=>alive&&hint('mphost','Du är värd. Andra på samma nätverk kan öppna samma adress och gå med i din skog.'),2500);
   if(!saved&&!snap)setTimeout(()=>hint('start','Lägerelden i mitten är din trygga zon. Hugg ved i skogen och lägg i elden. Verktyg gör du vid arbetsbänken.'),1500);
 }
-const saved=LS.get(SAVE);
+let saved=LS.get(SAVEK());
 const introHTML=$('card').innerHTML;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 function renderStart(msg){if(typeof msg!=="string")msg="";
@@ -2195,17 +2196,19 @@ function renderStart(msg){if(typeof msg!=="string")msg="";
     mp=`<div class="mpbox"><label>Ditt namn <input id="nameI" maxlength="16" value="${esc(prefs.name||'')}" placeholder="Skriv ditt namn"></label>`+
       (r?`<p>${esc(r.host)}s skog är igång · natt ${r.day} · ${r.n} av 4 spelare</p>`:`<p>Ingen skog är igång. Starta en så kan de andra gå med.</p>`)+(msg?`<p style="color:#ffd23f">${esc(msg)}</p>`:'')+`</div>`}
   const dfs=Object.entries(DIFFS).map(([k,v])=>`<button data-df="${k}" class="${(prefs.diff||'normal')===k?'on':''}">${v.n}</button>`).join('');
-  const NEWS=prefs.news!==NEWSV?`<div id="news"><b>Nytt i skogen!</b><ul><li>Håll inne Använd (eller E) för att öppna kistor. Finare kistor tar längre tid, och det går fortare när en kompis står nära</li><li>Elden växer när du lägger i ved, kol och bensin, och dimman drar sig tillbaka</li><li>Tredje person (ögonknappen) och synliga pilar och kulor</li><li>Grotta, bunker, stugor och en sjö med en ö och en båt</li></ul><button id="newsOk">Okej!</button></div>`:'';
-  $('startBtns').insertAdjacentHTML('beforebegin',NEWS+`<div id="lb" hidden></div><div class="dfrow"><span>Svårighet för ny skog:</span>${dfs}</div><p class="gemline">Klass: <b>${cl.n}</b> · ◆ ${meta.d} diamanter</p>`+mp);
+  const NEWS=prefs.news!==NEWSV?`<div id="news"><b>Nytt i skogen!</b><ul><li>Rädda alla sex barn och få elden till max, då kommer Väsendet själv. Besegra det för att vinna!</li><li>Familjeläge: snällare monster och du behåller dina saker när du svimmar. Lagkista vid lägret</li><li>Tre sparplatser, så alla kan ha sin egen skog</li><li>Rådjur, fåglar, eldflugor och håll inne för att öppna kistor</li></ul><button id="newsOk">Okej!</button></div>`:'';
+  const slots=[1,2,3].map(n=>{let sv=null;try{sv=JSON.parse(localStorage.getItem('morkskogen-save-v1'+(n>1?'-s'+n:'')))}catch(_){}return `<button data-slot="${n}" class="${(prefs.slot||1)===n?'on':''}">Skog ${n}<small>${sv&&sv.v===1?'natt '+sv.P.day:'tom'}</small></button>`}).join('');
+  $('startBtns').insertAdjacentHTML('beforebegin',NEWS+`<div id="lb" hidden></div>${NET.room?'':`<div class="dfrow slotrow"><span>Sparplats:</span>${slots}</div>`}<div class="dfrow"><span>Svårighet för ny skog:</span>${dfs}</div><p class="gemline">Klass: <b>${cl.n}</b> · ◆ ${meta.d} diamanter</p>`+mp);
   const r=NET.avail&&NET.room;
   $('startBtns').innerHTML=`<button id="fsB" class="sec2">Helskärm</button><button id="clsB" class="sec2">Klasser</button>`+
     (r?`<button id="joinB">Gå med i ${esc(r.host)}s skog</button>`:(saved&&saved.v===1?`<button id="cont">Fortsätt (natt ${saved.P.day})</button><button id="newg" class="sec2">Ny skog</button>`:`<button id="newg">Gå in i skogen</button>`));
   const nameOk=()=>{if(!NET.avail)return true;const v=$('nameI').value.trim();if(!v){$('nameI').focus();$('nameI').placeholder='Skriv ditt namn först';return false}prefs.name=v.slice(0,16);LS.set(PREF,prefs);NET.name=prefs.name;mpRaw({t:'name',name:prefs.name});return true};
   const go=(sv)=>{if(!nameOk())return;if(NET.avail){NET.pendingSave=sv;mpRaw({t:'host',day:sv?sv.P.day:1})}else startGame(sv)};
   $('cont')&&($('cont').onclick=()=>go(saved));
-  $('newg')&&($('newg').onclick=()=>{LS.del(SAVE);go(null)});
+  $('newg')&&($('newg').onclick=()=>{LS.del(SAVEK());go(null)});
   $('joinB')&&($('joinB').onclick=()=>{if(!nameOk())return;mpRaw({t:'join'});$('joinB').disabled=true;$('joinB').textContent='Går med…'});
   $('fsB').onclick=()=>goFull($('load'));loadScores();if($('newsOk'))$('newsOk').onclick=()=>{prefs.news=NEWSV;LS.set(PREF,prefs);$('news').remove()};
+  $('card').querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{prefs.slot=+b.dataset.slot;LS.set(PREF,prefs);saved=LS.get(SAVEK());renderStart()});
   $('card').querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>{prefs.diff=b.dataset.df;LS.set(PREF,prefs);$('card').querySelectorAll('[data-df]').forEach(x=>x.classList.toggle('on',x===b))});
   $('clsB').onclick=()=>renderShop()}
 function renderShop(msg){if(typeof msg!=="string")msg="";
