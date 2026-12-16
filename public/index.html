@@ -536,7 +536,7 @@ function mpTouch(d){if(NET.on&&d&&d.id&&objById.get(d.id)===d)mpSend({t:'upd',d:
 const objs=[];const OT=new Map(),SEGO=[],NOOBJ=[];const byT=t=>OT.get(t)||NOOBJ;
 function otAdd(d){let a=OT.get(d.type);if(!a)OT.set(d.type,a=[]);a.push(d);if(d._segs&&d._segs.length)SEGO.push(d)}
 function otDel(d){const a=OT.get(d.type);if(a){const i=a.indexOf(d);if(i>=0)a.splice(i,1)}const j=SEGO.indexOf(d);if(j>=0)SEGO.splice(j,1)}
-const RAD={mine:3.2,utkik:1.6,mount:.9,boat:1.6,page:.3,stock:1.2,bed:1,table:.9,lantern:.3,flag:.3,well:1.1,beartrap:.5,alarm:.3,firetrap:.6,cave:6,malm:.8,cabin:4,shed:2.6,ruin:5,bunker:4.4,sapling:.4,tower:1.3,meteor:1.4,farm:.9,loot:.4,trader:.8,car:2,store:.7,store2:1.1,tree:.7,rock:.8,bush:.8,grass:.4,chest:.6,scrap:1.6,camp:1.8,bench:1,cage:1.1,fire:.8,post:.3,tent:1.4,wall:0,mur:0,grind:0,trap:.4,rain:.7,hut:2.6,stuga:2.6,spikes:.6};
+const RAD={golv:.2,tak:.3,mine:3.2,utkik:1.6,mount:.9,boat:1.6,page:.3,stock:1.2,bed:1,table:.9,lantern:.3,flag:.3,well:1.1,beartrap:.5,alarm:.3,firetrap:.6,cave:6,malm:.8,cabin:4,shed:2.6,ruin:5,bunker:4.4,sapling:.4,tower:1.3,meteor:1.4,farm:.9,loot:.4,trader:.8,car:2,store:.7,store2:1.1,tree:.7,rock:.8,bush:.8,grass:.4,chest:.6,scrap:1.6,camp:1.8,bench:1,cage:1.1,fire:.8,post:.3,tent:1.4,wall:0,mur:0,grind:0,trap:.4,rain:.7,hut:2.6,stuga:2.6,spikes:.6};
 const POISEG={cave:(()=>{const q=[],N=12,r=5.2;for(let i=0;i<N;i++){const a1=i/N*6.283+.2618,a2=(i+1)/N*6.283+.2618;if(i===N/4*1-1+0&&false)continue;const x1=Math.sin(a1)*r,z1=Math.cos(a1)*r,x2=Math.sin(a2)*r,z2=Math.cos(a2)*r;if(Math.abs(Math.atan2(x1+x2,z1+z2))<.3)continue;q.push([x1,z1,x2,z2])}return q})(),cabin:[[-3,-2.5,3,-2.5],[-3,-2.5,-3,2.5],[3,-2.5,3,2.5],[-3,2.5,-.75,2.5],[.75,2.5,3,2.5]],shed:[[-2,-1.5,2,-1.5],[-2,-1.5,-2,1.5],[2,-1.5,2,1.5]],
   ruin:[[-4,-4,4,-4],[-4,-4,-4,0],[-4,1.6,-4,4],[4,-4,4,-1.2],[4,1.4,4,4],[-4,4,-1.5,4],[1.2,4,4,4]],bunker:[[-3,-3,3,-3],[-3,-3,-3,3],[3,-3,3,3],[-3,3,-.8,3],[.8,3,3,3]]};
 const POINAME={mine:'Gamla gruvan',utkik:'Utsiktstorn',cave:'Grotta',cabin:'Övergiven stuga',shed:'Jaktbod',ruin:'Stenruin',bunker:'Militärbunker'};
@@ -693,6 +693,9 @@ const BUILD={
     const door=new THREE.Mesh(new THREE.CircleGeometry(.75,3),mTent2);door.rotation.z=Math.PI/2;door.userData.noInk=1;door.position.set(0,.375,1.27);g.add(door);
     const pole=cyl(.035,.035,2.9,mLog,6);pole.rotation.x=Math.PI/2;pole.position.y=1.86;g.add(pole);
     for(const [x,z] of[[-1.5,1.4],[1.5,1.4],[-1.5,-1.4],[1.5,-1.4]]){const pg=cyl(.025,.03,.3,mLog,5);pg.position.set(x,.12,z);g.add(pg)}return g},
+  golv(d){const g=new THREE.Group(),wd=M(0x9a6a3a,{roughness:.9}),wd2=M(0x7a5230);for(let i=0;i<6;i++){const b=box(.48,.1,2.96,i%2?wd:wd2);b.position.set(-1.25+i*.5,.05,0);g.add(b)}for(const x of[-1.4,1.4]){const j=box(.12,.12,3,wd2);j.position.set(x,.02,0);g.add(j)}return d.ghost?g:mergeGroup(g)},
+  tak(d){const g=new THREE.Group(),wd=M(0x6a4428),rf=M(0x7a3a2a,{roughness:.85});for(const [x,z] of[[-1.4,-1.4],[1.4,-1.4],[-1.4,1.4],[1.4,1.4]]){const p=cyl(.09,.1,2.7,wd,6);p.position.set(x,1.35,z);g.add(p)}
+    for(const z of[-1.5,1.5]){const b=box(3.1,.14,.14,wd);b.position.set(0,2.7,z);g.add(b)}const t=extr([['m',-1.75,2.68],['l',1.75,2.68],['l',0,3.5],['l',-1.75,2.68]],3.3,.04,rf);t.rotation.y=Math.PI/2;g.add(t);return d.ghost?g:mergeGroup(g)},
   wall(d){if(d.hp==null)d.hp=100;const g=new THREE.Group();
     for(let i=0;i<7;i++){const h=2+((i*53)%7)/14,x=-1.35+i*.45;const l=cyl(.15,.17,h,mLog);l.position.set(x,h/2,0);g.add(l);const t=cone(.15,.35,mLog);t.position.set(x,h+.17,0);g.add(t)}
     for(const y of[.6,1.5]){const b=box(3,.12,.12,mTrunk);b.position.set(0,y,.17);g.add(b)}return g},
@@ -1408,6 +1411,8 @@ const RECIPES=[
  {g:'Byggen',id:'storlada',n:'Stor förrådslåda',d:'54 platser.',c:{ved:12,skrot:4},place:'store2',max:6,dist:2.4,clr:1,b:2},
  {g:'Skydd',id:'vagg',n:'Pålvägg',d:'Stoppar vargar tills de river den.',c:{ved:5},place:'wall',max:50,dist:2.4,clr:.3,b:1},
  {g:'Skydd',id:'taggar',n:'Taggbarriär',d:'Skadar vargar som kommer för nära.',c:{ved:4,skrot:1},place:'spikes',max:16,dist:2,clr:.5,b:2},
+ {g:'Skydd',id:'golv',n:'Trägolv',d:'Ett golv på 3×3 meter. Snäpper fast i ett rutnät så att du kan bygga ett fort.',c:{ved:4},place:'golv',max:80,dist:3,clr:.2,b:1},
+ {g:'Skydd',id:'tak',n:'Tak',d:'Tak på fyra stolpar, 3×3 meter. Skyddar mot regn och snö.',c:{ved:6,fiber:2},place:'tak',max:60,dist:3,clr:.2,b:2},
  {g:'Skydd',id:'mur',n:'Stenmur',d:'Tre gånger starkare än pålväggen.',c:{sten:6},place:'mur',max:50,dist:2.4,clr:.3,b:2},
  {g:'Skydd',id:'grind',n:'Grind',d:'En port i muren. Öppna och stäng med Använd.',c:{ved:6,skrot:2},place:'grind',max:10,dist:2.4,clr:.3,b:2},
  {g:'Skydd',id:'hydda',n:'Hydda',d:'Hus med dörr. Med stängd dörr kan du sova var som helst.',c:{ved:20,fiber:10},place:'hut',max:3,dist:4.3,clr:2.6,flat:1,b:2},
@@ -1431,21 +1436,25 @@ function startPlace(r){const d={type:r.place,ry:0,x:0,z:0,ghost:1,w:0,s:1};const
   const lights=[];g.traverse(o=>{if(o.isMesh)o.material=gMat;if(o.isLight)lights.push(o)});lights.forEach(l=>l.parent.remove(l));
   scene.add(g);place={r,g};$('bUseL').textContent='Placera';document.body.classList.add('placing');toast((touch?'Tryck Placera':'Tryck E')+' för att bygga här')}
 function endPlace(){if(!place)return;scene.remove(place.g);place=null;$('bUseL').textContent='Använd';document.body.classList.remove('placing')}
-function placeSpot(){const r=place.r,[x,z]=ahead(r.dist),h=H(x,z);
+const SNAP={wall:'e',mur:'e',grind:'e',golv:'c',tak:'c'};
+function snapRy(){return Math.round(P.yaw/(Math.PI/2))*(Math.PI/2)}
+function placeSpot(){const r=place.r;let [x,z]=ahead(r.dist),ry=P.yaw;const sm=SNAP[r.place];
+  if(sm&&prefs.snap!==false){ry=snapRy();const G=3;if(sm==='c'){x=Math.floor(x/G)*G+G/2;z=Math.floor(z/G)*G+G/2}else{const along=Math.abs(Math.sin(ry))<.5;if(along){x=Math.floor(x/G)*G+G/2;z=Math.round(z/G)*G}else{x=Math.round(x/G)*G;z=Math.floor(z/G)*G+G/2}}}
+  const h=H(x,z);
   let ok=!inPond(x,z,r.flat?3:.5)&&Math.hypot(x,z)<86;
   if(ok&&r.flat)for(const [a,b] of[[-2,-2],[2,-2],[-2,2],[2,2]])if(Math.abs(H(x+a,z+b)-h)>.9)ok=false;
-  if(ok)for(const d of objs){if(r.place==='tent'&&d.type==='tent')continue;
+  if(ok)for(const d of objs){if(r.place==='tent'&&d.type==='tent')continue;if(SNAP[r.place]==='c'&&(SNAP[d.type]||d.type==='golv'||d.type==='tak')){if(d.type===r.place&&Math.abs(d.x-x)<.5&&Math.abs(d.z-z)<.5){ok=false;break}continue}
     if(WALLISH[d.type]){if(!WALLISH[r.place]&&segDist(x,z,d)<r.clr+.3){ok=false;break}continue}
     if(Math.abs(d.x-x)<5&&Math.abs(d.z-z)<5&&dist(d,{x,z})<(d.type==='rock'?d.s:RAD[d.type]||.6)+r.clr){ok=false;break}}
-  return{x,z,h,ok}}
+  return{x,z,h,ok,ry}}
 function confirmPlace(){
   const r=place.r,s=placeSpot();if(!s.ok)return toast('Kan inte bygga här');
   if(!have(r.c)){endPlace();return toast('Du har inte tillräckligt med material')}
   if(r.id==='planta')P.st.plant=(P.st.plant||0)+1;
   for(const [k,v] of Object.entries(r.c))P[k]-=v;
   if(r.place==='tent')objs.filter(d=>d.type==='tent').forEach(d=>removeObj(d));
-  spawn({type:r.place,x:s.x,z:s.z,ry:P.yaw});poof(s.x,s.h+.3,s.z,0xe8c98a,10);SFX.place();toast(r.n+' byggd!');
-  if(['wall','post','trap','mur','grind','spikes'].includes(r.place)&&have(r.c)&&count(r.place)<r.max)toast(r.n+' byggd! Placera en till eller avbryt');else endPlace()}
+  spawn({type:r.place,x:s.x,z:s.z,ry:s.ry});poof(s.x,s.h+.3,s.z,0xe8c98a,10);SFX.place();toast(r.n+' byggd!');
+  if(['wall','post','trap','mur','grind','spikes','golv','tak'].includes(r.place)&&have(r.c)&&count(r.place)<r.max)toast(r.n+' byggd! Placera en till eller avbryt');else endPlace()}
 
 // ================= bag =================
 let tab='inv';
@@ -1981,7 +1990,8 @@ function step(dt){
   // ---- needs ----
   if(!P.dead){const dh=DF().hunger;P.hunger-=dt*.4*(P.day>30?1.25:1)*(KB(0)?.85:1)*dh;P.thirst-=dt*(wet?.4:.55)*dh}
   const fire=nearFire(6),tentD=objs.find(d=>d.type==='tent'&&dist(d,P)<3),hutD=inHut();
-  const warm=safe||fire||hutD;
+  const roofed=byT('tak').some(t=>Math.abs(t.x-P.x)<1.6&&Math.abs(t.z-P.z)<1.6);
+  const warm=safe||fire||hutD||(roofed&&P.wx!=='storm');
   if(P.hunger<=0||P.thirst<=0)P.hp-=dt*2.5;
   if(P.buf){for(const k in P.buf)P.buf[k]=Math.max(0,P.buf[k]-dt)}
   if(night&&!warm&&!(P.buf&&P.buf.warm>0)&&!P.dead)P.hp-=dt*.7*(isC('natt')?.5:1)*(P.tools.rock?.5:1)*(storm?1.5:1)*(P.day>30?1.6:1);
@@ -1999,7 +2009,7 @@ function step(dt){
   if(P.equip==='spo'){vm.rotation.x=fishS?(fishS.ph==='bite'?.15+Math.sin(now/40)*.08:0):-sw*.8;vm.position.z=-.75}
   else if(P.equip==='spjut'){vm.rotation.x=0;vm.position.z=-.75-sw*.45}else{vm.rotation.x=-sw*1.1;vm.position.z=-.75}
   renderHotbar();
-  if(place){const s=placeSpot();place.g.position.set(s.x,s.h-.08,s.z);place.g.rotation.y=P.yaw;gMat.color.set(s.ok?0x5cff7a:0xff4d4d)}
+  if(place){const s=placeSpot();place.g.position.set(s.x,s.h-.08,s.z);place.g.rotation.y=s.ry;gMat.color.set(s.ok?0x5cff7a:0xff4d4d)}
 
   // ---- structures ----
   for(const d of objs){
