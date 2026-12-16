@@ -630,7 +630,7 @@ const BUILD={
     for(const y of[2.5,5]){for(const r of[0,1.57]){const c=box(2.2,.1,.1,wd2);c.position.y=y;c.rotation.y=r;g.add(c)}}const pl=box(2.6,.15,2.6,wd);pl.position.y=8;g.add(pl);
     for(const [x,z,ry] of[[0,-1.25,0],[0,1.25,0],[-1.25,0,1.57],[1.25,0,1.57]]){const r=box(2.6,.08,.08,wd2);r.position.set(x,8.9,z);r.rotation.y=ry;g.add(r)}const rf=cone(2.2,1.4,M(0x8a3a2a),4);rf.rotation.y=.785;rf.position.y=10.2;g.add(rf);
     for(const x of[-.9,.9]){const p=cyl(.07,.07,2,wd,5);p.position.set(x,9,0);g.add(p)}for(let i=0;i<14;i++){const st=box(.6,.06,.08,wd2);st.position.set(0,.4+i*.55,1.15);g.add(st)}return mergeGroup(g)},
-  mount(d){const g=makeDeer();d._legs=g.userData.legs;const sd=box(.5,.1,.62,M(0x9b2d2d));sd.position.set(0,1.22,0);g.add(sd);const bl=box(.54,.04,.7,M(0xd9b44a));bl.position.set(0,1.18,0);g.add(bl);g.add(aoBlob(.8,.45));return g},
+  mount(d){const g=makeDeer();d._legs=g.userData.legs;const sd=box(.5,.1,.62,M(0x9b2d2d));sd.position.set(0,1.42,0);g.add(sd);const bl=box(.56,.04,.72,M(0xd9b44a));bl.position.set(0,1.37,0);g.add(bl);g.add(aoBlob(.8,.45));return g},
   car(d){const g=new THREE.Group();const bm=M(0x8a4a2a,{roughness:.4,metalness:.35});d._bm=bm;g.add(extr(CARBODY,1.9,.1,bm));
     const gm=M(0x9fd8ff,{roughness:.08,metalness:.6,transparent:true,opacity:.75});d._gmat=gm;const gl=extr(CARCAB,1.62,.06,gm);gl.userData.noInk=1;g.add(gl);d._gl=gl;
     const roof=box(1.5,.07,1.2,bm);roof.position.set(0,1.76,.25);g.add(roof);const bp=box(1.66,.64,.12,bm);bp.position.set(0,1.4,.32);g.add(bp);
