@@ -48,7 +48,7 @@ button:focus-visible{outline:3px solid #ffb347;outline-offset:2px}
 #btns button{width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);font-weight:800;font-size:12px;line-height:1.1;padding:0}
 #btns #bUse{grid-column:span 2;width:100%;border-radius:32px;background:rgba(255,122,61,.75);font-size:15px}
 #btns button:active{background:rgba(255,255,255,.3)}
-.keys{position:fixed;left:12px;bottom:12px;font-size:12px;opacity:.7;text-shadow:0 1px 2px #000;max-width:calc(50vw - 220px);min-width:180px}
+.keys{transition:opacity 2s;position:fixed;left:12px;bottom:12px;font-size:12px;opacity:.7;text-shadow:0 1px 2px #000;max-width:calc(50vw - 220px);min-width:180px}
 #hotbar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;display:flex;gap:6px;z-index:2}
 body.touch #hotbar{left:auto;right:12px;transform:none;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 150px)}
 #hotbar button{width:52px;height:52px;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:rgba(0,0,0,.45);font-size:11px;font-weight:800;line-height:1.1;padding:2px}
@@ -819,7 +819,27 @@ function makeRabbit(){const g=new THREE.Group();const b=sph(.24,mRabbit);b.scale
   for(const s of[-1,1]){const e=sph(.06,mRabbit,8,6);e.scale.set(.7,2.6,.5);e.position.set(s*.07,.72,-.2);e.rotation.z=s*.2;g.add(e);
     const ew=sph(.055,mEyeW,8,6);ew.position.set(s*.08,.53,-.37);g.add(ew);const p=sph(.03,mBlack,6,4);p.position.set(s*.08,.53,-.415);p.userData.noInk=1;g.add(p)}
   const t=sph(.08,mWhite);t.position.set(0,.32,.32);g.add(t);return ink(g,.1)}
-function addRabbit(){const p=spot(R,16,85,0);if(!p)return;const g=makeRabbit();const a={type:'rabbit',x:p[0],z:p[1],hp:1,dir:R()*6.28,t:R()*3,mv:0,_m:g};g.userData={type:'rabbit',a};g.position.set(a.x,H(a.x,a.z),a.z);scene.add(g);anim.push(a)}
+function addRabbit(){const p=spot(R,16,85,0);if(!p)return;const deer=R()<.28,g=deer?makeDeer():makeRabbit();if(deer)g.add(aoBlob(.8,.45));const a={type:'rabbit',deer,x:p[0],z:p[1],hp:1,dir:R()*6.28,t:R()*3,mv:0,_m:g};g.userData={type:'rabbit',a};g.position.set(a.x,H(a.x,a.z),a.z);scene.add(g);anim.push(a)}
+function makeDeer(){const g=new THREE.Group(),m=M(0x9a6a40),lt=M(0xe8d8c0),dk=M(0x3a2a1c);const b=sph(.42,m,12,9);b.scale.set(.75,.72,1.45);b.position.y=.95;g.add(b);
+  const nk=cyl(.12,.17,.6,m,8);nk.position.set(0,1.3,-.5);nk.rotation.x=-.6;g.add(nk);const h=sph(.17,m,10,8);h.scale.set(.9,.9,1.4);h.position.set(0,1.6,-.72);g.add(h);
+  const mz=sph(.08,dk,6,5);mz.position.set(0,1.56,-.93);g.add(mz);for(const s2 of[-1,1]){const e=sph(.07,m,6,5);e.scale.set(.6,1.4,.4);e.position.set(s2*.13,1.76,-.65);g.add(e);const ey=sph(.035,mBlack,5,4);ey.position.set(s2*.09,1.65,-.82);g.add(ey)}
+  const tl=sph(.1,lt,6,5);tl.position.set(0,1.05,.62);g.add(tl);const legs=[];for(const [x,z] of[[-.17,-.38],[.17,-.38],[-.17,.38],[.17,.38]]){const l=cyl(.045,.035,.8,m,6);l.position.set(x,.4,z);g.add(l);legs.push(l)}g.userData.legs=legs;return g}
+const flocks=[],mBird=M(0x3a3430);
+function addFlock(){const p=spot(R,10,80,0);if(!p)return;const g=new THREE.Group(),bs=[];const n=4+(R()*4|0);for(let i=0;i<n;i++){const b=new THREE.Group();const bd=sph(.07,mBird,6,4);bd.scale.z=1.6;b.add(bd);const wl=[];for(const s2 of[-1,1]){const w=box(.16,.01,.07,mBird);w.position.x=s2*.08;b.add(w);wl.push(w)}b.userData.w=wl;b.position.set((R()-.5)*2.4,.07,(R()-.5)*2.4);b.rotation.y=R()*6;g.add(b);bs.push({m:b,vx:0,vy:0,vz:0,ph:R()*6})}
+  g.position.set(p[0],H(p[0],p[1]),p[1]);scene.add(g);flocks.push({g,bs,x:p[0],z:p[1],up:0,t:0})}
+function birdStep(dt,night){if(!night&&flocks.length<3&&R()<dt*.15)addFlock();
+  for(const f of flocks.slice()){if(!f.up){const d=Math.hypot(f.x-P.x,f.z-P.z);for(const b of f.bs){b.ph+=dt*(2+R());b.m.position.y=.07+Math.max(0,Math.sin(b.ph*3))*.03}
+      if(d<7||night||Math.abs(f.x-P.x)>95){f.up=1;if(d<25){tone(2400,.05,'triangle',.03,3200);noise(.35,'highpass',3000,.08)}for(const b of f.bs){const a=Math.atan2(f.z-P.z,f.x-P.x)+(R()-.5)*1.4;b.vx=Math.cos(a)*(5+R()*3);b.vz=Math.sin(a)*(5+R()*3);b.vy=3+R()*2;b.m.rotation.y=-a-Math.PI/2}}continue}
+    f.t+=dt;for(const b of f.bs){b.m.position.x+=b.vx*dt;b.m.position.z+=b.vz*dt;b.m.position.y+=b.vy*dt;b.vy=Math.max(1.2,b.vy-dt*.6);const fl=Math.sin(now2*28+b.ph)*.9;b.m.userData.w[0].rotation.z=fl;b.m.userData.w[1].rotation.z=-fl}
+    if(f.t>6){scene.remove(f.g);flocks.splice(flocks.indexOf(f),1)}}}
+let flies=null;const FLN=50;
+function flyStep(dt,night){const on=night&&P.day<=30&&P.wx==='klart'&&!inCave(P.x,P.z);
+  if(!flies){if(!on)return;const g=new THREE.BufferGeometry(),pos=new Float32Array(FLN*3),sd=[];for(let i=0;i<FLN;i++){sd.push({x:(R()-.5)*36,z:(R()-.5)*36,y:.4+R()*1.6,p:R()*6,s:.5+R()})}g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    const m=new THREE.PointsMaterial({color:0xd9ff7a,size:.5,map:glowTex(),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});flies=new THREE.Points(g,m);flies.frustumCulled=false;flies.userData.sd=sd;scene.add(flies)}
+  const m=flies.material;m.opacity+=((on?.95:0)-m.opacity)*Math.min(1,dt*.8);flies.visible=m.opacity>.02;if(!flies.visible)return;
+  const a=flies.geometry.attributes.position,sd=flies.userData.sd,t=now2;for(let i=0;i<FLN;i++){const q=sd[i];if(q.wx==null){q.wx=P.x+q.x;q.wz=P.z+q.z}
+    q.wx+=Math.sin(t*.7+q.p)*dt*.4;q.wz+=Math.cos(t*.6+q.p*1.3)*dt*.4;if(q.wx-P.x>18)q.wx-=36;else if(q.wx-P.x<-18)q.wx+=36;if(q.wz-P.z>18)q.wz-=36;else if(q.wz-P.z<-18)q.wz+=36;
+    const bl=Math.sin(t*q.s*2+q.p)>.2;a.array[i*3]=q.wx;a.array[i*3+1]=bl?H(q.wx,q.wz)+q.y+Math.sin(t*1.3+q.p)*.15:-999;a.array[i*3+2]=q.wz}a.needsUpdate=true}
 function removeRabbit(a){scene.remove(a._m);anim.splice(anim.indexOf(a),1)}
 const mDog=M(0xd9a050),mDogD=M(0xa8733a);
 function makeDog(){const g=makeWolf(false);g.traverse(o=>{if(o.isMesh&&o.material===mWolf)o.material=mDog;else if(o.isMesh&&o.material===mWolfD)o.material=mDogD});const c=cyl(.2,.22,.1,M(0xff3b5c),10);c.position.set(0,.98,-.5);c.rotation.x=1.2;c.userData.noInk=1;g.add(c);return g}
@@ -1077,7 +1097,7 @@ function use(){
     case 'wall':case 'mur':case 'spikes':{const mat=u.type==='mur'?'sten':'ved',mx=MAXHP[u.type];if(u.hp<mx&&P[mat]>0){P[mat]--;u.hp=Math.min(mx,u.hp+35);bounce(u._m);SFX.chop();toast('Lagad ('+Math.round(u.hp/mx*100)+'%)')}else toast(u.hp>=mx?'Den är hel':'Du behöver '+mat);return}
     case 'trap':if(u.full){u.full=false;u._catch.visible=false;bounce(u._m);give('ratt',2)}else toast('Snaran är tom. Kolla i morgon bitti.');return;
     case 'rain':if(u.w>=1){if(P.tools.skal&&P.vatten<3){const n=Math.min(3-P.vatten,Math.floor(u.w));P.vatten+=n;u.w-=n;SFX.drink();toast('Skålen fylld')}else{u.w-=1;P.thirst=Math.min(100,P.thirst+30);SFX.drink();toast('Friskt regnvatten (+30)')}setY(u)}else toast('Regnsamlaren är tom');return;
-    case 'rabbit':{const a=u.a;if(P.equip!=='spjut')return toast(P.tools.spjut?'Ta fram spjutet!':'För snabb! Du behöver ett spjut');removeRabbit(a);poof(a.x,H(a.x,a.z)+.3,a.z,0xffffff,10);give('ratt',2);return}
+    case 'rabbit':{const a=u.a;if(P.equip!=='spjut')return toast(P.tools.spjut?'Ta fram spjutet!':'För snabb! Du behöver ett spjut');removeRabbit(a);poof(a.x,H(a.x,a.z)+.3,a.z,a.deer?0x9a6a40:0xffffff,10);give('ratt',a.deer?5:2);if(a.deer){give('pals',1);P.st.radjur=(P.st.radjur||0)+1;toast('Ett rådjur! +5 kött, +1 päls')}return}
     case 'wolf':{if(u.w.pet){bounce(u.w._m);tone(700,.08,'square',.12);tone(900,.08,'square',.1,0,.1);return toast(u.w.pet===NET.id?'Voff! 🐶':'Det är en väns hund')}
       if(canTame(u.w)){P.ratt-=2;hotKey='';if(CLIENT())mpSend({t:'tame',id:u.w.id});else tameWolf(u.w,NET.id);toast('Vargen äter… och viftar på svansen! Du har fått en hund 🐶');SFX.kid();P.st.tamt=(P.st.tamt||0)+1;P.dog=1;return}
       if(CLIENT()){const w=u.w,dm=((W().m?W().dmg:.5)+(KB(5)?1:0))*(isC('jagare')?1.5:1)*(teamOn?1.15:1),kb=W().kb||1;bounce(w._m);meleeSnd();const kx=w.x-P.x,kz=w.z-P.z,kl=Math.hypot(kx,kz)||1;mpSend({t:'hitw',id:w.id,dmg:dm,kx:kx/kl*kb,kz:kz/kl*kb});toast(dm<1?'Du slår med händerna… ta fram ett vapen!':'Träff!');return}
@@ -1137,7 +1157,7 @@ function shoot(ray){const w=W(),k=P.equip;if(!P.mag)P.mag={};
 }
 function groundHit(o,d,max){for(let t=1;t<max;t+=1){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;if(y<H(x,z))return t}return max}
 function applyShot(hit,dmg,dx,dz,wp){
-  if(hit.type==='rabbit'){const ra=hit.a;if(!anim.includes(ra))return;removeRabbit(ra);poof(ra.x,H(ra.x,ra.z)+.3,ra.z,0xffffff,10);give('ratt',2);return}
+  if(hit.type==='rabbit'){const ra=hit.a;if(!anim.includes(ra))return;removeRabbit(ra);poof(ra.x,H(ra.x,ra.z)+.3,ra.z,ra.deer?0x9a6a40:0xffffff,10);give('ratt',ra.deer?5:2);if(ra.deer){give('pals',1);P.st.radjur=(P.st.radjur||0)+1;toast('Ett rådjur! +5 kött, +1 päls')}return}
   if(hit.type==='wolf'&&hit.w.pet)return toast('Skjut inte hunden!');
   if(hit.type==='wolf'){const w=hit.w,dm=dmg*(isC('jagare')?1.5:1)*(teamOn?1.15:1);if(!wolves.includes(w))return;bounce(w._m);SFX.bite();const kb=wp.snd==='shot'?.9:.3;
     if(CLIENT()){mpSend({t:'hitw',id:w.id,dmg:dm,kx:dx*kb,kz:dz*kb});return toast('Träff!')}
@@ -1955,9 +1975,10 @@ function step(dt){
 
   // ---- rabbits ----
   for(const a of anim.slice()){const dx=a.x-P.x,dz=a.z-P.z,d=Math.hypot(dx,dz)||1;a.t-=dt;let spd=0;
-    if(d<7){if(a.t<=0){a.dir=Math.atan2(dz,dx)+(R()-.5)*.8;a.t=.4}spd=5.2}else{if(a.t<=0){a.t=1.5+R()*3;a.mv=R()<.6?1:0;a.dir+=(R()-.5)*2}spd=a.mv?1.4:0}
+    if(d<(a.deer?13:7)){if(a.t<=0){a.dir=Math.atan2(dz,dx)+(R()-.5)*.8;a.t=.4}spd=a.deer?7.5:5.2}else{if(a.t<=0){a.t=1.5+R()*3;a.mv=R()<.6?1:0;a.dir+=(R()-.5)*2}spd=a.mv?(a.deer?1.1:1.4):0}
     if(spd){const nx2=a.x+Math.cos(a.dir)*spd*dt,nz2=a.z+Math.sin(a.dir)*spd*dt;if(Math.hypot(nx2,nz2)<85&&!inPond(nx2,nz2,.5)&&!wallAt(nx2,nz2,.3)){a.x=nx2;a.z=nz2}else{a.dir+=Math.PI*(.6+R()*.8);a.t=.6;a.mv=1}}
-    a._m.position.set(a.x,H(a.x,a.z)+(spd?Math.abs(Math.sin(now/90+a.x))*.25:0),a.z);a._m.rotation.y=-a.dir-Math.PI/2}
+    if(a.deer){a._m.position.set(a.x,H(a.x,a.z)+(spd>3?Math.abs(Math.sin(now/140+a.x))*.35:0),a.z);const L=a._m.userData.legs;if(L)for(let i=0;i<4;i++)L[i].rotation.x=spd?Math.sin(now/(spd>3?70:160)+i*1.6)*.5:0}else a._m.position.set(a.x,H(a.x,a.z)+(spd?Math.abs(Math.sin(now/90+a.x))*.25:0),a.z);a._m.rotation.y=-a.dir-Math.PI/2}
+  birdStep(dt,night);flyStep(dt,night)
   if(!night&&anim.length<8&&R()<dt*.3)addRabbit();
 
   // ---- wolves ----
@@ -2078,7 +2099,7 @@ function step(dt){
     case 'tent':pr='Sov i tältet';break;case 'door':pr=u.hut.closed?'Öppna dörren':'Stäng dörren';break;case 'grind':pr=u.closed?'Öppna grinden':'Stäng grinden';break;
     case 'hut':case 'stuga':pr=inHut()===u?(P.t/DAY>=.5?'Sov här':'Hemma'):`${u.type==='stuga'?'Stenstuga':'Hydda'} (${Math.round(u.hp/MAXHP[u.type]*100)}%)`;break;
     case 'wall':case 'mur':case 'spikes':pr=`Laga (${Math.round(u.hp/MAXHP[u.type]*100)}%)`;break;case 'trap':pr=u.full?'Ta bytet':'Tom snara';break;
-    case 'rain':pr=`Regnsamlare (${Math.floor(u.w)}/5)`;break;case 'rabbit':pr=P.equip==='spjut'?'Stöt!':'Kanin';break;
+    case 'rain':pr=`Regnsamlare (${Math.floor(u.w)}/5)`;break;case 'rabbit':pr=P.equip==='spjut'?'Stöt!':u.a&&u.a.deer?'Rådjur':'Kanin';break;
     case 'wolf':pr=u.w.kd?KD[u.w.kd].name.replace(/^Den /,'').replace(/^./,c=>c.toUpperCase())+(P.equip==='hand'?' · ta fram ett vapen':''):u.w.pet?(u.w.pet===NET.id?'Din hund':'Hund'):canTame(u.w)?'Tämj vargen (2 rått kött)':(u.w.boss?'Jättebjörn':u.w.cult?'Kultist':u.w.bear?'Björn':u.w.alpha?'Alfavarg':'Varg')+(W().r?' · skjut!':P.equip==='spjut'||P.equip==='yxa'?' · slå!':' · ta fram ett vapen');break}}
   else if(P.equip==='spo'&&waterAhead())pr=fishS?(fishS.ph==='bite'?'NAPP! Dra upp!':'Väntar på napp…'):'Kasta ut';
   else if(nearPond())pr=P.tools.skal&&P.vatten<3?'Fyll skålen':'Drick vatten';
@@ -2125,7 +2146,7 @@ function goFull(msgEl){const el=document.documentElement,f=el.requestFullscreen|
   if(!f)return fail();
   try{const p=f.call(el,{navigationUI:'hide'});const lock=()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}};
     if(p&&p.then)p.then(lock).catch(fail);else lock()}catch(e){fail()}}
-function startGame(saved,snap){
+function startGame(saved,snap){setTimeout(()=>{const k=$('keys');if(k)k.style.opacity=0},40000);
   auInit();try{AU.ctx&&AU.ctx.resume()}catch(e){}
   const fresh=()=>{P.diff=prefs.diff||'normal';P.cls=meta.own.includes(meta.sel)?meta.sel:'vandrare';P.gems=0;P.runT=false;
     if(isC('hugg'))P.tools.yxa=1;if(isC('jagare'))P.tools.spjut=1;if(isC('ljus'))P.batteri=3;if(isC('lakare'))P.bandage=3;if(isC('spejare'))P.tools.karta=1
