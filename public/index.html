@@ -5221,7 +5221,7 @@ $('bag').addEventListener('click',e=>{if(e.target===$('bag')&&paused)toggleBag()
 
 // ================= ui helpers =================
 let toastT=0;function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;toastT=2.2}
-let hintT=0;function hint(id,t){if(P.hints[id])return;P.hints[id]=1;const el=$('hint');el.textContent=t;el.style.opacity=1;hintT=8}
+let hintT=0;function hint(id,t){if(P.hints[id])return;P.hints[id]=1;const el=$('hint');el.textContent=t;el.style.opacity=1;hintT=8;const gd=$('guide');if(gd)gd.style.visibility='hidden';clearTimeout(hint.g);hint.g=setTimeout(()=>{if(gd)gd.style.visibility=''},8200)}
 const NAMES={soppa:'Varm soppa',spett:'Fiskspett',paj:'Bärpaj',kol:'Kol',bensin:'Bensindunkar',patroner:'Patroner',planta:'Plantor',jarn:'Järn',kulor:'Kulor',fron:'Frön',morot:'Morötter',pilar:'Pilar',gryta:'Gryta',ved:'Ved',sten:'Sten',fiber:'Fiber',skrot:'Skrot',pals:'Päls',bar:'Bär',ratt:'Rått kött',fisk:'Rå fisk',stekt:'Grillad mat',vatten:'Vatten',bandage:'Bandage',batteri:'Batterier'};
 const STACK={soppa:5,spett:5,paj:5,ved:20,sten:20,fiber:30,skrot:20,pals:10,jarn:20,planta:10,kol:15,bensin:3,patroner:24,pilar:30,kulor:30,fron:20,bar:10,morot:10,ratt:10,fisk:10,stekt:10,gryta:5,bandage:5,batteri:5};
 const bagCap=()=>(P.tools.sack3?30:P.tools.sack2?20:10)+(isC('samlare')?5:0);
@@ -5824,7 +5824,7 @@ const mkV=new THREE.Vector3();
 function updMarks(){const list=[],c=camp(),dc=Math.hypot(P.x,P.z);
   if(dc>Math.max(8,safeR()-2))list.push({x:0,y:H(0,0)+3.2,z:0,ico:'fire',t:Math.round(dc)+' m',low:c.fuel<25,onlyOn:1});
   for(const d of objs){if(d.type==='meteor')list.push({x:d.x,y:H(d.x,d.z)+2.5,z:d.z,ico:null,t:'Meteorit · '+Math.round(Math.hypot(d.x-P.x,d.z-P.z))+' m'});else if(d.type==='loot')list.push({x:d.x,y:H(d.x,d.z)+1.4,z:d.z,ico:null,t:(d.who?d.who+'s säck':'Säck')+' · '+Math.round(Math.hypot(d.x-P.x,d.z-P.z))+' m',low:true});else if(d.type==='trader'&&Math.hypot(d.x-P.x,d.z-P.z)<40)list.push({x:d.x,y:H(d.x,d.z)+2.8,z:d.z,ico:null,t:'Handlaren'})}
-  for(const p of NET.peers.values())if(p.st&&p.st.dead)list.push({x:p.x,y:H(p.x,p.z)+1.4,z:p.z,ico:'band',t:p.name+' behöver hjälp!',low:true});else if(p.st)list.push({x:p.x,y:H(p.x,p.z)+2.5,z:p.z,ico:p.sayT>0?'chat':null,t:p.sayT>0?p.name+': '+p.say:p.name});
+  for(const p of NET.peers.values())if(p.st&&p.st.dead)list.push({x:p.x,y:H(p.x,p.z)+1.4,z:p.z,ico:'band',t:p.name+' behöver hjälp!',low:true});else if(p.st&&(p.sayT>0||Math.hypot(p.x-P.x,p.z-P.z)<20))list.push({x:p.x,y:H(p.x,p.z)+(p.g&&p.g.__mx?2.08:2.5),z:p.z,ico:p.sayT>0?'chat':null,t:p.sayT>0?p.name+': '+p.say:p.name});
   const bx=$('marks');while(bx.children.length<list.length){const e=document.createElement('div');e.className='mk';bx.appendChild(e)}
   camera.updateMatrixWorld();
   [...bx.children].forEach((e,i)=>{const m=list[i];if(!m){e.style.display='none';return}e.style.display='';
