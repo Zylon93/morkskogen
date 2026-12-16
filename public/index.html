@@ -788,7 +788,7 @@ const P={x:START[0],z:START[1],yaw:0,pitch:-.05,hp:100,hunger:90,thirst:90,stam:
   ved:0,sten:0,fiber:0,skrot:0,pals:0,jarn:0,planta:0,kol:0,bensin:0,patroner:0,mag:{},pilar:0,kulor:0,fron:0,morot:0,gryta:0,bar:2,ratt:0,fisk:0,stekt:0,soppa:0,spett:0,paj:0,buf:{},vatten:0,bandage:0,batteri:1,
   kv:1,tools:{},equip:'hand',day:1,t:10,wx:'klart',hints:{},kids:['caged','caged','caged','caged','caged','caged'],kidF:[null,null,null,null,null,null],seen:{},
   st:{trad:0,vargar:0,alfa:0,grillat:0,km:0,kistor:0,fisk:0,skrot:0,bjornar:0}};
-const NEWSV=6;const isC=id=>P.cls===id;const FOODM=()=>isC('kock')?1.5:1;
+const NEWSV=7;const isC=id=>P.cls===id;const FOODM=()=>isC('kock')?1.5:1;
 const DIFFS={familj:{n:'Familj',dmg:.3,hp:.6,hunger:.5,spawn:.5,keep:1},latt:{n:'Lätt',dmg:.55,hp:.8,hunger:.7,spawn:.7},normal:{n:'Normal',dmg:1,hp:1,hunger:1,spawn:1},mardrom:{n:'Mardröm',dmg:1.5,hp:1.35,hunger:1.25,spawn:1.4}};let NETDIFF=null;
 const DF=()=>DIFFS[(NET.on&&!NET.host&&NETDIFF)||P.diff]||DIFFS.normal;
 function gem(n,why){meta.d+=n;saveMeta();P.gems=(P.gems||0)+n;invKey='';setTimeout(()=>alive&&toast(`+${n} ◆ ${why}`),1100)}
@@ -921,6 +921,18 @@ function auInit(){if(AU.ctx)return;try{
   const o=ctx.createOscillator(),og=ctx.createGain();o.type='sine';o.frequency.value=46;og.gain.value=0;o.connect(og).connect(AU.master);o.start();AU.drone=og;
 }catch(e){AU.ctx=null}}
 function setMute(m){prefs.mute=m;LS.set(PREF,prefs);if(AU.master)AU.master.gain.value=m?0:.55}
+const MZ={k:0,next:0,mode:'',want:'day'};const NF=n=>440*Math.pow(2,(n-69)/12);
+function mnote(n,t,d,type,vol,dest){const c=AU.ctx;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(NF(n),t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.04,d*.2));g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(dest||AU.mus);o.start(t);o.stop(t+d+.05)}
+const MSONG={day:{b:.42,ch:[[48,52,55,60],[45,48,52,57],[41,45,48,53],[43,47,50,55]],sc:[60,62,64,67,69,72,74,76]},night:{b:.62,ch:[[45,48,52],[40,43,47],[41,45,48],[38,41,45]],sc:[57,60,62,64,67,69]},
+  danger:{b:.2,bass:[33,33,45,33,36,33,45,34]},boss:{b:.17,bass:[33,33,36,33,39,38,36,31],lead:[69,0,72,71,69,0,64,0,65,64,62,0,60,62,64,0]}};
+function musicStep(mode){const c=AU.ctx;if(!c||prefs.mute)return;if(!AU.mus){AU.mus=c.createGain();AU.mus.gain.value=0;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;AU.mus.connect(lp).connect(AU.master)}
+  const vol=prefs.music===false?0:mode==='boss'?.5:mode==='danger'?.42:.3;AU.mus.gain.setTargetAtTime(vol,c.currentTime,1.2);if(prefs.music===false)return;
+  if(MZ.next<c.currentTime)MZ.next=c.currentTime+.05;
+  while(MZ.next<c.currentTime+.35){const t=MZ.next,k=MZ.k;if(MZ.mode!==mode&&(k%8===0||mode==='danger'||mode==='boss')){MZ.mode=mode;MZ.k=0}const S=MSONG[MZ.mode||mode],kk=MZ.k;
+    if(S.ch){const bar=(kk/8|0)%4,ch=S.ch[bar];if(kk%8===0)for(const n of ch)mnote(n,t,S.b*7.5,'sine',.05);if(MZ.mode==='day'){if(R()<.55)mnote(S.sc[(kk*3+bar*2+(R()*3|0))%S.sc.length],t,S.b*2.4,'triangle',.05)}else if(R()<.3)mnote(S.sc[(R()*S.sc.length)|0],t,S.b*4,'sine',.04)}
+    else{const n=S.bass[kk%8];mnote(n,t,S.b*.9,'triangle',.16);if(kk%4===0)mnote(n-12,t,S.b*1.8,'sine',.14);if(MZ.mode==='danger'&&kk%16===8)mnote(n+18,t,S.b*3,'sawtooth',.025);
+      if(S.lead){const l=S.lead[kk%16];if(l)mnote(l,t,S.b*1.6,'square',.035)}if(kk%2===0)noise(.04,'highpass',6000,.05,0,t-c.currentTime)}
+    MZ.k++;MZ.next+=S.b}}
 function tone(f,d,type,vol,f2,delay){const c=AU.ctx;if(!c||prefs.mute)return;try{const t=c.currentTime+(delay||0),o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.2,t+Math.min(.012,d*.2));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AU.master);o.start(t);o.stop(t+d+.05)}catch(e){}}
 function noise(d,type,f,vol,f2,delay,q){const c=AU.ctx;if(!c||prefs.mute)return;try{const t=c.currentTime+(delay||0),s=c.createBufferSource();s.buffer=AU.nb;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.setValueAtTime(f,t);if(q)fl.Q.value=q;if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);
@@ -1507,11 +1519,12 @@ function renderBag(){
   h+=`<div class="sec">Statistik</div><div class="stats">${[['Träd fällda',S.trad],['Vargar',S.vargar],['Alfavargar',S.alfa],['Mat grillad',S.grillat],['Kistor',S.kistor],['Skrot',S.skrot]].map(([n,v])=>`<div><b>${v}</b>${n}</div>`).join('')}</div>`;
   h+=`<div class="sec">Inställningar</div><div class="set"><label>Känslighet när du tittar runt<input type="range" id="sens" min=".4" max="2.2" step=".1" value="${prefs.sens}"></label>
   <div class="row"><button id="muteB">${prefs.mute?'Slå på ljud':'Stäng av ljud'}</button><button id="saveB">Spara nu</button></div>
-  <div class="row"><button id="inkB">Skuggor: ${prefs.shadow?'på':'av'}</button>${touch?`<button id="vibB">Vibration: ${prefs.vib!==false?'på':'av'}</button>`:''}<button id="helpB">Tips</button></div><button id="fsB2">Helskärm av/på</button><button id="newB">Ny skog</button></div><p id="setMsg" style="color:#e6ecff;font-size:14px"></p>`;
+  <div class="row"><button id="inkB">Skuggor: ${prefs.shadow?'på':'av'}</button><button id="musB">Musik: ${prefs.music!==false?'på':'av'}</button>${touch?`<button id="vibB">Vibration: ${prefs.vib!==false?'på':'av'}</button>`:''}<button id="helpB">Tips</button></div><button id="fsB2">Helskärm av/på</button><button id="newB">Ny skog</button></div><p id="setMsg" style="color:#e6ecff;font-size:14px"></p>`;
   B.innerHTML=h;
   $('sens').oninput=e=>{prefs.sens=+e.target.value;LS.set(PREF,prefs)};
   $('muteB').onclick=()=>{setMute(!prefs.mute);renderBag()};
   $('saveB').onclick=()=>{save();$('setMsg').textContent='Sparat.'};
+  $('musB').onclick=()=>{prefs.music=prefs.music===false;LS.set(PREF,prefs);renderBag()};
   if($('vibB'))$('vibB').onclick=()=>{prefs.vib=prefs.vib===false;LS.set(PREF,prefs);if(prefs.vib)buzz(60);renderBag()};
   $('inkB').onclick=()=>{prefs.shadow=!prefs.shadow;LS.set(PREF,prefs);sun.castShadow=prefs.shadow;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});renderBag()};
   $('fsB2').onclick=()=>goFull($('setMsg'));
@@ -2127,6 +2140,7 @@ function step(dt){
   if(AU.ctx&&!prefs.mute){const t=AU.ctx.currentTime;
     AU.wind.gain.setTargetAtTime(storm?.2:night?.06:.04,t,1.5);AU.rain.gain.setTargetAtTime(wet?(storm?.2:.1):0,t,1);
     AU.fire.gain.setTargetAtTime(c.fuel>0?clamp(1-Math.hypot(P.x,P.z)/14,0,1)*.12:0,t,.4);
+    musicStep(wolves.some(w=>w.kd==='lord'&&Math.hypot(w.x-P.x,w.z-P.z)<70)?'boss':(monNear<22||wolves.some(w=>w.aggro&&!w.pet&&Math.abs(w.x-P.x)<16&&Math.abs(w.z-P.z)<16))?'danger':night?'night':'day');
     AU.drone.gain.setTargetAtTime(monNear<30?(1-monNear/30)*.12:0,t,.8);
     if(moving&&!carD){stepT-=dt;if(stepT<=0){stepT=run?.3:.45;if(P.day>30)SFX.crunch();else SFX.step()}}
     if(night&&!wet&&P.day<=30){crT-=dt;if(crT<=0){crT=.6+R()*1.6;SFX.cricket()}}
@@ -2252,7 +2266,7 @@ function renderStart(msg){if(typeof msg!=="string")msg="";
     mp=`<div class="mpbox"><label>Ditt namn <input id="nameI" maxlength="16" value="${esc(prefs.name||'')}" placeholder="Skriv ditt namn"></label>`+
       (r?`<p>${esc(r.host)}s skog är igång · natt ${r.day} · ${r.n} av 4 spelare</p>`:`<p>Ingen skog är igång. Starta en så kan de andra gå med.</p>`)+(msg?`<p style="color:#ffd23f">${esc(msg)}</p>`:'')+`</div>`}
   const dfs=Object.entries(DIFFS).map(([k,v])=>`<button data-df="${k}" class="${(prefs.diff||'normal')===k?'on':''}">${v.n}</button>`).join('');
-  const NEWS=prefs.news!==NEWSV?`<div id="news"><b>Nytt i skogen!</b><ul><li>Rädda alla sex barn och få elden till max, då kommer Väsendet själv. Besegra det för att vinna!</li><li>Familjeläge: snällare monster och du behåller dina saker när du svimmar. Lagkista vid lägret</li><li>Tre sparplatser, så alla kan ha sin egen skog</li><li>Rådjur, fåglar, eldflugor och håll inne för att öppna kistor</li></ul><button id="newsOk">Okej!</button></div>`:'';
+  const NEWS=prefs.news!==NEWSV?`<div id="news"><b>Nytt i skogen!</b><ul><li>Årstider: vår, sommar, höst och vinter</li><li>Tämj rådjur med 3 bär och rid på dem</li><li>Bygg fort med golv, tak och väggar i rutnät. Ny mat: soppa, fiskspett och bärpaj</li><li>Gamla gruvan, utsiktstornet, barnens önskningar och musik</li></ul><button id="newsOk">Okej!</button></div>`:'';
   const slots=[1,2,3].map(n=>{let sv=null;try{sv=JSON.parse(localStorage.getItem('morkskogen-save-v1'+(n>1?'-s'+n:'')))}catch(_){}return `<button data-slot="${n}" class="${(prefs.slot||1)===n?'on':''}">Skog ${n}<small>${sv&&sv.v===1?'natt '+sv.P.day:'tom'}</small></button>`}).join('');
   $('startBtns').insertAdjacentHTML('beforebegin',NEWS+`<div id="lb" hidden></div>${NET.room?'':`<div class="dfrow slotrow"><span>Sparplats:</span>${slots}</div>`}<div class="dfrow"><span>Svårighet för ny skog:</span>${dfs}</div><p class="gemline">Klass: <b>${cl.n}</b> · ◆ ${meta.d} diamanter</p>`+mp);
   const r=NET.avail&&NET.room;
