@@ -1,6 +1,13 @@
 # Mörkskogen
 
-Ett 3D-överlevnadsspel med blockfigurer för hela familjen. Håll lägerelden vid liv, rädda de sex barnen och klara 99 nätter, ensam eller upp till fyra tillsammans.
+Ett 3D-överlevnadsspel med blockfigurer för hela familjen. Håll lägerelden vid liv, rädda de sex barnen och nå dag 99, ensam eller upp till fyra tillsammans.
+
+## Så spelar man
+
+- Allt byggs av **ved** och **skrot**. Stolar, däck, radioapparater och motorer från husen mals ner i den röda kvarnen.
+- Vapen, yxor och säckar hittas i kistor eller byts mot pälsar hos pälshandlaren (dag 2, sedan var tredje dag).
+- Varje sorts säng och varje räddat barn gör att en dag extra går per natt.
+- Första natten stirrar Väsendet bara. Kultisterna anfaller elden var fjärde natt.
 
 ## Installera i Dockhand
 
