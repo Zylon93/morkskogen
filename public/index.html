@@ -5026,7 +5026,7 @@ const P={x:START[0],z:START[1],yaw:0,pitch:-.05,hp:100,hunger:90,stam:100,batt:1
   ved:0,sten:0,fiber:0,skrot:0,pals:0,jarn:0,planta:0,kol:0,bensin:0,patroner:0,mag:{},pilar:0,kulor:0,fron:0,morot:0,gryta:0,bar:2,ratt:0,fisk:0,stekt:0,soppa:0,spett:0,paj:0,buf:{},bandage:0,batteri:1,
   kv:1,tools:{},equip:'hand',day:1,t:10,wx:'klart',hints:{},kids:['caged','caged','caged','caged','caged','caged'],kidF:[null,null,null,null,null,null],seen:{},
   st:{trad:0,vargar:0,alfa:0,grillat:0,km:0,kistor:0,fisk:0,skrot:0,bjornar:0}};
-const NEWSV=12;const isC=id=>P.cls===id;const FOODM=()=>isC('kock')?1.5:1;
+const NEWSV=13;const isC=id=>P.cls===id;const FOODM=()=>isC('kock')?1.5:1;
 const DIFFS={familj:{n:'Familj',dmg:.3,hp:.6,hunger:.5,spawn:.5,keep:1},latt:{n:'Lätt',dmg:.55,hp:.8,hunger:.7,spawn:.7},normal:{n:'Normal',dmg:1,hp:1,hunger:1,spawn:1},mardrom:{n:'Mardröm',dmg:1.5,hp:1.35,hunger:1.25,spawn:1.4}};let NETDIFF=null;
 const DF=()=>DIFFS[(NET.on&&!NET.host&&NETDIFF)||P.diff]||DIFFS.normal;
 function gem(n,why){meta.d+=n;saveMeta();P.gems=(P.gems||0)+n;invKey='';setTimeout(()=>alive&&toast(`+${n} ◆ ${why}`),1100)}
@@ -5356,9 +5356,11 @@ cv.addEventListener('mousedown',()=>{mdown=true;if(alive&&!touch&&!paused){try{c
 addEventListener('mouseup',()=>mdown=false);
 addEventListener('mousemove',e=>{if(touch||!alive||paused)return;if(document.pointerLockElement===cv||mdown){const k=.0025*prefs.sens;P.yaw-=e.movementX*k;P.pitch=clamp(P.pitch-e.movementY*k,-1.4,1.4)}});
 cv.addEventListener('touchstart',e=>{for(const t of e.changedTouches){itemDown(t.identifier,t.clientX,t.clientY,t.clientX>innerWidth/2||t.clientY<innerHeight*.62);if(!(t.clientX<innerWidth/2&&joyId===null)&&lookId===null)lookS={x:t.clientX,y:t.clientY,t:performance.now()};if(t.clientX<innerWidth/2&&joyId===null){joyId=t.identifier;joyO={x:t.clientX,y:t.clientY};const k=$('knob');k.style.display='block';k.style.left=t.clientX+'px';k.style.top=t.clientY+'px'}else if(lookId===null){lookId=t.identifier;last={x:t.clientX,y:t.clientY}}}e.preventDefault()},{passive:false});
-cv.addEventListener('touchmove',e=>{for(const t of e.changedTouches){if(itemMove(t.identifier,t.clientX,t.clientY))continue;if(t.identifier===joyId){let dx=t.clientX-joyO.x,dy=t.clientY-joyO.y;const m=Math.hypot(dx,dy),max=50;if(m>max){dx*=max/m;dy*=max/m}joy={x:dx/max,y:dy/max};$('knob').firstChild.style.transform=`translate(${dx}px,${dy}px)`}else if(t.identifier===lookId){const k=.0055*prefs.sens;P.yaw-=(t.clientX-last.x)*k;P.pitch=clamp(P.pitch-(t.clientY-last.y)*k,-1.4,1.4);last={x:t.clientX,y:t.clientY}}}e.preventDefault()},{passive:false});
-const tend=e=>{for(const t of e.changedTouches){if(!itemUp(t.identifier,t.clientX,t.clientY,e.type==='touchcancel')&&t.identifier===lookId&&third()&&lookS&&Math.hypot(t.clientX-lookS.x,t.clientY-lookS.y)<14&&performance.now()-lookS.t<400&&alive&&!paused)tapPick(t.clientX,t.clientY);if(t.identifier===joyId){joyId=null;joy={x:0,y:0};$('knob').style.display='none';$('knob').firstChild.style.transform=''}if(t.identifier===lookId)lookId=null}};
+cv.addEventListener('touchmove',e=>{for(const t of e.changedTouches){if(itemMove(t.identifier,t.clientX,t.clientY))continue;if(t.identifier===joyId){let dx=t.clientX-joyO.x,dy=t.clientY-joyO.y;const m=Math.hypot(dx,dy),max=50;if(m>max){dx*=max/m;dy*=max/m}joy={x:dx/max,y:dy/max};$('knob').firstChild.style.transform=`translate(${dx}px,${dy}px)`}else if(t.identifier===lookId){if(lookS&&Math.hypot(t.clientX-lookS.x,t.clientY-lookS.y)>14)lookS.mv=1;const k=.0055*prefs.sens;P.yaw-=(t.clientX-last.x)*k;P.pitch=clamp(P.pitch-(t.clientY-last.y)*k,-1.4,1.4);last={x:t.clientX,y:t.clientY}}}e.preventDefault()},{passive:false});
+const tend=e=>{for(const t of e.changedTouches){if(!itemUp(t.identifier,t.clientX,t.clientY,e.type==='touchcancel')&&t.identifier===lookId&&e.type!=='touchcancel'&&lookS&&!lookS.mv&&!lookS.h&&performance.now()-lookS.t<420&&alive&&!paused)tapPick(t.clientX,t.clientY);if(t.identifier===joyId){joyId=null;joy={x:0,y:0};$('knob').style.display='none';$('knob').firstChild.style.transform=''}if(t.identifier===lookId){if(lookS&&lookS.c)useDown=false;lookId=null}}};
 cv.addEventListener('touchend',tend);cv.addEventListener('touchcancel',tend);
+function tapHold(now){const l=lookS;if(!touch||lookId===null||!l||l.mv||GC||DR||paused||!alive||P.dead||place||carD||fishS)return;if(now-l.t<420||cd>0)return;
+  if(!l.h){l.h=1;if(!third()){const t=target();if(t&&t.type==='chest'&&!t.open){l.c=1;useDown=true;use();return}}}if(l.c)return;tapPick(l.x,l.y,1)}
 function btn(id,fn){const el=$(id);el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();if(alive)fn()},{passive:false});if(!touch)el.addEventListener('click',()=>{if(alive)fn()})}
 {const bu=$('bUse');bu.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();useDown=true;if(alive)use()},{passive:false});const up=()=>{useDown=false};bu.addEventListener('touchend',up);bu.addEventListener('touchcancel',up);
   if(!touch){bu.addEventListener('mousedown',e=>{e.stopPropagation();useDown=true;if(alive)use()});addEventListener('mouseup',up)}}
@@ -5433,8 +5435,10 @@ function target(){
   for(const w of wolves){const dx=w.x-P.x,dz=w.z-P.z,d=Math.hypot(dx,dz)||.01;if(d>standR(w)+1.6+(W().reach||0))continue;const dot=(dx*fx+dz*fz)/d;if(dot<(d<standR(w)+.3?.2:.72))continue;const sc=d-dot*2;if(sc<bs){bs=sc;best=w}}
   if(best&&(!hit||hd>Math.hypot(best.x-P.x,best.z-P.z)-standR(best)*.5))return best._m.userData;
   // låga saker på marken är svåra att sikta på: ta den närmaste framför fötterna om siktet inte träffar något
-  if(!hit&&!P.carry&&!(W().r&&wolves.some(w=>!w.pet&&dist(w,P)<24))){let b=null,bd=2.9;for(const d of objs){if(!GK(d))continue;const dx=d.x-P.x,dz=d.z-P.z,q=Math.hypot(dx,dz);if(q<bd&&(q<.9||(dx*fx+dz*fz)/q>.5)){bd=q;b=d}}if(b)return b}
+  if(!hit&&!P.carry&&!(W().r&&wolves.some(w=>!w.pet&&dist(w,P)<24))){let b=null,bd=2.9;for(const d of objs){if(!GK(d))continue;const dx=d.x-P.x,dz=d.z-P.z,q=Math.hypot(dx,dz);if(q<bd&&(q<.9||(dx*fx+dz*fz)/q>.5)){bd=q;b=d}}if(b)return b;
+    bd=2;for(const t of ASSIST)for(const d of byT(t)){if(d.open||(t==='bush'&&!d.ripe))continue;const dx=d.x-P.x,dz=d.z-P.z;if(Math.abs(dx)>5||Math.abs(dz)>5)continue;const q=Math.hypot(dx,dz)||.01,e=q-(t==='tree'&&bigTree(d)?1.5:RAD[t]||.6);if(e<bd&&(dx*fx+dz*fz)/q>.62){bd=e;b=d}}if(b)return b}
   return hit}
+const ASSIST=['camp','bench','chest','rock','scrap','tree','bush','grass','cage','store','store2','trader','car','farm','malm','meteor','loot','page','mount','fire'];
 const ahead=d=>[P.x-Math.sin(P.yaw)*d,P.z-Math.cos(P.yaw)*d];
 function nearFire(r){return objs.find(d=>d.type==='fire'&&d.fuel>0&&dist(d,P)<r)}
 
@@ -5515,17 +5519,20 @@ function reloadStep(dt){if(reloadT<=0)return;reloadT-=dt;if(reloadT<=0){reloadT=
 function meleeSnd(){buzz(20);const k=P.equip;if(k==='slagga'){tone(70,.2,'sine',.6,40);noise(.12,'lowpass',500,.6)}else if(k==='kniv'||k==='machete'||k==='svard'){noise(.08,'highpass',3000,.2);SFX.bite()}else SFX.bite()}
 function shotSnd(t){if(t==='gun'){noise(.35,'lowpass',2500,.9,200);tone(90,.25,'square',.3,40);flashT=.15}else if(t==='shot'){noise(.55,'lowpass',1600,1,120);tone(60,.35,'square',.4,30);flashT=.2}else if(t==='xbow'){tone(260,.09,'triangle',.35,110);noise(.12,'bandpass',2200,.35,800)}else noise(.18,'bandpass',1600,.35,500)}
 let tpMe=null,forcedT=null,camDist=4.2;const pickRay=new THREE.Raycaster();pickRay.camera=camera;
-function tapPick(x,y){pickRay.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},camera);pickRay.far=80;
+const REPT={tree:1,rock:1,scrap:1,malm:1,meteor:1,wolf:1,rabbit:1};
+function tapPick(x,y,hold){if(place||fishS||P.carry||downedPeer())return hold?0:use();if(carD)return;if(!third()){if(hold){const t=target();if(!t||!REPT[t.type])return}return use()}
+  pickRay.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},camera);pickRay.far=80;
   const near=[];for(const w of wolves)if(Math.abs(w.x-P.x)<55&&Math.abs(w.z-P.z)<55)near.push(w._m);for(const a of anim)if(Math.abs(a.x-P.x)<40&&Math.abs(a.z-P.z)<40)near.push(a._m);
   for(const d of objs)if(Math.abs(d.x-P.x)<22&&Math.abs(d.z-P.z)<22&&!POISEG[d.type])near.push(d._m);
   let u=null,pt=null;for(const h of pickRay.intersectObjects(near,true)){let o=h.object;while(o&&!o.userData.type)o=o.parent;if(o){u=o.userData;pt=h.point;break}}
   if(!u){let bd=42;for(const d of objs){if((d.type!=='grass'&&d.type!=='bush')||dist(d,P)>9)continue;_pv.set(d.x,d._m.position.y+.55,d.z).project(camera);const q=Math.hypot((_pv.x+1)/2*innerWidth-x,(1-_pv.y)/2*innerHeight-y);if(_pv.z<1&&q<bd){bd=q;u=d;pt=new THREE.Vector3(d.x,H(d.x,d.z)+.5,d.z)}}}
+  if(hold&&(!u||!REPT[u.type])){const t=target();if(t&&REPT[t.type])use();return}
   const w=W();const tx=u?(u.w?u.w.x:u.a?u.a.x:u.x):null,tz=u?(u.w?u.w.z:u.a?u.a.z:u.z):null;
   const face=(x2,z2)=>{P.yaw=Math.atan2(-(x2-P.x),-(z2-P.z))};
   if(w.r&&(!u||u.type==='wolf'||u.type==='rabbit')){if(cd>0)return;let o,d;if(pt){o=muzzleHead();d=pt.clone().sub(o)}else{o=pickRay.ray.origin.clone();d=pickRay.ray.direction.clone()}
     face(pt?pt.x:P.x+d.x,pt?pt.z:P.z+d.z);cd=w.cd;swing=.3;return shoot({o,d})}
-  if(!u)return;const dd=Math.hypot(tx-P.x,tz-P.z),reach=u.type==='wolf'?standR(u.w)+1.8:(RAD[u.type]||.6)+(u.type==='grass'||u.type==='bush'?5:2.8);
-  if(dd>reach)return toast('För långt bort, gå närmare');face(tx,tz);forcedT=u;try{use()}finally{forcedT=null}}
+  if(!u)return use();const dd=Math.hypot(tx-P.x,tz-P.z),reach=u.type==='wolf'?standR(u.w)+1.8:(RAD[u.type]||.6)+(u.type==='grass'||u.type==='bush'?5:2.8);
+  if(dd>reach){if(hold)return;const t=target();return t?use():toast('För långt bort, gå närmare')}face(tx,tz);forcedT=u;try{use()}finally{forcedT=null}}
 const muzzleHead=()=>new THREE.Vector3(P.x,H(P.x,P.z)+1.45+(inTower(P.x,P.z)?3.3:0),P.z);const third=()=>!!prefs.third;
 const fwdV=()=>new THREE.Vector3(-Math.sin(P.yaw)*Math.cos(P.pitch),Math.sin(P.pitch),-Math.cos(P.yaw)*Math.cos(P.pitch));
 function muzzle(){const f=fwdV(),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);
@@ -5583,7 +5590,7 @@ const ACH=[['forsta','Första natten','Överlev en natt',2,()=>P.day>=2],['onska
   ['varg25','Vargjägare','Fäll 25 vargar',5,()=>P.st.vargar>=25],['kult10','Kultkrossare','Fäll 10 kultister',5,()=>(P.st.kult||0)>=10],['boss','Björnbetvingare','Besegra jättebjörnen',10,()=>(P.st.boss||0)>=1],
   ['bil','Mekaniker','Laga bilen',5,()=>objs.some(d=>d.type==='car'&&d.fix>=3)],['skord','Odlare','Skörda 10 gånger',3,()=>(P.st.skord||0)>=10],['hund','Bästa vän','Tämj en varg',3,()=>(P.st.tamt||0)>=1],
   ['jarn','Stjärnfall','Bryt en meteorit',3,()=>(P.st.jarn||0)>=1],['vapen5','Vapensamlare','Skaffa 5 olika vapen',6,()=>['kniv','machete','slagga','armborst','revolver','gevar','hagel','svard','bage','spjut'].filter(k=>P.tools[k]).length>=5],['bunker','Bunkerjägare','Hitta militärbunkern',4,()=>objs.some(d=>d.type==='bunker'&&d.seen)],['fallor','Fallsmed','Fånga 10 fiender i björnsaxar',4,()=>(P.st.sax||0)>=10],['were','Silverkulan','Fäll en varulv',6,()=>(P.st.kd_were||0)>=1],['owl','Fågelskrämman','Fäll jätteugglan',6,()=>(P.st.kd_owl||0)>=1],['leader','Kultens fall','Fäll kultledaren',6,()=>(P.st.kd_leader||0)>=1],['lagmal','Lagspelare','Klara 5 lagmål',5,()=>(P.st.lagmal||0)>=5],['emo','Partyprisse','Gör 10 emotes',2,()=>(P.st.emo||0)>=10],['dagbok','Arkivarien','Hitta alla 10 dagbokssidor',5,()=>(P.pages||[]).length>=10],['on','Robinson','Ta dig ut till ön i sjön',3,()=>onIsland(P.x,P.z)],['plant','Skogsvaktare','Plantera 10 träd',4,()=>(P.st.plant||0)>=10],['eld5','Ljusbringare','Uppgradera elden till nivå 5',8,()=>(objs.find(d=>d.type==='camp')||{}).lvl>=5],['kista20','Skattletare','Öppna 20 kistor',4,()=>P.st.kistor>=20],['vackt','Räddaren','Väck en vän',3,()=>(P.st.vackt||0)>=1],['km10','Vandraren','Gå 10 km',4,()=>P.st.km>=10]];
-const GUIDE=[['Hugg ner ett träd 🌲','Gå fram till ett träd och tryck Använd',()=>P.st.trad>=1],['Lägg veden i lägerelden 🔥','Tryck på stockarna, gå till elden och tryck SLÄPP',()=>{const c=camp();return c&&(c.lvl>1||(c.xp||0)>0)}],
+const GUIDE=[['Hugg ner ett träd 🌲','Gå fram till ett träd och tryck till höger på skärmen',()=>P.st.trad>=1],['Lägg veden i lägerelden 🔥','Tryck på stockarna, gå till elden och tryck SLÄPP',()=>{const c=camp();return c&&(c.lvl>1||(c.xp||0)>0)}],
   ['Tillverka en stenyxa 🪓','Tryck på arbetsbänken vid lägret',()=>!!P.tools.yxa],['Plocka bär från en buske 🫐','Mat behövs för att orka',()=>(P.st.bar||0)>=1||P.bar>2],
   ['Få elden till nivå 2 🔥','Lägg i 15 ved så drar dimman sig tillbaka',()=>{const c=camp();return c&&c.lvl>=2}],['Överlev första natten 🌙','Håll dig nära elden när det blir mörkt',()=>P.day>=2]];
 function updGuide(){const el=$('guide');if(P.guide==null)P.guide=P.day>1?GUIDE.length:0;while(P.guide<GUIDE.length&&GUIDE[P.guide][2]()){P.guide++;if(P.guide<GUIDE.length){SFX.craft();toast('Bra jobbat! Nästa steg: '+GUIDE[P.guide][0])}else{SFX.win();toast('Du har kommit igång! Nu är det upp till dig 🔥')}}
@@ -6432,7 +6439,7 @@ function spawnMonster(q){q=q||P;for(let n=0;n<12;n++){const a=Math.atan2(q.z,q.x
   if(Math.hypot(x,z)>86||inSafe(x,z,4))continue;const g=makeMonster();g.position.set(x,H(x,z),z);scene.add(g);mon={x,z,_m:g,lit:0,flee:0,cd:0,dir:0};return}}
 function viewDot(x,y,z){const fx=-Math.sin(P.yaw)*Math.cos(P.pitch),fy=Math.sin(P.pitch),fz=-Math.cos(P.yaw)*Math.cos(P.pitch);const dx=x-camera.position.x,dy=y-camera.position.y,dz=z-camera.position.z,l=Math.hypot(dx,dy,dz)||1;return (fx*dx+fy*dy+fz*dz)/l}
 function step(dt){
-  const now=performance.now();holdStep(dt);throwStep(dt);dragStep(dt,now);dropStep(now);if(P.carry&&(P.dead||!alive))useCarry(null);if(carryVM)carryVM.visible=!!P.carry&&!third();if(sackOpen)renderSack();{const L=wolves.find(w=>w.kd==='lord'),el=$('lordBar');if(el){el.hidden=!L;if(L){const f=L.hpf!=null?L.hpf:L.hp/(L.hpMax||L.hp||1);el.lastChild.firstChild.style.width=(clamp(f,0,1)*100).toFixed(1)+'%'}}}
+  const now=performance.now();holdStep(dt);throwStep(dt);dragStep(dt,now);dropStep(now);tapHold(now);if(P.carry&&(P.dead||!alive))useCarry(null);if(carryVM)carryVM.visible=!!P.carry&&!third();if(sackOpen)renderSack();{const L=wolves.find(w=>w.kd==='lord'),el=$('lordBar');if(el){el.hidden=!L;if(L){const f=L.hpf!=null?L.hpf:L.hp/(L.hpMax||L.hp||1);el.lastChild.firstChild.style.width=(clamp(f,0,1)*100).toFixed(1)+'%'}}}
   // ---- movement ----
   let mx2=joy.x,mz=-joy.y;
   if(keys.KeyW||keys.ArrowUp)mz=1;if(keys.KeyS||keys.ArrowDown)mz=-1;if(keys.KeyA||keys.ArrowLeft)mx2=-1;if(keys.KeyD||keys.ArrowRight)mx2=1;
@@ -6782,7 +6789,7 @@ function renderStart(msg){if(typeof msg!=="string")msg="";
     mp=`<div class="mpbox"><label>Ditt namn <input id="nameI" maxlength="16" value="${esc(prefs.name||'')}" placeholder="Skriv ditt namn"></label>`+
       (r?`<p>${esc(r.host)}s skog är igång · natt ${r.day} · ${r.n} av 4 spelare</p>`:`<p>Ingen skog är igång. Starta en så kan de andra gå med.</p>`)+(msg?`<p style="color:#ffd23f">${esc(msg)}</p>`:'')+`</div>`}
   const dfs=Object.entries(DIFFS).map(([k,v])=>`<button data-df="${k}" class="${(prefs.diff||'normal')===k?'on':''}">${v.n}</button>`).join('');
-  const NEWS=prefs.news!==NEWSV?`<div id="news"><b>Nytt i skogen!</b><ul><li>Helt nytt utseende: blockfigurer, jätteträd, dimma och nya menyer</li><li>Gör din egen figur under Min figur</li><li>Tryck på saker på marken så hamnar de i säcken, eller håll och dra dem dit du vill</li><li>Säcken rymmer 5 saker från början. SLÄPP tömmer den i elden eller kvarnen</li><li>Ingen törst längre, och figuren hoppar av sig själv</li></ul><button id="newsOk">Okej!</button></div>`:'';
+  const NEWS=prefs.news!==NEWSV?`<div id="news"><b>Nytt i skogen!</b><ul><li>Hela högersidan är nu Använd: tryck var som helst. Håll kvar fingret för att fortsätta hugga</li><li>Helt nytt utseende: blockfigurer, jätteträd, dimma och nya menyer</li><li>Gör din egen figur under Min figur</li><li>Tryck på saker på marken så hamnar de i säcken, eller håll och dra dem dit du vill</li><li>Säcken rymmer 5 saker från början. SLÄPP tömmer den i elden eller kvarnen</li><li>Ingen törst längre, och figuren hoppar av sig själv</li></ul><button id="newsOk">Okej!</button></div>`:'';
   const slots=[1,2,3].map(n=>{let sv=null;try{sv=JSON.parse(localStorage.getItem('morkskogen-save-v1'+(n>1?'-s'+n:'')))}catch(_){}return `<button data-slot="${n}" class="${(prefs.slot||1)===n?'on':''}">Skog ${n}<small>${sv&&sv.v===1?'natt '+sv.P.day:'tom'}</small></button>`}).join('');
   $('startBtns').insertAdjacentHTML('beforebegin',mp);
   $('startBtns').insertAdjacentHTML('afterend',`<p class="gemline">Klass: <b>${cl.n}</b> · ◆ ${meta.d} diamanter</p>${NET.room?'':`<div class="dfrow slotrow"><span>Sparplats</span>${slots}</div><div class="dfrow"><span>Svårighet</span>${dfs}</div>`}${NEWS}<div id="lb" hidden></div>`);
