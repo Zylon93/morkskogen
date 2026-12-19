@@ -4582,7 +4582,7 @@ let _ao=null,_aoM=null,_aoG=null;const _aoC={};function aoBlob(r,op){if(!_ao){co
   _ao=new THREE.CanvasTexture(cv);_aoM=new THREE.MeshBasicMaterial({map:_ao,color:0x000000,transparent:true,depthWrite:false,opacity:.6,polygonOffset:true,polygonOffsetFactor:-2});_aoG=new THREE.PlaneGeometry(1,1)}
   op=op||.6;if(!_aoC[op])_aoC[op]=new THREE.MeshBasicMaterial({map:_ao,color:0x000000,transparent:true,depthWrite:false,opacity:op,polygonOffset:true,polygonOffsetFactor:-2});const m=new THREE.Mesh(_aoG,_aoC[op]);m.rotation.x=-Math.PI/2;m.position.y=.04;m.scale.set(r*2,r*2,1);m.userData.ao=1;m.castShadow=false;m.receiveShadow=false;m.raycast=()=>{};return m}
 function addGlow(g,y,sc,op){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0xffffff,transparent:true,opacity:op||1,blending:THREE.AdditiveBlending,depthWrite:false}));sp.scale.set(sc,sc,1);sp.position.y=y;sp.raycast=()=>{};g.add(sp);return sp}
-const AOR={bed:1.2,table:1,well:1.2,cave:6,malm:.9,tree:1.5,rock:1,bush:1.1,cabin:4.2,shed:2.8,ruin:5,bunker:4.6,hut:3,stuga:3,tent:2,bench:1.6,store:1,store2:1.4,chest:.8,car:2.4,trader:1.4,tower:2,meteor:2.2,camp:2.2,cage:1.4,farm:1.2,scrap:1.8};
+const AOR={bed:1.2,table:1,well:1.2,cave:6,malm:.9,tree:1.5,rock:1,bush:1.1,cabin:4.2,shed:2.8,ruin:5,bunker:4.6,borg:7.4,hut:3,stuga:3,tent:2,bench:1.6,store:1,store2:1.4,chest:.8,car:2.4,trader:1.4,tower:2,meteor:2.2,camp:2.2,cage:1.4,farm:1.2,scrap:1.8};
 let _glow=null;function glowTex(){if(_glow)return _glow;const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d');if(x){const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,200,120,1)');g.addColorStop(.35,'rgba(255,120,40,.45)');g.addColorStop(1,'rgba(255,80,20,0)');x.fillStyle=g;x.fillRect(0,0,64,64)}_glow=new THREE.CanvasTexture(cv);return _glow}
 const INK=0x1b1530;
 const mInk=new THREE.MeshBasicMaterial({color:INK,side:THREE.BackSide}),mInkV=new THREE.MeshBasicMaterial({color:INK,side:THREE.BackSide,fog:false}),
@@ -4602,12 +4602,12 @@ const TEX={};function tex(kind){if(TEX[kind])return TEX[kind];const S=kind==='le
   const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=touch?2:4;return TEX[kind]=t}
 const WD=(c,o)=>M(c,Object.assign({map:tex('wood')},o||{})),LF=c=>M(c,{map:tex('leaf')}),SL=c=>M(c,{map:tex('slate')});
 const mTrunk=WD(0x7d4630),mBark=M(0x6a4333,{map:tex('bark')}),mCut=M(0xe0a878),mPine=LF(0x3c8a38),mPine2=LF(0x307a34),mLeaf=LF(0x55a53e),mRock=SL(0x666c78),mBush=LF(0x4ba53c),mBerry=M(0xff3b5c),mGrass=M(0x6f8a3a,{side:THREE.DoubleSide}),
-  mChest=WD(0xa8623a),mBand=M(0xffc53d),mTent=M(0x7a7a4a),mTent2=M(0x5a5a36),mLog=WD(0xa9573a),mPlank=WD(0xbf7650),mPlankD=WD(0x874a33),mRoof=WD(0x6d3a2c),
+  mChest=WD(0xa8623a),mBand0=M(0xffc53d),mBand=mBand0,mTent=M(0x7a7a4a),mTent2=M(0x5a5a36),mLog=WD(0xa9573a),mPlank=WD(0xbf7650),mPlankD=WD(0x874a33),mRoof=WD(0x6d3a2c),
   mStoneW=SL(0xa9adb6),mRoofS=M(0x4a5f9a),mDoor=WD(0x8a4c30),mGlass=M(0x8fb0c0,{roughness:.1,metalness:.5,transparent:true,opacity:.6}),mRust=M(0xb5652e,{metalness:.35,roughness:.75}),mRust2=M(0x8a4a22,{metalness:.35,roughness:.8}),mTire=M(0x26262c,{roughness:.95}),mChrome=M(0xdfe4ea,{metalness:.85,roughness:.22}),mRim=M(0xb8bec6,{metalness:.7,roughness:.3}),mWreckIn=M(0x24201c,{roughness:1}),mWaterB=M(0x3a6f86,{transparent:true,opacity:.85,roughness:.1,metalness:.3}),
   mFlame=FM(0xff7a1a,.75),mFlame2=FM(0xffd25a,.9),mFlame0=FM(0xd8320f,.6),mWolf=M(0x6f7685),mWolfD=M(0x4a505c),mAlpha=M(0xdfe3ea),mWEye=MB(0xffd23f),mAEye=MB(0xff2a4a),
   mMon=M(0x2a2233),mSkull=M(0xe8e2d0),mAntler=M(0xcbb79a),mMonEye=MB(0xffffff),mSkin=M(0xf0c08a),mHair=M(0x5a3a1a),mBlack=MB(0x1b1530),mEyeW=MB(0xffffff),
   mRabbit=M(0xd9b38c),mWhite=M(0xfffaf0),mPink=M(0xff8fb1),mBob=M(0xff3b3b),mRope=M(0xe0c48a);
-const mCampS=SL(0xb08f86);const mGemC=M(0x2b6fd6),mGem=MB(0x6ff3ff);
+const mCampS=SL(0xb08f86);const mGemC=M(0x2b6fd6),mGem=MB(0x6ff3ff),mIronC=M(0x8d949e,{metalness:.5}),mIronB=M(0x3e434b,{metalness:.5}),mGoldC=M(0xf2b632,{metalness:.6}),mGoldB=M(0x9b5a17);
 function lump(mesh,amt,seed){const p=mesh.geometry.attributes.position,a=p.array;seed=seed||0;
   for(let i=0;i<a.length;i+=3){const x=a[i],y=a[i+1],z=a[i+2],h=Math.sin(x*12.9898+y*78.233+z*37.719+seed)*43758.5453,f=(h-Math.floor(h))-.5,h2=Math.sin(x*39.3+y*11.1+z*7.7+seed*2)*2853.1,f2=(h2-Math.floor(h2))-.5;
     a[i]+=f*amt;a[i+1]+=f2*amt*.6;a[i+2]+=(f+f2)*.5*amt}p.needsUpdate=true;mesh.geometry.computeVertexNormals();return mesh}
@@ -4748,10 +4748,10 @@ function mpTouch(d){if(NET.on&&d&&d.id&&objById.get(d.id)===d)mpSend({t:'upd',d:
 const objs=[];const OT=new Map(),SEGO=[],NOOBJ=[];const byT=t=>OT.get(t)||NOOBJ;
 function otAdd(d){let a=OT.get(d.type);if(!a)OT.set(d.type,a=[]);a.push(d);if(d._segs&&d._segs.length)SEGO.push(d)}
 function otDel(d){const a=OT.get(d.type);if(a){const i=a.indexOf(d);if(i>=0)a.splice(i,1)}const j=SEGO.indexOf(d);if(j>=0)SEGO.splice(j,1)}
-const RAD={sak:.5,skrotbit:.6,klabb:.6,golv:.2,tak:.3,mine:3.2,utkik:1.6,mount:.9,page:.3,stock:1.2,bed:1,pot:.7,pump:1,clock:.9,table:.9,lantern:.3,flag:.3,beartrap:.5,alarm:.3,firetrap:.6,cave:6,malm:.8,cabin:4,shed:2.6,ruin:5,bunker:4.4,sapling:.4,tower:1.3,meteor:1.4,farm:.9,loot:.4,trader:.8,car:2,store:.7,store2:1.1,tree:.7,rock:.8,bush:.8,grass:.4,chest:.6,scrap:1.6,camp:1.8,bench:1,cage:1.1,fire:.8,post:.3,tent:1.4,wall:0,mur:0,grind:0,trap:.4,rain:.7,hut:2.6,stuga:2.6,spikes:.6};
+const RAD={sak:.5,skrotbit:.6,klabb:.6,golv:.2,tak:.3,mine:3.2,utkik:1.6,mount:.9,page:.3,stock:1.2,bed:1,pot:.7,pump:1,clock:.9,table:.9,lantern:.3,flag:.3,beartrap:.5,alarm:.3,firetrap:.6,cave:6,malm:.8,cabin:4,shed:2.6,ruin:5,bunker:4.4,borg:7,sapling:.4,tower:1.3,meteor:1.4,farm:.9,loot:.4,trader:.8,car:2,store:.7,store2:1.1,tree:.7,rock:.8,bush:.8,grass:.4,chest:.6,scrap:1.6,camp:1.8,bench:1,cage:1.1,fire:.8,post:.3,tent:1.4,wall:0,mur:0,grind:0,trap:.4,rain:.7,hut:2.6,stuga:2.6,spikes:.6};
 const POISEG={cave:(()=>{const q=[],N=12,r=5.2;for(let i=0;i<N;i++){const a1=i/N*6.283+.2618,a2=(i+1)/N*6.283+.2618;if(i===N/4*1-1+0&&false)continue;const x1=Math.sin(a1)*r,z1=Math.cos(a1)*r,x2=Math.sin(a2)*r,z2=Math.cos(a2)*r;if(Math.abs(Math.atan2(x1+x2,z1+z2))<.3)continue;q.push([x1,z1,x2,z2])}return q})(),cabin:[[-3,-2.5,3,-2.5],[-3,-2.5,-3,2.5],[3,-2.5,3,2.5],[-3,2.5,-.75,2.5],[.75,2.5,3,2.5]],shed:[[-2,-1.5,2,-1.5],[-2,-1.5,-2,1.5],[2,-1.5,2,1.5]],
-  ruin:[[-4,-4,4,-4],[-4,-4,-4,0],[-4,1.6,-4,4],[4,-4,4,-1.2],[4,1.4,4,4],[-4,4,-1.5,4],[1.2,4,4,4]],bunker:[[-3,-3,3,-3],[-3,-3,-3,3],[3,-3,3,3],[-3,3,-.8,3],[.8,3,3,3]]};
-const POINAME={mine:'Gamla gruvan',utkik:'Utsiktstorn',cave:'Grotta',cabin:'Övergiven stuga',shed:'Jaktbod',ruin:'Stenruin',bunker:'Militärbunker'};
+  ruin:[[-4,-4,4,-4],[-4,-4,-4,0],[-4,1.6,-4,4],[4,-4,4,-1.2],[4,1.4,4,4],[-4,4,-1.5,4],[1.2,4,4,4]],bunker:[[-3,-3,3,-3],[-3,-3,-3,3],[3,-3,3,3],[-3,3,-.8,3],[.8,3,3,3]],borg:[[-6,-6,6,-6],[-6,-6,-6,6],[6,-6,6,6],[-6,6,-1.4,6],[1.4,6,6,6]]};
+const POINAME={mine:'Gamla gruvan',utkik:'Utsiktstorn',cave:'Grotta',cabin:'Övergiven stuga',shed:'Jaktbod',ruin:'Stenruin',bunker:'Militärbunker',borg:'Kultistborgen'};
 const WALLISH={wall:1,mur:1,grind:1},HUTS={hut:1,stuga:1},MAXHP={wall:100,mur:300,grind:150,hut:500,stuga:1200,spikes:100};
 function hutB(d,mw,mr,stone){if(d.hp==null)d.hp=stone?1200:500;if(d.closed==null)d.closed=false;const g=new THREE.Group(),h=2.2,HH=2.3,t=.22;
   const fl=box(4.5,.6,4.5,mPlankD);fl.position.y=-.2;fl.userData.noInk=1;g.add(fl);
@@ -4857,7 +4857,17 @@ const BUILD={
     wall(6.3,0,-3,0);wall(6.3,-3,0,Math.PI/2);wall(6.3,3,0,Math.PI/2);wall(2.3,-1.9,3,0);wall(2.3,1.9,3,0);const top=box(6.8,.45,6.8,cn);top.position.y=2.7;g.add(top);const ln=box(1.6,.5,.35,cn);ln.position.set(0,2.25,3);g.add(ln);
     const door=box(1.5,2,.1,mRust);door.position.set(1.4,1,3.4);door.rotation.y=.9;g.add(door);for(let i=0;i<6;i++){const sb=lump(box(.8,.35,.45,M(0x8a7a5a)),.06,i);sb.position.set(-2.6+i*.55*(i<3?1:1),.18+(i%2)*.3,4.1);g.add(sb)}
     const lamp=sph(.12,mFlame2,8,6);lamp.position.set(0,2.2,-2.6);g.add(lamp);const crate=box(.9,.6,.9,mPlankD);crate.position.set(2,.3,-2);g.add(crate);return g},
-  sapling(d){const g=new THREE.Group();const st=cyl(.03,.05,.6,mTrunk,5);st.position.y=.3;g.add(st);const t=new THREE.Group();t.position.y=.45;
+  borg(d){const g=new THREE.Group(),st=M(0x5d5a63,{roughness:.95}),st2=M(0x48454e),red=M(0x8e1b2c),HH=3.2;
+     const fl=box(12.4,.3,12.4,st2);fl.position.y=.05;fl.userData.noInk=1;g.add(fl);
+     const wall=(w,x,z,ry)=>{const m=box(w,HH,.6,st);m.position.set(x,HH/2,z);m.rotation.y=ry;g.add(m);const n=Math.floor(w/1.1);for(let i=0;i<n;i++){if(i%2)continue;const c=box(.55,.5,.7,st);c.position.set(x+Math.cos(ry)*(-w/2+.3+i*1.1),HH+.25,z-Math.sin(ry)*(-w/2+.3+i*1.1));c.rotation.y=ry;g.add(c)}};
+     wall(12.6,0,-6,0);wall(12.6,-6,0,Math.PI/2);wall(12.6,6,0,Math.PI/2);wall(4.8,-3.8,6,0);wall(4.8,3.8,6,0);
+     const ln=box(2.8,.7,.6,st);ln.position.set(0,HH-.35,6);g.add(ln);
+     for(const [x,z] of [[-6,-6],[6,-6],[-6,6],[6,6]]){const t=cyl(1.15,1.25,4.6,st,10);t.position.set(x,2.3,z);g.add(t);const r=new THREE.Mesh(new THREE.ConeGeometry(1.45,1.6,10),red);r.position.set(x,5.4,z);g.add(r)}
+     for(const x of[-1.9,1.9]){const b=box(.9,2.1,.05,red);b.position.set(x,1.9,6.34);g.add(b);const e=sph(.22,mBlack,10,8);e.scale.z=.2;e.position.set(x,2.2,6.38);g.add(e);const tp=box(.12,.5,.12,mPlankD);tp.position.set(x*1.2,2.4,6.45);g.add(tp);const fm=sph(.16,mFlame2,8,6);fm.position.set(x*1.2,2.75,6.45);fm.userData.noInk=1;g.add(fm)}
+     const alt=box(2.4,.9,1.1,st2);alt.position.set(0,.45,-5);g.add(alt);const cl=box(2.5,.06,1.2,red);cl.position.set(0,.93,-5);g.add(cl);
+     for(const x of[-.9,0,.9]){const c=cyl(.07,.07,.3,mWhite,6);c.position.set(x,1.1,-5.2);g.add(c);const fm=sph(.07,mFlame2,6,5);fm.position.set(x,1.32,-5.2);fm.userData.noInk=1;g.add(fm)}
+     return g},
+   sapling(d){const g=new THREE.Group();const st=cyl(.03,.05,.6,mTrunk,5);st.position.y=.3;g.add(st);const t=new THREE.Group();t.position.y=.45;
     for(let i=0;i<3;i++){const c=cone(.28-i*.07,.35,i%2?mPine:mPine2,7);c.position.y=i*.18;t.add(c)}g.add(t);const so=new THREE.Mesh(new THREE.CircleGeometry(.4,10),M(0x3d3122));so.rotation.x=-Math.PI/2;so.position.y=.02;g.add(so);
     d._t=t;sapVis(d,g);return g},
   tower(d){const g=new THREE.Group();for(const [x,z] of[[-1,-1],[1,-1],[-1,1],[1,1]]){const p=cyl(.12,.14,3.6,mLog,6);p.position.set(x,1.8,z);g.add(p)}
@@ -4905,7 +4915,7 @@ const BUILD={
       const st=cyl(.032,.05,h,mLin,5);st.position.set(x*1.25,h/2,z*1.25);st.rotation.set(z*.7,0,-x*.7);g.add(st);
       const hx=x*1.25+x*.7*h/2,hz=z*1.25+z*.7*h/2,fl=sph(.13,mLinB,7,5);fl.scale.y=.75;fl.position.set(hx,h+.03,hz);g.add(fl);const c=sph(.055,mLinC,5,4);c.position.set(hx,h+.1,hz);g.add(c)}
     const bd=cyl(.2,.17,.09,mLinC,8);bd.position.y=.3;g.add(bd);return mergeGroup(g)})},
-  chest(d){const g=new THREE.Group(),mC=d.gem?mGemC:mChest;const b=box(.9,.45,.6,mC);b.position.y=.25;g.add(b);
+  chest(d){const g=new THREE.Group(),mC=d.gem?mGemC:d.tier===3?mGoldC:d.tier===2?mIronC:mChest,mBand=d.gem||!d.tier||d.tier<2?mBand0:d.tier===3?mGoldB:mIronB;const b=box(.9,.45,.6,mC);b.position.y=.25;g.add(b);
     for(const x of[-.3,.3]){const s=box(.06,.47,.62,mBand);s.position.set(x,.25,0);g.add(s)}
     const lid=new THREE.Group();lid.position.set(0,.47,-.3);const l=new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,.92,18,1,false,0,Math.PI),mC);l.rotation.z=Math.PI/2;l.position.set(0,0,.3);lid.add(l);for(const x of[-.3,.3]){const bd=new THREE.Mesh(new THREE.CylinderGeometry(.325,.325,.07,18,1,true,0,Math.PI),mBand);bd.rotation.z=Math.PI/2;bd.position.set(x,0,.3);lid.add(bd)}const lk=box(.12,.14,.05,M(0xd9b44a,{metalness:.7,roughness:.35}));lk.position.set(0,.0,.62);lid.add(lk);g.add(lid);d._lid=lid;if(d.gem&&!d.open){const gm=new THREE.Mesh(new THREE.OctahedronGeometry(.22,0),mGem);gm.position.y=1.1;gm.userData.noInk=1;g.add(gm);d._gm=gm}lid.rotation.x=d.open?-1.9:0;return d.gem?g:mergeGroup(g)},
   scrap(d){if(d.hp==null)d.hp=4;const g=new THREE.Group();const v=(Math.abs(d.x*3.7+d.z*1.3)|0)%3;
@@ -5038,7 +5048,7 @@ const P={x:START[0],z:START[1],yaw:0,pitch:-.05,hp:100,hunger:90,stam:100,batt:1
   ved:0,skrot:0,kristall:0,stol:0,dack:0,radio:0,motor:0,fot:0,pals:0,apals:0,bpals:0,planta:0,kol:0,bensin:0,patroner:0,mag:{},pilar:0,kulor:0,morot:0,gryta:0,bar:2,ratt:0,fisk:0,stekt:0,soppa:0,spett:0,paj:0,buf:{},bandage:0,batteri:1,
   kv:1,tools:{},equip:'hand',day:1,nr:1,pt:0,t:10,wx:'klart',hints:{},kids:['caged','caged','caged','caged','caged','caged'],kidF:[null,null,null,null,null,null],seen:{},
   st:{trad:0,vargar:0,alfa:0,grillat:0,km:0,kistor:0,fisk:0,skrot:0,bjornar:0}};
-const NEWSV=15;const isC=id=>P.cls===id;const FOODM=()=>isC('kock')?1.5:1;
+const NEWSV=16;const isC=id=>P.cls===id;const FOODM=()=>isC('kock')?1.5:1;
 const DIFFS={familj:{n:'Familj',dmg:.3,hp:.6,hunger:.5,spawn:.5,keep:1},latt:{n:'Lätt',dmg:.55,hp:.8,hunger:.7,spawn:.7},normal:{n:'Normal',dmg:1,hp:1,hunger:1,spawn:1},mardrom:{n:'Mardröm',dmg:1.5,hp:1.35,hunger:1.25,spawn:1.4}};let NETDIFF=null;
 const DF=()=>DIFFS[(NET.on&&!NET.host&&NETDIFF)||P.diff]||DIFFS.normal;
 function gem(n,why){meta.d+=n;saveMeta();P.gems=(P.gems||0)+n;invKey='';setTimeout(()=>alive&&toast(`+${n} ◆ ${why}`),1100)}
@@ -5411,7 +5421,7 @@ function give(k,n,quiet){const fit=Math.min(n,room(P,bagCap(),k));P[k]+=fit;invK
   if(fit<n){if(!quiet&&alive){dropK(k,n-fit,P.x,P.z);toast(PK[k]?'Fickan är full, resten ligger på marken':'Säcken är full, resten ligger på marken')}else toast(PK[k]?`Du kan inte bära mer ${NAMES[k].toLowerCase()}`:'Säcken är full!');tone(220,.15,'square',.1);if(!PK[k])hint('full','Säcken är full. Töm den i elden eller den röda kvarnen. En större säck hittar du i kistor eller får av pälshandlaren.')}
   else if(!quiet)toast(`+${n} ${NAMES[k].toLowerCase()}`);return fit}
 const fx=[],fxPool=[],bnc=[],pGeo=new THREE.SphereGeometry(.13,8,6);
-const POOFC={pot:0x4a4f58,pump:0xe0a020,clock:0x27305c,page:0xffffff,stock:0x7a4a26,bed:0x8b5a2b,table:0x8b5a2b,lantern:0xffd23f,flag:0xff3b5c,well:0x8a8a86,beartrap:0x666666,alarm:0x999999,firetrap:0xff7a20,cabin:0x7a5a3a,shed:0x7a5a3a,ruin:0x8a8a86,bunker:0x7a7f80,sapling:0x4f9a3a,tower:0xa86a35,meteor:0xff7a3d,loot:0x8b5a2b,farm:0x8b5a2b,car:0xb5652e,trader:0x9b59d0,tree:0x2f9e3a,rock:0xa3acc2,grass:0x8fd14a,wall:0xa86a35,tent:0xff7a3d,bush:0x2f8f3a,fire:0x888888,post:0xa86a35,scrap:0xb5652e,mur:0xbfc6d6,hut:0xd99a55,stuga:0xbfc6d6,grind:0xd99a55,spikes:0xa86a35};
+const POOFC={pot:0x4a4f58,pump:0xe0a020,clock:0x27305c,page:0xffffff,stock:0x7a4a26,bed:0x8b5a2b,table:0x8b5a2b,lantern:0xffd23f,flag:0xff3b5c,well:0x8a8a86,beartrap:0x666666,alarm:0x999999,firetrap:0xff7a20,cabin:0x7a5a3a,shed:0x7a5a3a,ruin:0x8a8a86,bunker:0x7a7f80,borg:0x5d5a63,sapling:0x4f9a3a,tower:0xa86a35,meteor:0xff7a3d,loot:0x8b5a2b,farm:0x8b5a2b,car:0xb5652e,trader:0x9b59d0,tree:0x2f9e3a,rock:0xa3acc2,grass:0x8fd14a,wall:0xa86a35,tent:0xff7a3d,bush:0x2f8f3a,fire:0x888888,post:0xa86a35,scrap:0xb5652e,mur:0xbfc6d6,hut:0xd99a55,stuga:0xbfc6d6,grind:0xd99a55,spikes:0xa86a35};
 function poof(x,y,z,color,n){for(let i=0;i<(n||10);i++){let m=fxPool.pop();if(!m)m=new THREE.Mesh(pGeo,M(0xffffff));m.material.color.set(color);m.position.set(x,y,z);m.scale.setScalar(1);scene.add(m);
   const a=R()*6.28,v=1.5+R()*2.5;fx.push({m,vx:Math.cos(a)*v,vy:2+R()*3,vz:Math.sin(a)*v,t:.7})}}
 function bounce(o){const e=bnc.find(b=>b.o===o);if(e){e.t=.35;return}bnc.push({o,t:.35,b:o.scale.x})}
@@ -5482,7 +5492,7 @@ function use0(){
       if(u.hp<=0){removeObj(u);const n=Math.round((4+(R()*3|0))*(isC('mek')?1.5:1));P.st.skrot+=n;{const m=Math.max(1,Math.round(n/2));for(let i=0;i<m;i++){const a=R()*6.28,r=1.6+R()*1.2;spawn({type:'skrotbit',x:u.x+Math.cos(a)*r,z:u.z+Math.sin(a)*r,ry:R()*6.28,n:i<m-1?2:Math.max(1,n-2*(m-1))})}hint('skrotbit','Bilvraket föll isär i skrotdelar. Ta med dem och släpp dem i den röda kvarnen vid arbetsbänken, där blir de skrot som alla kan använda.')}if(R()<.5)dropK(R()<.3?'motor':'dack',1,u.x,u.z);if(R()<.35&&give('batteri',1,true))setTimeout(()=>toast('+1 batteri'),700);else if(R()<.3&&give('bensin',1,true))setTimeout(()=>toast('+1 bensindunk! Häll den i elden'),700);else if(R()<.4){const k=2+(R()*3|0);if(give('kol',k,true))setTimeout(()=>toast('+'+k+' kol'),700)}}return}
     case 'grass':removeObj(u);return;
     case 'bush':if(u.ripe){u.ripe=false;u._berries.visible=false;bounce(u._m);poof(u.x,H(u.x,u.z)+.8,u.z,0xff3b5c,7);SFX.pick();P.st.bar=(P.st.bar||0)+1;give('bar',(2+(R()*3|0))*(isC('samlare')?2:1))}else toast('Inga bär. De växer tillbaka i morgon.');return;
-    case 'chest':if(u.open)return openChest(u);startHold(u,!!forcedT);return;
+    case 'chest':if(u.open)return openChest(u);if(u.lk){bounce(u._m);SFX.clink&&SFX.clink();return toast('Kistan är låst. Besegra alla kultister i borgen först!')}startHold(u,!!forcedT);return;
     case 'camp':feedCamp(u);return;
     case 'bench':toggleBag('craft');return;
     case 'cage':freeKid(u);return;
@@ -5611,7 +5621,7 @@ function lootWolf(w){const give=(k,n)=>dropK(k,n,w.x==null?P.x:w.x,w.z==null?P.z
 const QPOOL=[['trad','Hugg {n} träd',[10,15,20]],['vargar','Döda {n} vargar',[2,3,4]],['grillat','Grilla {n} mat',[3,5]],['kistor','Öppna {n} kistor',[1,2]],['skrot','Samla {n} skrot',[8,12]],['fisk','Fånga {n} fiskar',[2,3]],['km','Gå {n} km',[1,2]],['bjornar','Fäll {n} björn',[1]]];
 function newQuests(){const pool=QPOOL.slice();P.q={day:P.day,list:[]};for(let i=0;i<3;i++){const [k,t,ns]=pool.splice(R()*pool.length|0,1)[0];const n=ns[R()*ns.length|0];P.q.list.push({k,txt:t.replace('{n}',n),n,base:P.st[k]||0,done:false})}}
 let questT=0;
-const ACH=[['forsta','Första natten','Överlev en natt',2,()=>P.day>=2],['onskan','Storasyskon','Få hjälp av barnen 10 gånger',8,()=>(P.st.onskan||0)>=10],['ryttare','Ryttare','Tämj ett rådjur',4,()=>(P.st.tamr||0)>=1],['vasen','Ljusbringaren','Besegra Väsendet',20,()=>(P.st.kd_lord||0)>=1],['n10','Tio nätter','Nå dag 11',5,()=>P.day>=11],['n30','Vintern kommer','Nå dag 31',10,()=>P.day>=31],
+const ACH=[['borg','Borgstormare','Rensa kultistborgen',6,()=>(P.st.borg||0)>=1],['forsta','Första natten','Överlev en natt',2,()=>P.day>=2],['onskan','Storasyskon','Få hjälp av barnen 10 gånger',8,()=>(P.st.onskan||0)>=10],['ryttare','Ryttare','Tämj ett rådjur',4,()=>(P.st.tamr||0)>=1],['vasen','Ljusbringaren','Besegra Väsendet',20,()=>(P.st.kd_lord||0)>=1],['n10','Tio nätter','Nå dag 11',5,()=>P.day>=11],['n30','Vintern kommer','Nå dag 31',10,()=>P.day>=31],
   ['n50','Halvvägs','Nå dag 51',15,()=>P.day>=51],['barn1','Hjälte','Rädda ett barn',3,()=>P.kids.includes('home')],['barn4','Alla hemma','Rädda alla sex barn',10,()=>P.kids.every(k=>k==='home')],
   ['varg25','Vargjägare','Fäll 25 vargar',5,()=>P.st.vargar>=25],['kult10','Kultkrossare','Fäll 10 kultister',5,()=>(P.st.kult||0)>=10],['boss','Björnbetvingare','Besegra jättebjörnen',10,()=>(P.st.boss||0)>=1],
   ['bil','Mekaniker','Laga bilen',5,()=>objs.some(d=>d.type==='car'&&d.fix>=3)],['skord','Odlare','Skörda 10 gånger',3,()=>(P.st.skord||0)>=10],['hund','Bästa vän','Tämj en varg',3,()=>(P.st.tamt||0)>=1],
@@ -5715,7 +5725,7 @@ const GPOOL={1:['sack2','spo','spjut','yxa2','kniv'],2:['sack2','yxa2','rock','m
 const WPOOL={near:['spjut','kniv','machete'],mid:['revolver','armborst','slagga','rock'],far:['gevar','hagel','svard','rustning','sack3','yxa3']};
 function starterAmmo(id){const a={armborst:['pilar',10],revolver:['kulor',12],gevar:['kulor',10],hagel:['patroner',8]}[id];if(a)P[a[0]]+=a[1];if(WEP[id]&&WEP[id].mag){if(!P.mag)P.mag={};P.mag[id]=WEP[id].mag}}
 const POIS=[['mine',64,78,[[-2.4,-1.2,'malm'],[2.4,-1.4,'malm'],[0,1.8,'malm'],[-2.8,2.2,'malm'],[2.6,2.4,'malm'],[0,-3.2,3,'far']]],['utkik',34,46,[]],['cave',50,62,[[-2.6,-1.5,3,'mid'],[0,-2.6,'cage',4],[2.6,-1.2,'malm'],[-3,1.2,'malm'],[2.8,1.6,'malm']]],['cabin',16,26,[[-2,-1.7,1],[2,-1.7,3,'near']]],['shed',19,29,[[0,-.9,1]]],['cabin',32,44,[[-2,-1.7,1],[2,-1.7,2]]],['shed',45,58,[[0,-.9,2]]],['cabin',61,74,[[-2,-1.7,2],[2,-1.7,3,'mid']]],['shed',31,42,[[0,-.9,3,'near']]],['cabin',46,57,[[-2,-1.7,2],[2,-1.7,3,'mid']]],['shed',61,72,[[0,-.9,3,'mid']]],
-  ['ruin',58,72,[[-2.5,-2.8,2],[2.5,-2.8,3,'mid'],[0,1,3,'mid']]],['bunker',77,86,[[-1.8,-2.2,3,'far'],[1.8,-2.2,3,'far'],[0,-2.2,2]]],['bunker',77,86,[[0,.6,'cage',5]]]];
+  ['ruin',58,72,[[-2.5,-2.8,2],[2.5,-2.8,3,'mid'],[0,1,3,'mid']]],['bunker',77,86,[[-1.8,-2.2,3,'far'],[1.8,-2.2,3,'far'],[0,-2.2,2]]],['bunker',77,86,[[0,.6,'cage',5]]],['borg',62,76,[[0,-3.8,'gemlock'],[-4.2,-4.2,3,'far'],[4.2,-4.2,3,'far']]]];
 // keep the playable area stocked so nobody gets stuck behind the fog
 function restock(first){const zr=zoneR()-2,cnt=t=>objs.filter(o=>o.type===t&&Math.hypot(o.x,o.z)<zr).length,rng=R;
   const want={tree:first?16:12,scrap:first?2:1,bush:3};
@@ -5771,7 +5781,7 @@ function genPOI(){const rng=mb(SEED*31+7),used=new Set();const NAT={tree:1,rock:
     if(inPond(x,z,7)||objs.some(o=>!NAT[o.type]&&Math.hypot(o.x-x,o.z-z)<(POISEG[o.type]?14:9)))continue;
     for(const o of objs.slice())if(NAT[o.type]&&Math.hypot(o.x-x,o.z-z)<7)removeObj(o,true);
     const d={type,x,z,ry:Math.atan2(-x,-z)+(rng()-.5)*.8};spawn(d);used.add(d);
-    for(const [lx,lz,tier,pool] of chests){const p=lw(d,lx,lz);if(tier==='cage'){if(P.kids[pool]==='caged')spawn({type:'cage',x:p[0],z:p[1],ry:d.ry,kid:pool,open:false})}else if(tier==='malm')spawn({type:'malm',x:p[0],z:p[1],ry:rng()*6,hp:6});else spawn({type:'chest',x:p[0],z:p[1],ry:d.ry,open:false,tier,...(pool?{pool}:{})})}break}}}
+    for(const [lx,lz,tier,pool] of chests){const p=lw(d,lx,lz);if(tier==='cage'){if(P.kids[pool]==='caged')spawn({type:'cage',x:p[0],z:p[1],ry:d.ry,kid:pool,open:false})}else if(tier==='malm')spawn({type:'malm',x:p[0],z:p[1],ry:rng()*6,hp:6});else if(tier==='gemlock')spawn({type:'chest',x:p[0],z:p[1],ry:d.ry,open:false,gem:true,lock:'borg',lk:true});else spawn({type:'chest',x:p[0],z:p[1],ry:d.ry,open:false,tier,...(pool?{pool}:{})})}break}}}
 let chHold=null,useDown=false;
 const HOLDT=d=>d.gem?2.4:d.tier===3?1.9:d.tier===2?1.4:1;
 function startHold(d,auto){if(chHold&&chHold.d===d){chHold.auto=chHold.auto||auto;return}chHold={d,t:0,need:HOLDT(d)*(teamB()?.75:1),auto,tk:0};tone(180,.08,'square',.08,140)}
@@ -5780,7 +5790,7 @@ function holdStep(dt){const c=chHold;if(!c)return;const d=c.d,held=c.auto||useDo
   if(!held||d.open||!alive||paused||!objs.includes(d)||Math.hypot(d.x-P.x,d.z-P.z)>(RAD.chest+3.6)){chHold=null;holdUI(0);if(d._lid&&!d.open)d._lid.rotation.x=0;return}
   c.t+=dt;const f=c.t/c.need;holdUI(f);if(d._lid)d._lid.rotation.x=-Math.abs(Math.sin(c.t*26))*.06*(.4+f);c.tk-=dt;if(c.tk<=0){c.tk=.22;tone(260+f*260,.04,'triangle',.05)}
   if(f>=1){chHold=null;holdUI(0);openChest(d)}}
-function openChest(d){if(d.open)return toast('Kistan är tom');const give=(k,n)=>dropK(k,n,d.x+(P.x-d.x)*.55,d.z+(P.z-d.z)*.55);if(!d.gem)hint('kistut','Sakerna hoppar ut på marken. Tryck på dem för att ta upp dem.');tgAdd('kista');d.open=true;d._lid.rotation.x=-1.9;if(d.gem){if(d._gm)d._gm.visible=false;const n=4+(R()*3|0);bounce(d._m);poof(d.x,H(d.x,d.z)+.8,d.z,0x6ff3ff,22);SFX.chest();P.st.kistor++;gem(n,'diamantkista!');toast('En diamantkista!');return}bounce(d._m);poof(d.x,H(d.x,d.z)+.8,d.z,0xffd23f,16);SFX.chest();P.st.kistor++;
+function openChest(d){if(d.open)return toast('Kistan är tom');const give=(k,n)=>dropK(k,n,d.x+(P.x-d.x)*.55,d.z+(P.z-d.z)*.55);if(!d.gem)hint('kistut','Sakerna hoppar ut på marken. Tryck på dem för att ta upp dem.');tgAdd('kista');d.open=true;d._lid.rotation.x=-1.9;queueMicrotask(()=>mpTouch(d));if(d.gem){if(d._gm)d._gm.visible=false;const n=(d.lock?6:4)+(R()*3|0);if(d.lock){give('kristall',2);give('bandage',2)}bounce(d._m);poof(d.x,H(d.x,d.z)+.8,d.z,0x6ff3ff,22);SFX.chest();P.st.kistor++;gem(n,'diamantkista!');toast('En diamantkista!');return}bounce(d._m);poof(d.x,H(d.x,d.z)+.8,d.z,0xffd23f,16);SFX.chest();P.st.kistor++;
   if(d.tier<3){P.st.utr=(P.st.utr||0)+1;const pl=GPOOL[d.tier||1].filter(x=>!ownG(x));if(pl.length&&(P.st.utr===1||R()<(d.tier===2?.5:.35)))getGear(P.st.utr===1&&!P.tools.sack2?'sack2':pl[R()*pl.length|0],500)}
   if(d.tier===3){const p0=WPOOL[d.pool||'near'],pq=p0.filter(x=>!ownG(x)),pl=pq.length?pq:p0,id=pl[R()*pl.length|0];let msg;if((d.pool==='far'||d.krist)&&R()<.75){give('kristall',1,true)}
     if(!P.tools[id]){getGear(id,400);msg=gearN(id)+'!';hint('wep','Nytt vapen! Välj det i snabbfältet. Skjutvapen laddas om av sig själva.')}
@@ -6098,7 +6108,7 @@ function hud(){
 const mkV=new THREE.Vector3();
 function updMarks(){const list=[],c=camp(),dc=Math.hypot(P.x,P.z);
   if(dc>=24||dc>8&&$('fireBB').hidden)list.push({x:0,y:H(0,0)+3.2,z:0,ico:'fire',t:Math.round(dc)+' m',low:c.fuel<25,onlyOn:1});
-  for(const d of objs){if(d.type==='meteor')list.push({x:d.x,y:H(d.x,d.z)+2.5,z:d.z,ico:null,t:'Meteorit · '+Math.round(Math.hypot(d.x-P.x,d.z-P.z))+' m'});else if(d.type==='loot')list.push({x:d.x,y:H(d.x,d.z)+1.4,z:d.z,ico:null,t:(d.who?d.who+'s säck':'Säck')+' · '+Math.round(Math.hypot(d.x-P.x,d.z-P.z))+' m',low:true});else if(d.type==='trader'&&Math.hypot(d.x-P.x,d.z-P.z)<40)list.push({x:d.x,y:H(d.x,d.z)+2.8,z:d.z,ico:null,t:'Pälshandlaren'})}
+  for(const d of objs){if(d.type==='meteor')list.push({x:d.x,y:H(d.x,d.z)+2.5,z:d.z,ico:null,t:'Meteorit · '+Math.round(Math.hypot(d.x-P.x,d.z-P.z))+' m'});else if(d.type==='loot')list.push({x:d.x,y:H(d.x,d.z)+1.4,z:d.z,ico:null,t:(d.who?d.who+'s säck':'Säck')+' · '+Math.round(Math.hypot(d.x-P.x,d.z-P.z))+' m',low:true});else if(d.type==='trader'&&Math.hypot(d.x-P.x,d.z-P.z)<40)list.push({x:d.x,y:H(d.x,d.z)+2.8,z:d.z,ico:null,t:'Pälshandlaren'});else if(d.type==='borg'&&d.seen&&Math.hypot(d.x-P.x,d.z-P.z)<70){const ch=borgChest();list.push({x:d.x,y:H(d.x,d.z)+6.6,z:d.z,ico:null,t:'Kultistborgen'+(ch&&ch.lk?'':ch&&!ch.open?' · kistan öppen!':' · rensad'),onlyOn:1})}}
   for(const p of NET.peers.values())if(p.st&&p.st.dead)list.push({x:p.x,y:H(p.x,p.z)+1.4,z:p.z,ico:'band',t:p.name+' behöver hjälp!',low:true});else if(p.st&&(p.sayT>0||Math.hypot(p.x-P.x,p.z-P.z)<20))list.push({x:p.x,y:H(p.x,p.z)+2.2,z:p.z,ico:p.sayT>0?'chat':null,t:p.sayT>0?p.name+': '+p.say:p.name});
   {const gi=P.guide,dot=(d,h)=>list.push({x:d.x,y:H(d.x,d.z)+h,z:d.z,ico:'dot',t:'',onlyOn:1}),near=(a,n,m)=>a.map(d=>[dist(d,P),d]).filter(q=>q[0]<(m||40)).sort((p,q)=>p[0]-q[0]).slice(0,n).forEach(q=>dot(q[1],q[1].type==='tree'?2.1:q[1].type==='bush'?1.7:1));
     const trees=()=>near(byT('tree').filter(d=>!bigTree(d)),3),wood=()=>{if(P.ved>0||P.carry)dot(c,2.6);else if(byT('klabb').some(d=>dist(d,P)<25))near(byT('klabb'),3);else trees()},b=bench();
@@ -6351,7 +6361,7 @@ function netMsg(m){switch(m.t){
   case 'chat':{const p=NET.peers.get(m.from),txt=CHAT[m.i];if(!txt)break;if(p){p.say=txt;p.sayT=5}toast((p?p.name:'Någon')+': '+txt);tone(660,.1,'triangle',.18);tone(990,.12,'triangle',.15,0,.1);break}
   case 'skip':if(NET.host)skipNight(objById.get(m.id));break;
   case 'tg':break;
-  case 'fx':if(m.k==='shot'){const o=new THREE.Vector3(m.o[0],m.o[1],m.o[2]);for(const e of m.e||[])launch(o,new THREE.Vector3(e[0],e[1],e[2]),!!m.a,null);if(Math.hypot(m.o[0]-P.x,m.o[2]-P.z)<40)shotSnd(m.s)}else if(m.k==='fell')fellFx(m.x,m.z);else if(m.k==='tgdone')tgDone();else if(m.k==='alarm')alarmFx(m.x,m.z);else if(m.k==='ftrap'){const o=objById.get(m.id);if(o)o.burnT=2.5}else if(m.k==='rage'){SFX.scream();toast('Väsendet är RASANDE! Spring till elden eller göm dig!')}else if(m.k==='kddead'){SFX.win();toast(KD[m.kd].name+' är besegrad!')}else if(m.k==='lorddead'){SFX.win();toast('Väsendet föll!!');P.st.kd_lord=(P.st.kd_lord||0)+1;setTimeout(()=>finale(),1800)}else if(m.k==='lordcome'){SFX.howl(2.2);bigMsg('Sista natten','Väsendet kommer för att släcka elden')}else if(m.k==='kdspawn'){SFX.howl(1.5);toast(m.msg)}else if(m.k==='meteor')meteorFx(m.x,m.z);else if(m.k==='cult'){SFX.howl(.8);toast('Kultister är på väg mot lägerelden!')}else if(m.k==='cultfire')toast('Kultisterna släcker lägerelden!');else if(m.k==='boss'){SFX.howl(2);toast('Marken skakar… Jättebjörnen har vaknat!')}else if(m.k==='bossdead'){SFX.win();toast('Jättebjörnen är besegrad!')}
+  case 'fx':if(m.k==='shot'){const o=new THREE.Vector3(m.o[0],m.o[1],m.o[2]);for(const e of m.e||[])launch(o,new THREE.Vector3(e[0],e[1],e[2]),!!m.a,null);if(Math.hypot(m.o[0]-P.x,m.o[2]-P.z)<40)shotSnd(m.s)}else if(m.k==='fell')fellFx(m.x,m.z);else if(m.k==='tgdone')tgDone();else if(m.k==='borg')borgWin();else if(m.k==='alarm')alarmFx(m.x,m.z);else if(m.k==='ftrap'){const o=objById.get(m.id);if(o)o.burnT=2.5}else if(m.k==='rage'){SFX.scream();toast('Väsendet är RASANDE! Spring till elden eller göm dig!')}else if(m.k==='kddead'){SFX.win();toast(KD[m.kd].name+' är besegrad!')}else if(m.k==='lorddead'){SFX.win();toast('Väsendet föll!!');P.st.kd_lord=(P.st.kd_lord||0)+1;setTimeout(()=>finale(),1800)}else if(m.k==='lordcome'){SFX.howl(2.2);bigMsg('Sista natten','Väsendet kommer för att släcka elden')}else if(m.k==='kdspawn'){SFX.howl(1.5);toast(m.msg)}else if(m.k==='meteor')meteorFx(m.x,m.z);else if(m.k==='cult'){SFX.howl(.8);toast('Kultister är på väg mot lägerelden!')}else if(m.k==='cultfire')toast('Kultisterna släcker lägerelden!');else if(m.k==='boss'){SFX.howl(2);toast('Marken skakar… Jättebjörnen har vaknat!')}else if(m.k==='bossdead'){SFX.win();toast('Jättebjörnen är besegrad!')}
   else if(m.k==='scream'){SFX.scream();if(mon&&Math.hypot(mon.x-P.x,mon.z-P.z)<40)toast('Väsendet skriker!')}else if(m.k==='howl'){SFX.howl(2);toast('Alfavargen ylar…')}break;
   case 'ent':if(!CLIENT())break;netEnt(m);break;
 }}
@@ -6395,7 +6405,7 @@ let cullT=0,prevNight=false,spawnT=0,lastT=performance.now(),warned=false,saveT=
 function dawn(){
   const was=P.day;P.t-=DAY;P.day+=mult();P.nr++;warned=false;alphaSpawned=false;cultSpawned=false;bossSpawned=false;cultMsg=false;meteorDone=false;wereSpawned=false;rabSpawned=false;owlSpawned=false;
   for(const w of wolves.slice())if(w.kd&&w.kd!=='bat'&&w.kd!=='ice')removeWolf(w);
-  for(const w of wolves.slice())if(w.cult||w.boss)removeWolf(w);
+  for(const w of wolves.slice())if((w.cult&&w.guard==null)||w.boss)removeWolf(w);
   for(const d of objs.slice())if(d.type==='loot'||d.type==='trader')removeObj(d,true);
   gem((P.nr-1)%5===0?3:1,(P.nr-1)%5===0?'för fullmånenatten':'för natten');
   if(mon){scene.remove(mon._m);mon=null}
@@ -6416,7 +6426,15 @@ function dawn(){
   if(P.nr===2)setTimeout(()=>alive&&hint('kids','Sex barn har försvunnit i skogen. Fyra sitter i burar långt ut, ett i en grotta och ett i en bunker. Låt elden växa för att nå dem. Varje barn du räddar gör att en dag extra går per natt.'),2000);
   if(P.nr%5===0)setTimeout(()=>alive&&hint('full'+P.day,'I natt är det fullmåne. Alfavargen jagar. Håll dig nära elden!'),2500);
   save()}
-function spawnGuards(){for(const c of objs){if(c.type!=='cage'||c.open)continue;const g=wolves.filter(w=>w.guard===c.kid).length,want=2+(c.kid>=2?1:0);
+const borgChest=()=>objs.find(o=>o.type==='chest'&&o.lock==='borg'),borgLeft=()=>wolves.filter(w=>w.guard==='b').length;
+function borgGuards(){const b=objs.find(o=>o.type==='borg');if(!b||CLIENT())return;if(b.clr!=null&&P.nr-b.clr<4)return;
+  const ch=borgChest();if(b.clr!=null){b.clr=null;mpTouch(b);if(ch){ch.open=false;ch.lk=true;refreshVis(ch);mpTouch(ch)}}
+  const want=4+Math.min(3,P.nr/8|0);for(let n=borgLeft();n<want;n++){const p=lw(b,(R()-.5)*7,(R()-.5)*6-.5);addWolf({x:p[0],z:p[1],cult:1,guard:'b',gx:b.x,gz:b.z})}
+  if(ch&&!ch.lk){ch.lk=true;mpTouch(ch)}}
+let borgT=0;function borgCheck(dt){borgT-=dt;if(borgT>0||CLIENT())return;borgT=.7;const ch=borgChest(),b=objs.find(o=>o.type==='borg');if(!ch||!b||!ch.lk)return;if(borgLeft()>0)return;
+  ch.lk=false;b.clr=P.nr;mpTouch(ch);mpTouch(b);borgWin();mpSend({t:'fx',k:'borg'})}
+function borgWin(){P.st.borg=(P.st.borg||0)+1;SFX.win();bigMsg('Borgen är rensad!','Diamantkistan vid altaret är öppen');}
+function spawnGuards(){borgGuards();for(const c of objs){if(c.type!=='cage'||c.open)continue;const g=wolves.filter(w=>w.guard===c.kid).length,want=2+(c.kid>=2?1:0);
   for(let n=g;n<want;n++){const a=R()*6.28,cv=c.kid===4;addWolf({x:c.x+Math.cos(a)*(cv?2:4),z:c.z+Math.sin(a)*(cv?2:4),guard:c.kid,gx:c.x,gz:c.z,alpha:c.kid===3&&n===0,kd:cv?'bat':null})}}}
 function spawnHunter(alpha,q){q=q||P;for(let n=0;n<10;n++){const a=R()*6.28,d=32+R()*12,x=q.x+Math.cos(a)*d,z=q.z+Math.sin(a)*d;
   if(Math.hypot(x,z)>86||inPond(x,z,1)||inSafe(x,z,6))continue;return addWolf({x,z,alpha,hunter:1,aggro:true})}}
@@ -6613,10 +6631,10 @@ function step(dt){
     if(w.scare>0)flee=w.scareBy||tg;
     let vx=0,vz=0,spd=0;
     if(flee){const fx=w.x-flee.x,fz=w.z-flee.z,fd=Math.hypot(fx,fz)||1;vx=fx/fd;vz=fz/fd;spd=5}
-    else if(w.cult&&!w.aggro){const cd2=Math.hypot(w.x,w.z)||1;if(cd2>2.8){vx=-w.x/cd2;vz=-w.z/cd2;spd=3.6}else{const c=camp();if(c.fuel>0){c.fuel=Math.max(0,c.fuel-dt*2.5);if(!cultMsg){cultMsg=true;toast('Kultisterna släcker lägerelden! Stoppa dem!');mpSend({t:'fx',k:'cultfire'})}}w.face=Math.atan2(-w.x,-w.z)}}
+    else if(w.cult&&!w.aggro&&w.guard==null){const cd2=Math.hypot(w.x,w.z)||1;if(cd2>2.8){vx=-w.x/cd2;vz=-w.z/cd2;spd=3.6}else{const c=camp();if(c.fuel>0){c.fuel=Math.max(0,c.fuel-dt*2.5);if(!cultMsg){cultMsg=true;toast('Kultisterna släcker lägerelden! Stoppa dem!');mpSend({t:'fx',k:'cultfire'})}}w.face=Math.atan2(-w.x,-w.z)}}
     else if(w.aggro&&(!tsafe||w.cult)){vx=dx/d;vz=dz/d;spd=K?K.spd:w.cult?4.2:w.boss?4.8:w.bear?4.3:(night?5.3:4.8)*(w.alpha?1.05:1);const mr=standR(w);if(!tg.skip&&d<mr+.2){spd=0;w.face=Math.atan2(dx,dz);if(d<mr){const k=(mr-d)*Math.min(1,dt*8);w.x-=dx/d*k;w.z-=dz/d*k}}}
     else if(w.aggro&&tsafe){const a=Math.atan2(w.z,w.x)+.4,tr=sr+3,tx=Math.cos(a)*tr,tz=Math.sin(a)*tr,td=Math.hypot(tx-w.x,tz-w.z)||1;vx=(tx-w.x)/td;vz=(tz-w.z)/td;spd=3}
-    else{if(w.t<=0){w.t=2+R()*3;w.mv=R()<.6;w.dir=R()*6.28;if(w.guard!=null&&Math.hypot(w.x-w.gx,w.z-w.gz)>9)w.dir=Math.atan2(w.gz-w.z,w.gx-w.x)}if(w.mv){vx=Math.cos(w.dir);vz=Math.sin(w.dir);spd=1.6}}
+    else{if(w.t<=0){w.t=2+R()*3;w.mv=R()<.6;w.dir=R()*6.28;if(w.guard!=null&&Math.hypot(w.x-w.gx,w.z-w.gz)>(w.guard==='b'?3.5:9))w.dir=Math.atan2(w.gz-w.z,w.gx-w.x)}if(w.mv){vx=Math.cos(w.dir);vz=Math.sin(w.dir);spd=1.6}}
     if(w.stuck>0){w.stuck-=dt;spd=0}
     w._mv=spd>0?1:0;
     if(spd){let nx2=w.x+vx*spd*dt,nz2=w.z+vz*spd*dt;
@@ -6636,6 +6654,7 @@ function step(dt){
     w._m.position.set(w.x,H(w.x,w.z)+(w.hit?.25:0)+(K&&K.fly?(w.aggro&&d<6?.6+(K.fly-.6)*clamp((d-2)/4,0,1):K.fly)+Math.sin(now/180+(w.x*7|0))*.25:0),w.z);if(w.face!=null)w._m.rotation.y=w.face+Math.PI;if(K&&K.fly)legs.forEach((l,j)=>l.rotation.z=(j?1:-1)*Math.sin(now/(w.kd==='bat'?45:140))*.6);
     if(!tg.skip&&(!tg.tw||w.boss)&&w.aggro&&(!tsafe||w.cult)&&!flee&&d<(K?K.rng:w.boss?3.6:w.bear?2.6:w.alpha?2.3:1.6)&&w.cd<=0&&!lineBlocked(w.x,w.z,tg.x,tg.z)){if(K){hitPlayer(tg,K.dmg*(tg.rock?.7:1),K.name+' anfaller!');w.cd=w.kd==='bat'||w.kd==='rabid'?.9:1.4}else hitPlayer(tg,(w.boss?35:w.cult?12:w.bear?25:w.alpha?22:10)*(tg.rock?.7:1),w.boss?'Jättebjörnen slår till!':w.cult?'Kultisten slår dig!':w.bear?'Björnen slår till!':w.alpha?'Alfavargen hugger!':'En varg biter dig!');w.cd=w.boss?1.6:w.cult?1.3:w.bear?1.8:w.alpha?1.4:1.2;if(tg.local)SFX.bite()}
     if(d>110&&w.guard==null)removeWolf(w)}
+  borgCheck(dt);
   // ---- the horned one ----
   if(night&&!mon&&f>NIGHT_AT+.06&&PL.length)spawnMonster(PL[(R()*PL.length)|0]);
   if(mon){const tg=near(mon.x,mon.z)||{x:P.x,z:P.z,local:0,skip:1},tsafe=inSafe(tg.x,tg.z);const dx=tg.x-mon.x,dz=tg.z-mon.z,d=Math.hypot(dx,dz)||1;monNear=Math.hypot(P.x-mon.x,P.z-mon.z);mon.cd-=dt;
@@ -6686,7 +6705,7 @@ function step(dt){
   const u=target();let pr='';
   if(u){switch(u.type){
     case 'tree':pr=bigTree(u)?'Hugg jätteträdet':'Hugg träd';break;case 'klabb':case 'skrotbit':case 'sak':pr=`Ta upp ${NAMES[GK(u)].toLowerCase()} ×${u.n||2}`;break;case 'sapling':pr=`Planta · växer ${Math.floor(clamp((absT()-(u.pt||0))*(u.gm||1)/GROW,0,1)*100)}%`;break;case 'rock':break;case 'scrap':pr=`Skrota bilvraket (${u.hp})`;break;
-    case 'grass':break;case 'bush':pr=u.ripe?'Plocka bär':'Inga bär';break;case 'chest':pr=u.open?'Tom kista':chHold&&chHold.d===u?'Öppnar…':third()&&touch?'Tryck för att öppna kistan':touch?'Håll inne Använd för att öppna':'Håll inne E för att öppna';break;
+    case 'grass':break;case 'bush':pr=u.ripe?'Plocka bär':'Inga bär';break;case 'chest':pr=u.open?'Tom kista':!u.lk&&!chHold?(u.gem?'Diamantkista':u.tier===3?'Guldkista':u.tier===2?'Järnkista':'Träkista')+' · '+(third()&&touch?'tryck för att öppna':touch?'håll inne Använd':'håll inne E'):u.lk?'Låst · besegra kultisterna i borgen':chHold&&chHold.d===u?'Öppnar…':third()&&touch?'Tryck för att öppna kistan':touch?'Håll inne Använd för att öppna':'Håll inne E för att öppna';break;
     case 'camp':pr=fuelCnt()>0?(u.lvl<5?`Lägg i bränsle (+${fuelPts()}) · ${u.xp||0}/${FIRENEED[u.lvl+1]} till nivå ${u.lvl+1}`:`Lägg i bränsle`):P.ratt+P.fisk>0?'Grilla maten':`Lägerelden ${Math.round(u.fuel)}% · behöver ved`;break;case 'bench':pr='Arbetsbänk';break;
     case 'cage':pr=u.open?'Tom bur':'Öppna buren';break;case 'utkik':pr='Klättra upp i utsiktstornet';break;case 'mine':pr='Gamla gruvan';break;
     case 'kid':{const w=null;pr=P.kids[u.i]==='home'?(w&&!w.done&&w.day===P.day&&(P[w.k]||0)>=w.n?'Ge '+w.n+' '+NAMES[w.k].toLowerCase()+' till '+KIDNAMES[u.i]:'Prata med '+KIDNAMES[u.i]):KIDNAMES[u.i]}break;
@@ -6816,7 +6835,7 @@ function renderStart(msg){if(typeof msg!=="string")msg="";
     mp=`<div class="mpbox"><label>Ditt namn <input id="nameI" maxlength="16" value="${esc(prefs.name||'')}" placeholder="Skriv ditt namn"></label>`+
       (r?`<p>${esc(r.host)}s skog är igång · natt ${r.day} · ${r.n} av 4 spelare</p>`:`<p>Ingen skog är igång. Starta en så kan de andra gå med.</p>`)+(msg?`<p style="color:#ffd23f">${esc(msg)}</p>`:'')+`</div>`}
   const dfs=Object.entries(DIFFS).map(([k,v])=>`<button data-df="${k}" class="${(prefs.diff||'normal')===k?'on':''}">${v.n}</button>`).join('');
-  const NEWS=prefs.news!==NEWSV?`<div id="news"><b>Nytt i skogen!</b><ul><li>En grön stapel över elden visar hur nära nästa nivå den är. Varje nivå gör kartan större</li><li>Varje räddat barn får ett eget tält i lägret</li><li>Nätterna går fortare ju fler barn som är hemma</li><li>Siffran bredvid figuren visar hur full säcken är</li><li>Större äng runt lägret och tätare dimma</li><li>Allt byggs av ved och skrot. Vapen och säckar finns i kistor eller byts mot pälsar</li><li>Första natten stirrar Väsendet bara</li></ul><button id="newsOk">Okej!</button></div>`:'';
+  const NEWS=prefs.news!==NEWSV?`<div id="news"><b>Nytt i skogen!</b><ul><li>Kultistborgen! En stenborg långt ut i skogen. Besegra alla kultister där inne så öppnas diamantkistan vid altaret. Borgen fylls på igen efter fyra nätter</li><li>Kistorna har olika färg: trä, järn, guld och diamant. Ju finare kista, desto bättre saker</li><li>En grön stapel över elden visar hur nära nästa nivå den är. Varje nivå gör kartan större</li><li>Varje räddat barn får ett eget tält i lägret</li><li>Nätterna går fortare ju fler barn som är hemma</li><li>Siffran bredvid figuren visar hur full säcken är</li><li>Större äng runt lägret och tätare dimma</li><li>Allt byggs av ved och skrot. Vapen och säckar finns i kistor eller byts mot pälsar</li><li>Första natten stirrar Väsendet bara</li></ul><button id="newsOk">Okej!</button></div>`:'';
   const slots=[1,2,3].map(n=>{let sv=null;try{sv=JSON.parse(localStorage.getItem('morkskogen-save-v1'+(n>1?'-s'+n:'')))}catch(_){}return `<button data-slot="${n}" class="${(prefs.slot||1)===n?'on':''}">Skog ${n}<small>${sv&&sv.v===1?'natt '+sv.P.day:'tom'}</small></button>`}).join('');
   $('startBtns').insertAdjacentHTML('beforebegin',mp);
   $('startBtns').insertAdjacentHTML('afterend',`<p class="gemline">Klass: <b>${cl.n}</b> · ◆ ${meta.d} diamanter</p>${NET.room?'':`<div class="dfrow slotrow"><span>Sparplats</span>${slots}</div><div class="dfrow"><span>Svårighet</span>${dfs}</div>`}${NEWS}<div id="lb" hidden></div>`);
