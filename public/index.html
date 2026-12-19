@@ -66,7 +66,7 @@ body.touch #hotbar{left:auto;right:12px;transform:none;bottom:calc(max(14px,env(
 <div class="bars" id="bars"></div>
 <div id="gems"><span class="gi" id="gemI"></span><b id="gemN">0</b><small id="qN"></small><small id="sackN"></small><small id="teamN" hidden>✦ Laganda</small></div>
 <div id="inv"></div><div id="marks"></div>
-<div id="topc"><div id="guide" hidden></div><div id="hint"></div><div id="fireS" hidden></div></div><div id="fireBB" hidden><b></b><i><u></u></i><em><s></s></em></div><div id="bigN"></div><div id="bigMsg" hidden></div><div id="lordBar" hidden><b>Väsendet</b><i><u></u></i></div><div id="cross"></div><div id="holdR" hidden></div><div id="prompt"></div><div id="toast"></div>
+<div id="topc"><div id="guide" hidden></div><div id="hint"></div><div id="fireS" hidden></div></div><div id="fireBB" hidden><b></b><i><u></u></i><em><s></s></em></div><div id="bigN"></div><div id="sackHd" hidden></div><div id="bigMsg" hidden></div><div id="lordBar" hidden><b>Väsendet</b><i><u></u></i></div><div id="cross"></div><div id="holdR" hidden></div><div id="prompt"></div><div id="toast"></div>
 </div>
 <div id="vign"></div><div id="flash"></div>
 <div id="knob"><i></i></div>
@@ -315,8 +315,9 @@ html,body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 #prompt{top:auto;bottom:calc(var(--hbh,60px) + 26px);background:rgba(15,15,15,.72);color:#fff;border:0;border-radius:5px;box-shadow:none;font:700 15px/1.3 system-ui,sans-serif;padding:6px 14px;max-width:min(58vw,420px);overflow:hidden;text-overflow:ellipsis}
 #bigMsg b{font:700 clamp(30px,6vw,54px)/1.05 Kalam,cursive;letter-spacing:0}#bigMsg span{font-weight:600}#bigMsg{top:26%}
 #bigN{position:absolute;left:50%;top:50%;transform:translate(-115%,-20%);font:800 44px/1 system-ui,sans-serif;color:#fff;text-shadow:var(--ol);opacity:0}#bigN.on{animation:bn 1.1s ease-out}@keyframes bn{0%{opacity:0;transform:translate(-115%,10%) scale(.7)}15%{opacity:1;transform:translate(-115%,-20%) scale(1.1)}25%,70%{opacity:1;transform:translate(-115%,-20%) scale(1)}100%{opacity:0;transform:translate(-115%,-60%) scale(1)}}
-#fireBB{position:absolute;transform:translate(-50%,-100%);width:132px;text-align:center}#fireBB[hidden]{display:none}#fireBB b{display:block;font:700 15px/1.1 Kalam,cursive;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000;white-space:nowrap;margin-bottom:3px}
-#fireBB i{display:block;height:15px;background:#2a2a2a;border:2px solid #000}#fireBB u{display:block;height:100%;background:#ffd800}#fireBB em{display:block;height:6px;margin:2px 0 0;background:#2a2a2a;border:1px solid #000}#fireBB s{display:block;height:100%;background:#ff7a2a}
+#sackHd{position:absolute;transform:translate(0,-50%);font:800 30px/1 Kalam,cursive;color:#fff;text-shadow:0 2px 4px #000,0 0 2px #000,0 0 2px #000;pointer-events:none;white-space:nowrap}#sackHd[hidden]{display:none}#sackHd.full{color:#ff8a8a}
+#fireBB{position:absolute;transform:translate(-50%,-100%);width:210px;text-align:center}#fireBB[hidden]{display:none}#fireBB b{display:block;font:700 18px/1.1 Kalam,cursive;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000;white-space:nowrap;margin-bottom:3px}
+#fireBB i{display:block;height:20px;background:#1c1c1c;border:2px solid #000}#fireBB u{display:block;height:100%;background:#4cff2e;transition:width .4s}#fireBB em{display:block;height:6px;margin:2px 0 0;background:#2a2a2a;border:1px solid #000}#fireBB s{display:block;height:100%;background:#ff7a2a}
 .mk{font:700 13px/1.15 system-ui,sans-serif;text-shadow:0 1px 3px #000,0 0 2px #000}.mk svg{filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 1px #000)}.ydot{display:block;width:20px;height:20px;border-radius:50%;background:#ffee00;border:2px solid #000;margin:auto;animation:pul 1.2s infinite}
 #hotbar button{border-radius:6px;background:rgba(58,58,58,.72);border:2px solid transparent}
 #hotbar button.on{border-color:#fff;background:rgba(58,58,58,.9);box-shadow:none}#hotbar button.lt{border-color:#ffe066;background:rgba(120,105,40,.8)}#hotbar button.full{border-color:#ff5a4d!important}
@@ -4997,9 +4998,9 @@ const camp=()=>byT('camp')[0],bench=()=>byT('bench')[0];
 function spot(rng,minR,maxR,sep){for(let n=0;n<400;n++){const a=rng()*6.283,r=minR+Math.sqrt(rng())*(maxR-minR),x=Math.cos(a)*r,z=Math.sin(a)*r;
   if(inPond(x,z,1.5))continue;if(sep&&objs.some(o=>Math.abs(o.x-x)<sep&&Math.abs(o.z-z)<sep&&Math.hypot(o.x-x,o.z-z)<sep))continue;return[x,z]}return null}
 const GEN={
-  tree(rng){const p=spot(rng,15,MAPR,2.4);return p&&{type:'tree',x:p[0],z:p[1],s:.85+rng()*.6,ry:rng()*6,v:rng()<.3?1:0,hp:3}},
-  rock(rng){const p=spot(rng,10,MAPR,1.5);return p&&{type:'rock',x:p[0],z:p[1],s:.5+rng()*.6,rx:rng(),ry:rng()*6,rz:rng(),hp:2}},
-  bush(rng){const p=spot(rng,12,85,1.5);return p&&{type:'bush',x:p[0],z:p[1],ry:rng()*6,ripe:true}},
+  tree(rng){const p=spot(rng,20,MAPR,2.4);return p&&{type:'tree',x:p[0],z:p[1],s:.85+rng()*.6,ry:rng()*6,v:rng()<.3?1:0,hp:3}},
+  rock(rng){const p=spot(rng,15,MAPR,1.5);return p&&{type:'rock',x:p[0],z:p[1],s:.5+rng()*.6,rx:rng(),ry:rng()*6,rz:rng(),hp:2}},
+  bush(rng){const p=spot(rng,16,85,1.5);return p&&{type:'bush',x:p[0],z:p[1],ry:rng()*6,ripe:true}},
   grass(rng){const p=spot(rng,8,85,1);return p&&{type:'grass',x:p[0],z:p[1],ry:rng()*6}},
   chest(rng){const p=spot(rng,25,85,3);return p&&{type:'chest',x:p[0],z:p[1],ry:rng()*6,open:false,tier:Math.hypot(p[0],p[1])>60?2:1}},
   scrap(rng){const p=spot(rng,22,86,5);return p&&{type:'scrap',x:p[0],z:p[1],ry:rng()*6,hp:4}}
@@ -5037,7 +5038,7 @@ const P={x:START[0],z:START[1],yaw:0,pitch:-.05,hp:100,hunger:90,stam:100,batt:1
   ved:0,skrot:0,kristall:0,stol:0,dack:0,radio:0,motor:0,fot:0,pals:0,apals:0,bpals:0,planta:0,kol:0,bensin:0,patroner:0,mag:{},pilar:0,kulor:0,morot:0,gryta:0,bar:2,ratt:0,fisk:0,stekt:0,soppa:0,spett:0,paj:0,buf:{},bandage:0,batteri:1,
   kv:1,tools:{},equip:'hand',day:1,nr:1,pt:0,t:10,wx:'klart',hints:{},kids:['caged','caged','caged','caged','caged','caged'],kidF:[null,null,null,null,null,null],seen:{},
   st:{trad:0,vargar:0,alfa:0,grillat:0,km:0,kistor:0,fisk:0,skrot:0,bjornar:0}};
-const NEWSV=14;const isC=id=>P.cls===id;const FOODM=()=>isC('kock')?1.5:1;
+const NEWSV=15;const isC=id=>P.cls===id;const FOODM=()=>isC('kock')?1.5:1;
 const DIFFS={familj:{n:'Familj',dmg:.3,hp:.6,hunger:.5,spawn:.5,keep:1},latt:{n:'Lätt',dmg:.55,hp:.8,hunger:.7,spawn:.7},normal:{n:'Normal',dmg:1,hp:1,hunger:1,spawn:1},mardrom:{n:'Mardröm',dmg:1.5,hp:1.35,hunger:1.25,spawn:1.4}};let NETDIFF=null;
 const DF=()=>DIFFS[(NET.on&&!NET.host&&NETDIFF)||P.diff]||DIFFS.normal;
 function gem(n,why){meta.d+=n;saveMeta();P.gems=(P.gems||0)+n;invKey='';setTimeout(()=>alive&&toast(`+${n} ◆ ${why}`),1100)}
@@ -5533,7 +5534,7 @@ function use0(){
 }
 function rabFoot(a){P.st.kanin=(P.st.kanin||0)+1;if(P.st.kanin%2===1){dropK('fot',1,a.x,a.z);hint('fot','En kaninfot! Pälshandlaren byter den mot en bättre yxa eller en större säck. Han kommer första gången dag 2.')}}
 function usePot(u){const L=['ratt','fisk','stekt','bar','morot'];let n=0;for(const k of L)n+=P[k]||0;if(n<3)return toast('Grytan behöver 3 matbitar (du har '+n+')');let q=3;for(const k of L){const t=Math.min(q,P[k]||0);P[k]-=t;q-=t}hotKey='';invKey='';bounce(u._m);SFX.whoosh();poof(u.x,H(u.x,u.z)+1.1,u.z,0xffffff,12);P.st.grillat++;give('gryta',1,true);toast('En gryta! Den mättar 70')}
-const mult=()=>1+P.kids.filter(k=>k==='home').length+new Set(byT('bed').map(d=>d.k||1)).size;
+const nightSpd=()=>1+.12*P.kids.filter(k=>k==='home').length;const mult=()=>1+P.kids.filter(k=>k==='home').length+new Set(byT('bed').map(d=>d.k||1)).size;
 function useClock(u){if(P.t/DAY<NIGHT_AT)return toast('Månklockan fungerar bara på natten');if((u.nu||0)>P.nr)return toast('Klockan vilar i '+(u.nu-P.nr)+' nätter till');if(CLIENT())return mpSend({t:'skip',id:u.id});skipNight(u)}
 function skipNight(u){if(!u||P.t/DAY<NIGHT_AT||(u.nu||0)>P.nr)return;u.nu=P.nr+3;mpTouch(u);SFX.win();bigMsg('Månen rusar över himlen','Natten är förbi');for(const w of wolves.slice())if(w.cult||w.hunter||w.boss)removeWolf(w);P.t=DAY-.01}
 const longRay=new THREE.Raycaster();longRay.far=34;longRay.camera=camera;const arrows=[];
@@ -5700,13 +5701,13 @@ function throwStep(dt){for(const t of THROWN.slice()){t.t+=dt/(t.dur||.55);const
 function THREE_rm(a,x){const i=a.indexOf(x);if(i>=0)a.splice(i,1)}
 function feedFuel(c,k,q){if(!c||!objs.includes(c))return;const [xp,f]=FUELV[k];const n=q*xp;tgAdd('ved',n);const was=c.fuel;c.fuel=Math.min(100,c.fuel+q*f);c.xp=(c.xp||0)+n;SFX.whoosh();poof(c.x,H(c.x,c.z)+2,c.z,0xffb347,10+Math.min(20,n*2));bounce(c._m);
   let up=false;while(c.lvl<5&&c.xp>=FIRENEED[c.lvl+1]){c.xp-=FIRENEED[c.lvl+1];c.lvl++;up=true}if(c.lvl>=5)c.xp=0;
-  if(up){c.fuel=Math.max(c.fuel,60);removeObj(c,true);spawn(c);SFX.craft();poof(0,2,0,0xffb347,30);toast('🔥 Lägerelden växte till nivå '+c.lvl+'!')}
+  if(up){c.fuel=Math.max(c.fuel,60);removeObj(c,true);spawn(c);SFX.craft();poof(0,2,0,0xffb347,30);bigMsg('Elden nådde nivå '+c.lvl+'!',c.lvl>=5?'Hela skogen syns nu':'Kartan har blivit större')}
   else{queueMicrotask(()=>mpTouch(c));toast(was<=0?'Lägerelden flammar upp igen!':c.lvl<5?`+${n} poäng · ${c.xp}/${FIRENEED[c.lvl+1]} till nivå ${c.lvl+1}`:`Lägerelden ${Math.round(c.fuel)}%`)}}
 function feedCamp(c){bounce(c._m);const meat=P.ratt+P.fisk;
   if(fuelCnt()<1){if(meat>0)return grill();return toast(`Lägerelden ${Math.round(c.fuel)}%. Hugg ved och lägg i elden!`)}
   let n=0,fu=0;for(const [k,[xp,f]] of Object.entries(FUELV)){const q=k==='ved'?Math.min(10,P[k]||0):(P[k]||0);if(!q)continue;n+=q*xp;fu+=q*f;P[k]-=q}if(P.ved===0)tgAdd('ved',n);hotKey='';invKey='';const was=c.fuel;c.fuel=Math.min(100,c.fuel+fu);c.xp=(c.xp||0)+n;SFX.whoosh();poof(0,2.2,0,0xffb347,10+Math.min(20,n));
   let up=false;while(c.lvl<5&&c.xp>=FIRENEED[c.lvl+1]){c.xp-=FIRENEED[c.lvl+1];c.lvl++;up=true}if(c.lvl>=5)c.xp=0;
-  if(up){c.fuel=Math.max(c.fuel,60);removeObj(c,true);spawn(c);SFX.craft();poof(0,2,0,0xffb347,30);toast('🔥 Lägerelden växte till nivå '+c.lvl+'!')}
+  if(up){c.fuel=Math.max(c.fuel,60);removeObj(c,true);spawn(c);SFX.craft();poof(0,2,0,0xffb347,30);bigMsg('Elden nådde nivå '+c.lvl+'!',c.lvl>=5?'Hela skogen syns nu':'Kartan har blivit större')}
   else{queueMicrotask(()=>mpTouch(c));toast(was<=0?'Lägerelden flammar upp igen!':c.lvl<5?`+${n} poäng · ${c.xp}/${FIRENEED[c.lvl+1]} till nivå ${c.lvl+1}`:`Lägerelden ${Math.round(c.fuel)}%`)}
   if(meat>0)setTimeout(grill,400)}
 const LOOT={3:[['bensin',1,1],['kol',3,5],['kulor',6,10],['patroner',4,8],['pilar',8,14],['bandage',1,2],['batteri',1,2]],1:[['kol',2,3],['batteri',1,1],['bandage',1,1],['skrot',3,5],['stekt',1,2],['morot',2,3],['bar',3,5]],2:[['bensin',1,1],['kol',3,5],['batteri',1,2],['bandage',1,2],['skrot',6,9],['kulor',5,9],['stekt',2,3]]};
@@ -5718,7 +5719,7 @@ const POIS=[['mine',64,78,[[-2.4,-1.2,'malm'],[2.4,-1.4,'malm'],[0,1.8,'malm'],[
 // keep the playable area stocked so nobody gets stuck behind the fog
 function restock(first){const zr=zoneR()-2,cnt=t=>objs.filter(o=>o.type===t&&Math.hypot(o.x,o.z)<zr).length,rng=R;
   const want={tree:first?16:12,scrap:first?2:1,bush:3};
-  for(const [t,n] of Object.entries(want)){let c=cnt(t),tries=0;while(c<n&&tries++<60){const p=spot(rng,9,Math.max(12,zr),t==='tree'?2.4:2);if(!p||inPond(p[0],p[1],1))continue;
+  for(const [t,n] of Object.entries(want)){let c=cnt(t),tries=0;while(c<n&&tries++<60){const p=spot(rng,t==='tree'?14:11,Math.max(18,zr),t==='tree'?2.4:2);if(!p||inPond(p[0],p[1],1))continue;
     if(t==='tree')spawn({type:'tree',x:p[0],z:p[1],s:.8+rng()*.5,ry:rng()*6,v:rng()<.3?1:0,hp:3});
     else if(t==='scrap')spawn({type:'scrap',x:p[0],z:p[1],ry:rng()*6,hp:4});else spawn({type:'bush',x:p[0],z:p[1],ry:rng()*6,ripe:true});c++}}}
 function genLake(){const L=LAKE();if(!L)return;const keep={cage:1,camp:1,bench:1,islchest:1};
@@ -6084,7 +6085,7 @@ let invKey='';
 let dayIc='';
 function hud(){
   for(const [,k] of BARS){$('b_'+k).style.width=Math.max(0,P[k])+'%';$('bw_'+k).classList.toggle('low',k!=='stam'&&k!=='batt'&&P[k]<25)}
-  const ikNow=meta.d+'|'+slotsUsed(P)+'|'+bagCap();if(invKey!==ikNow){invKey=ikNow;$('gemN').textContent=meta.d;const u=slotsUsed(P),c=bagCap();if(hud.u!=null&&u!==hud.u&&alive){const e=$('bigN');e.textContent=u+'/'+c;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}hud.u=u;$('sackN').textContent=`Säck ${u}/${c}`;hotKey='';$('sackN').classList.toggle('full',u>=c)}
+  const ikNow=meta.d+'|'+slotsUsed(P)+'|'+bagCap();if(invKey!==ikNow){invKey=ikNow;$('gemN').textContent=meta.d;const u=slotsUsed(P),c=bagCap();if(hud.u!=null&&u!==hud.u&&alive&&!prefs.third){const e=$('bigN');e.textContent=u+'/'+c;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}hud.u=u;$('sackN').textContent=`Säck ${u}/${c}`;hotKey='';$('sackN').classList.toggle('full',u>=c)}
   const f=P.t/DAY,c=camp(),night=f>=NIGHT_AT;$('dayN').textContent='Dag '+Math.min(P.day,GOAL);
   $('tod').textContent=(night?(P.nr%5===0?'Fullmåne':'Natt'):f>.45?'Skymning':mult()>1?mult()+' dagar per natt':'')+(P.wx==='dimma'?' · dimma':P.wx==='sno'?' · snö':P.wx==='regn'?' · regn':P.wx==='storm'?' · storm':'');
   const left=night?(1-f)*DAY:(NIGHT_AT-f)*DAY,fill=night?(1-f)/(1-NIGHT_AT):1-f/NIGHT_AT;
@@ -6102,7 +6103,9 @@ function updMarks(){const list=[],c=camp(),dc=Math.hypot(P.x,P.z);
   {const gi=P.guide,dot=(d,h)=>list.push({x:d.x,y:H(d.x,d.z)+h,z:d.z,ico:'dot',t:'',onlyOn:1}),near=(a,n,m)=>a.map(d=>[dist(d,P),d]).filter(q=>q[0]<(m||40)).sort((p,q)=>p[0]-q[0]).slice(0,n).forEach(q=>dot(q[1],q[1].type==='tree'?2.1:q[1].type==='bush'?1.7:1));
     const trees=()=>near(byT('tree').filter(d=>!bigTree(d)),3),wood=()=>{if(P.ved>0||P.carry)dot(c,2.6);else if(byT('klabb').some(d=>dist(d,P)<25))near(byT('klabb'),3);else trees()},b=bench();
     if(gi===0)trees();else if(gi===1||gi===5)wood();else if(gi===2){if(P.skrot||P.stol||P.dack||P.radio||P.motor){const g=grindPos();if(g)dot(g,2)}else near(objs.filter(d=>JUNK[GK(d)]||GK(d)==='skrot'),3)}else if(gi===3){if(b&&haveN('ved')>=3||P.ved>=3||b&&(b.res||{}).ved>=3)dot(b,2);else trees()}else if(gi===4)near(byT('chest').filter(d=>!d.open),2);else if(gi===6){if(b&&P.ved+((b.res||{}).ved||0)>=20)dot(b,2);else trees()}}
-  {const e=$('fireBB');mkV.set(c.x,H(c.x,c.z)+3.5,c.z).project(camera);const on=dc<24&&mkV.z<1&&Math.abs(mkV.x)<1.05&&mkV.y<1.2&&mkV.y>-1&&$('bigMsg').hidden;if(e.hidden===on)e.hidden=!on;if(on){e.style.left=((mkV.x*.5+.5)*innerWidth)+'px';{const tc=$('topc'),px=(mkV.x*.5+.5)*innerWidth,lim=Math.abs(px-innerWidth/2)<tc.offsetWidth*.5+50&&tc.offsetHeight>8?tc.offsetTop+tc.offsetHeight+52:96;e.style.top=Math.max(lim,(-mkV.y*.5+.5)*innerHeight)+'px'}const nx=FIRENEED[c.lvl+1],k=c.lvl+'|'+c.xp+'|'+Math.round(c.fuel/2);if(e._k!==k){e._k=k;e.children[0].textContent=nx?`nivå ${c.lvl}: ${c.xp||0}/${nx}`:'högsta nivå';e.children[1].firstChild.style.width=(nx?Math.min(1,(c.xp||0)/nx)*100:100)+'%';e.children[2].firstChild.style.width=clamp(c.fuel,0,100)+'%'}}}
+  {const e=$('sackHd'),u=slotsUsed(P),cp=bagCap();let on=prefs.third&&alive&&!P.dead&&u>0&&$('bigMsg').hidden&&!paused;if(on){mkV.set(P.x,H(P.x,P.z)+2.1,P.z).project(camera);on=mkV.z<1&&Math.abs(mkV.x)<.9&&mkV.y<1}
+   if(e.hidden===on)e.hidden=!on;if(on){e.style.left=((mkV.x*.5+.5)*innerWidth+innerHeight*.07)+'px';e.style.top=((-mkV.y*.5+.5)*innerHeight)+'px';const t=u+'/'+cp;if(e.textContent!==t){e.textContent=t;e.classList.toggle('full',u>=cp)}}}
+  {const e=$('fireBB');mkV.set(c.x,H(c.x,c.z)+3.5,c.z).project(camera);const on=dc<36&&mkV.z<1&&Math.abs(mkV.x)<1.05&&mkV.y<1.2&&mkV.y>-1&&$('bigMsg').hidden;if(e.hidden===on)e.hidden=!on;if(on){e.style.left=((mkV.x*.5+.5)*innerWidth)+'px';{const tc=$('topc'),px=(mkV.x*.5+.5)*innerWidth,lim=Math.abs(px-innerWidth/2)<tc.offsetWidth*.5+50&&tc.offsetHeight>8?tc.offsetTop+tc.offsetHeight+52:96;e.style.top=Math.max(lim,(-mkV.y*.5+.5)*innerHeight)+'px'}const nx=FIRENEED[c.lvl+1],k=c.lvl+'|'+c.xp+'|'+Math.round(c.fuel/2);if(e._k!==k){e._k=k;e.children[0].textContent=nx?`Eld nivå ${c.lvl} · ${c.xp||0}/${nx}`:'Elden är på högsta nivå';e.children[1].firstChild.style.width=(nx?Math.min(1,(c.xp||0)/nx)*100:100)+'%';e.children[2].firstChild.style.width=clamp(c.fuel,0,100)+'%'}}}
   const bx=$('marks');while(bx.children.length<list.length){const e=document.createElement('div');e.className='mk';bx.appendChild(e)}
   camera.updateMatrixWorld();
   [...bx.children].forEach((e,i)=>{const m=list[i];if(!m){e.style.display='none';return}e.style.display='';
@@ -6176,9 +6179,9 @@ function lightFor(f){
   skyMat.uniforms.top.value.copy(top);skyMat.uniforms.bot.value.copy(sky);{const sx=sun.position.x-P.x,sz=sun.position.z-P.z,L=Math.hypot(sx,sun.position.y,sz)||1;skyMat.uniforms.sd.value.set(sx/L,sun.position.y/L,sz/L);skyMat.uniforms.sk.value=wet?k*.3:k;skyMat.uniforms.sc.value.set((f>.42&&f<.6)||f<.08?0xff9a50:0xffe2b0)}dome.position.copy(camera.position);
   scene.background=sky;
   // fog: misty green by day, black by night
-  scene.fog.color.copy(sky).lerp(cFogD,.35*k);
+  scene.fog.color.copy(sky).lerp(cFogD,.6*k);
   const sr=safeR(),inside=Math.hypot(P.x,P.z)<sr;
-  scene.fog.near=k>.5?12:2;hemi.color.setRGB(.82+(.31-.82)*(1-k),.87+(.27-.87)*(1-k),.9+(.6-.9)*(1-k));hemi.groundColor.setRGB(.5*k+.12,.56*k+.1,.44*k+.2);scene.fog.far=((inTower(P.x,P.z)?12:0)+(wet?45:65)*k)*(P.wx==='dimma'?.38:1)*clamp((zoneR()-Math.hypot(P.x,P.z))/14+.35,.35,1)+(1-k)*(inside?Math.max(26,sr+10):(full?26:19))+(P.lamp&&P.batt>0?(1-k)*6:0);
+  scene.fog.near=k>.5?7:2;hemi.color.setRGB(.82+(.31-.82)*(1-k),.87+(.27-.87)*(1-k),.9+(.6-.9)*(1-k));hemi.groundColor.setRGB(.5*k+.12,.56*k+.1,.44*k+.2);scene.fog.far=((inTower(P.x,P.z)?12:0)+(wet?40:54)*k)*(P.wx==='dimma'?.38:1)*clamp((zoneR()-Math.hypot(P.x,P.z))/14+.35,.35,1)+(1-k)*(inside?Math.max(26,sr+10):(full?26:19))+(P.lamp&&P.batt>0?(1-k)*6:0);
   const dim=P.wx==='storm'?.55:wet?.75:1;
   sun.intensity=(.16+.44*k)*dim;sun.color.set(k<.3?0x9c8cff:(f>.42&&f<.6)||f<.08?0xffb87a:0xfff1dc);hemi.intensity=(1.3-.24*k)*dim+flashT*2.5;mCloud.emissive.setRGB(.72*k*dim+.04,.76*k*dim+.05,.82*k*dim+.08);mCloud.opacity=.35+.43*k;
   const a=f*Math.PI*2;sun.position.set(P.x+Math.cos(a)*50,Math.max(10,Math.sin(a+.6)*60),P.z+30);sun.target.position.set(P.x,0,P.z);
@@ -6218,10 +6221,24 @@ function bestUpdate(n){const b=LS.get(BEST)||0;if(n>b)LS.set(BEST,n);return Math
 // ================= kids =================
 function setupKids(){for(const k of kidsE)scene.remove(k._m);kidsE.length=0;
   for(let i=0;i<KN;i++){const g=makeKid(i),cage=objs.find(d=>d.type==='cage'&&d.kid===i),st=P.kids[i];const k={i,st,_m:g,x:0,z:0};
-    if(st==='caged'&&cage){k.x=cage.x;k.z=cage.z}else if(st==='follow'){k.x=P.x+1;k.z=P.z+1}else{const a=i*1.571+.4;k.x=Math.cos(a)*3.3;k.z=Math.sin(a)*3.3}
+    if(st==='caged'&&cage){k.x=cage.x;k.z=cage.z}else if(st==='follow'){k.x=P.x+1;k.z=P.z+1}else{const q=kidSpot(i);k.x=q[0];k.z=q[1]}
     g.position.set(k.x,H(k.x,k.z),k.z);scene.add(g);kidsE.push(k)}}
 function kidLeader(i){const f=P.kidF&&P.kidF[i];if(!f||f===NET.id)return{x:P.x,z:P.z,yaw:P.yaw,me:true};const p=NET.peers.get(f);return p?{x:p.x,z:p.z,yaw:p.st?p.st.yaw:0,me:false}:{x:P.x,z:P.z,yaw:P.yaw,me:true}}
-function updKids(dt,now){for(const k of kidsE){k.st=P.kids[k.i];if(k._m.__b)k._m.__b.face=k.st==='caged'?'ledsen':'glad';
+const tentA=i=>i*(6.283/KN)+.92,tentSpot=i=>[Math.cos(tentA(i))*8.2,Math.sin(tentA(i))*8.2],kidSpot=i=>[Math.cos(tentA(i))*6.4,Math.sin(tentA(i))*6.4];
+const tentsE=[];let tentGeo=null;
+function makeTent(i){if(!tentGeo){const w=1.25,d=1.3,h=1.75,v=[-w,0,d, w,0,d, 0,h,d,  w,0,-d, -w,0,-d, 0,h,-d,  -w,0,d, 0,h,d, 0,h,-d, -w,0,d, 0,h,-d, -w,0,-d,  w,0,d, w,0,-d, 0,h,-d, w,0,d, 0,h,-d, 0,h,d];
+    tentGeo=new THREE.BufferGeometry();tentGeo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));tentGeo.computeVertexNormals()}
+  const g=new THREE.Group(),c=new THREE.Color(KIDCOL[i]);g.add(new THREE.Mesh(tentGeo,M(c,{side:THREE.DoubleSide})));
+  const dv=[-.55,0,0, .55,0,0, 0,1.25,0],dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.Float32BufferAttribute(dv,3));dg.computeVertexNormals();
+  const door=new THREE.Mesh(dg,M(0x1b1530,{side:THREE.DoubleSide}));door.position.z=1.32;g.add(door);
+  const pole=box(.06,.7,.06,M(0x5a3a22));pole.position.set(0,2.05,-1.05);g.add(pole);const fl=box(.4,.24,.03,M(c.clone().offsetHSL(0,0,.12)));fl.position.set(.22,2.27,-1.05);g.add(fl);
+  const mat=box(1.1,.05,.7,M(c.clone().multiplyScalar(.6)));mat.position.set(0,.03,1.75);g.add(mat);
+  const q=tentSpot(i);g.position.set(q[0],H(q[0],q[1])-.05,q[1]);g.rotation.y=Math.atan2(-q[0],-q[1]);g.userData={tent:i};return g}
+function updTents(){for(let i=0;i<KN;i++){const on=P.kids[i]==='home';let t=tentsE[i];
+    if(on&&!t){t=tentsE[i]=makeTent(i);scene.add(t);poof(t.position.x,t.position.y+1,t.position.z,KIDCOL[i],18)}
+    else if(on&&t.parent!==scene)scene.add(t);
+    else if(!on&&t){scene.remove(t);tentsE[i]=null}}}
+function updKids(dt,now){updTents();for(const k of kidsE){k.st=P.kids[k.i];if(k._m.__b)k._m.__b.face=k.st==='caged'?'ledsen':'glad';
   if(k.st==='follow'){const L=kidLeader(k.i),dx=L.x-k.x,dz=L.z-k.z,d=Math.hypot(dx,dz);if(!k.trail)k.trail=[];const tl=k.trail,last=tl[tl.length-1];
     if(!last||Math.hypot(L.x-last[0],L.z-last[1])>.6){tl.push([L.x,L.z]);if(tl.length>90)tl.shift()}
     if(d>30){k.x=L.x+Math.sin(L.yaw)*1.5;k.z=L.z+Math.cos(L.yaw)*1.5;k.trail=[]}
@@ -6231,7 +6248,7 @@ function updKids(dt,now){for(const k of kidsE){k.st=P.kids[k.i];if(k._m.__b)k._m
       if(!wallAt(nx,nz,.3)){k.x=nx;k.z=nz}else if(!wallAt(nx,k.z,.3))k.x=nx;else if(!wallAt(k.x,nz,.3))k.z=nz}
     k._m.rotation.y=Math.atan2(-dx,-dz);k._m.position.set(k.x,H(k.x,k.z)+(d>1.8?Math.abs(Math.sin(now/110))*.12:0),k.z);
     if(L.me&&inSafe(k.x,k.z)&&inSafe(P.x,P.z)){P.kids[k.i]='home';k.st='home';mpSend({t:'kids',kids:P.kids,kidF:P.kidF,by:NET.name});rescued(k.i)}}
-  else if(k.st==='home'){const a=k.i*(6.283/KN)+.4,tx=Math.cos(a)*3.3,tz=Math.sin(a)*3.3,d=Math.hypot(tx-k.x,tz-k.z);if(d>.1){const sp=Math.min(d,3*dt);k.x+=(tx-k.x)/d*sp;k.z+=(tz-k.z)/d*sp}
+  else if(k.st==='home'){const q=kidSpot(k.i),tx=q[0],tz=q[1],d=Math.hypot(tx-k.x,tz-k.z);if(d>.1){const sp=Math.min(d,3*dt);k.x+=(tx-k.x)/d*sp;k.z+=(tz-k.z)/d*sp}
     k._m.position.set(k.x,H(k.x,k.z)+(d<.2?.12:0),k.z);k._m.rotation.y=Math.atan2(k.x,k.z);if(d<.2)k._m.rotation.y=Math.atan2(k.x,k.z)+Math.sin(now/900+k.i)*.3}
   else{if(k.st==='caged'){const cg=objs.find(d=>d.type==='cage'&&d.kid===k.i);if(cg){k.x=cg.x;k.z=cg.z;k._m.position.set(k.x,H(k.x,k.z),k.z)}}k._m.rotation.y=Math.sin(now/700+k.i)*.8}}}
 function rescued(i){tgAdd('barn');SFX.kid();SFX.win();gem(5,'för att du räddade '+KIDNAMES[i]);const home=P.kids.filter(k=>k==='home').length;
@@ -6385,7 +6402,7 @@ function dawn(){
   for(const w of wolves.slice())if(!w.guard&&w.guard!==0&&!w.bear&&!w.pet&&R()<.6)removeWolf(w);
   bestUpdate(P.day-1);
   if(P.day>GOAL){end(true);return}
-  rollWeather();if(P.day-was>1)bigMsg('Dag '+Math.min(P.day,GOAL),P.day-was+' dagar gick i natt');else if(P.wx==='klart')toast('Natten överlevd! Dag '+P.day);kidJobs();dawnJunk();for(const d of byT('pump'))if(!d.full){d.full=true;d._catch.visible=true;mpTouch(d)}
+  rollWeather();if(P.day-was>1)bigMsg('Dag '+Math.min(P.day,GOAL)+'  ×'+(P.day-was),P.day-was+' dagar gick i natt');else if(P.wx==='klart')toast('Natten överlevd! Dag '+P.day);kidJobs();dawnJunk();for(const d of byT('pump'))if(!d.full){d.full=true;d._catch.visible=true;mpTouch(d)}
   for(const d of objs){if(d.type==='bush'){d.ripe=true;d._berries.visible=true}if(d.type==='trap'&&!d.full&&R()<.6){d.full=true;d._catch.visible=true;mpTouch(d)}}
   mpSend({t:'day',day:P.day,nr:P.nr});
   if(count('tree')<180)for(let i=0;i<15;i++)gen('tree');
@@ -6477,7 +6494,7 @@ function step(dt){
       setHeld(tpMe,P.carry?(P.carry.k==='skrot'?'skrotbit':'klabb'):P.equip);if(tpMe.arms&&tpMe.arms[1]){tpMe.arms[1].rotation.x=swing>0?-1.6*Math.sin(swing/.3*Math.PI):W().r?-1.3:-.35}if(tpMe.sl)tpMe.sl.intensity=0}}}
 
   // ---- time ----
-  P.t+=dt;if(P.t>=DAY){if(CLIENT())P.t=DAY-.01;else{dawn();if(!alive)return}}
+  P.t+=dt*(P.t/DAY>=NIGHT_AT?nightSpd():1);if(P.t>=DAY){if(CLIENT())P.t=DAY-.01;else{dawn();if(!alive)return}}
   const f=P.t/DAY,night=f>=NIGHT_AT,full=P.nr%5===0;
   flashT=Math.max(0,flashT-dt*3);
   if(!warned&&f>.47){warned=true;toast('Solen går ner…');hint('night'+Math.min(P.nr,2),P.nr===1?'Gå tillbaka till lägerelden innan det blir mörkt. Något kommer att stirra på dig i natt.':'Något med horn vandrar i mörkret. Lys på det med ficklampan (T) så flyr det.')}
@@ -6799,7 +6816,7 @@ function renderStart(msg){if(typeof msg!=="string")msg="";
     mp=`<div class="mpbox"><label>Ditt namn <input id="nameI" maxlength="16" value="${esc(prefs.name||'')}" placeholder="Skriv ditt namn"></label>`+
       (r?`<p>${esc(r.host)}s skog är igång · natt ${r.day} · ${r.n} av 4 spelare</p>`:`<p>Ingen skog är igång. Starta en så kan de andra gå med.</p>`)+(msg?`<p style="color:#ffd23f">${esc(msg)}</p>`:'')+`</div>`}
   const dfs=Object.entries(DIFFS).map(([k,v])=>`<button data-df="${k}" class="${(prefs.diff||'normal')===k?'on':''}">${v.n}</button>`).join('');
-  const NEWS=prefs.news!==NEWSV?`<div id="news"><b>Nytt i skogen!</b><ul><li>Allt byggs av ved och skrot. Sten, fiber och järn är borta</li><li>Stolar, däck och radioapparater finns i husen. Släpp dem i den röda kvarnen</li><li>Vapen, yxor och säckar ligger i kistor eller byts mot pälsar</li><li>Sängar och räddade barn gör att flera dagar går per natt</li><li>Kultisterna kommer var fjärde natt</li><li>Första natten stirrar Väsendet bara</li></ul><button id="newsOk">Okej!</button></div>`:'';
+  const NEWS=prefs.news!==NEWSV?`<div id="news"><b>Nytt i skogen!</b><ul><li>En grön stapel över elden visar hur nära nästa nivå den är. Varje nivå gör kartan större</li><li>Varje räddat barn får ett eget tält i lägret</li><li>Nätterna går fortare ju fler barn som är hemma</li><li>Siffran bredvid figuren visar hur full säcken är</li><li>Större äng runt lägret och tätare dimma</li><li>Allt byggs av ved och skrot. Vapen och säckar finns i kistor eller byts mot pälsar</li><li>Första natten stirrar Väsendet bara</li></ul><button id="newsOk">Okej!</button></div>`:'';
   const slots=[1,2,3].map(n=>{let sv=null;try{sv=JSON.parse(localStorage.getItem('morkskogen-save-v1'+(n>1?'-s'+n:'')))}catch(_){}return `<button data-slot="${n}" class="${(prefs.slot||1)===n?'on':''}">Skog ${n}<small>${sv&&sv.v===1?'natt '+sv.P.day:'tom'}</small></button>`}).join('');
   $('startBtns').insertAdjacentHTML('beforebegin',mp);
   $('startBtns').insertAdjacentHTML('afterend',`<p class="gemline">Klass: <b>${cl.n}</b> · ◆ ${meta.d} diamanter</p>${NET.room?'':`<div class="dfrow slotrow"><span>Sparplats</span>${slots}</div><div class="dfrow"><span>Svårighet</span>${dfs}</div>`}${NEWS}<div id="lb" hidden></div>`);
