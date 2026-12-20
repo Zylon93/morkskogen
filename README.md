@@ -19,6 +19,8 @@ Ett 3D-överlevnadsspel med blockfigurer för hela familjen. Håll lägerelden v
 - **Vulkanen** (stora skogen): lava bränns. Offra skrot och pälsar vid altaret för belöningar.
 - **Snöområdet** (stora skogen): man fryser utan varm jacka. Isbjörnen vaktar en frusen diamantkista.
 - **Sågverket**: starta sågen med en bensindunk, sedan blir all ved dubbelt i tre nätter. En alfavarg vaktar huset.
+- **Övergivna byn**: fyra hus att leta i. Ring i klockan så kommer fyra vargar, besegra dem så öppnas diamantkistan.
+- **Fyren** på ön i sjön: tänd den med en bensindunk så ritas hela skogen in på kartan, och den lyser hela natten.
 - **Gläntan**: linda den skadade älgkalven, mata den två gånger och skydda den mot vargarna. Sedan vaktar den lägret.
 
 ## Bygg vid arbetsbänken
