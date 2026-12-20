@@ -10,7 +10,7 @@ const crypto = require('crypto');
 const PORT = +process.env.PORT || 8095;
 const MAX_PLAYERS = +process.env.MAX_PLAYERS || 4;
 const PUB = path.join(__dirname, 'public');
-const TYPES = { '.glb': 'model/gltf-binary', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
+const TYPES = { '.glb': 'model/gltf-binary', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.txt': 'text/plain; charset=utf-8' };
 
 // ---------- topplista ----------
 const DATA_DIR = process.env.DATA_DIR || (fs.existsSync('/data') ? '/data/scores' : path.join(__dirname, 'data'));
@@ -48,7 +48,7 @@ const server = http.createServer((req, res) => {
   fs.readFile(file, (err, buf) => {
     if (err) { res.writeHead(404); return res.end('Hittades inte'); }
     const ext = path.extname(file), gz = /\bgzip\b/.test(req.headers['accept-encoding'] || '') && ['.html', '.js', '.glb', '.json'].includes(ext);
-    const hdr = { 'content-type': TYPES[ext] || 'application/octet-stream', 'cache-control': ext === '.glb' ? 'public, max-age=86400' : 'no-cache' };
+    const hdr = { 'content-type': TYPES[ext] || 'application/octet-stream', 'cache-control': ext === '.glb' || ext === '.mp3' ? 'public, max-age=86400' : 'no-cache' };
     if (gz) { const key = file + ':' + buf.length; let z = GZ.get(key); if (!z) { z = zlib.gzipSync(buf, { level: 9 }); GZ.set(key, z); } hdr['content-encoding'] = 'gzip'; res.writeHead(200, hdr); return res.end(z); }
     res.writeHead(200, hdr);
     res.end(buf);
