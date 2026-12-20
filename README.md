@@ -8,6 +8,20 @@ Ett 3D-överlevnadsspel med blockfigurer för hela familjen. Håll lägerelden v
 - Vapen, yxor och säckar hittas i kistor eller byts mot pälsar hos pälshandlaren (dag 2, sedan var tredje dag).
 - Varje sorts säng och varje räddat barn gör att en dag extra går per natt.
 - Första natten stirrar Väsendet bara. Kultisterna anfaller elden var fjärde natt.
+- Elden har sex nivåer i nya spel. Varje nivå öppnar mer av skogen, som är 184 meter till kanten. Gamla sparningar behåller den lilla skogen.
+- Kistor ger en sak var. Varje päls kan bytas en gång per spelare.
+
+## Platser i skogen
+
+- **Älvängen**: plantera ekollon från svampvargarna vid moderträdets rötter. Belöning: stark yxa och älvtavla (älvodlingar).
+- **Kultistborgen**: besegra vakterna så öppnas diamantkistan. Fylls på efter fyra nätter.
+- **Verkstaden**: hitta tre städbitar, bygg städet och smid motorsåg, ammolåda eller bandage.
+- **Vulkanen** (stora skogen): lava bränns. Offra skrot och pälsar vid altaret för belöningar.
+- **Snöområdet** (stora skogen): man fryser utan varm jacka. Isbjörnen vaktar en frusen diamantkista.
+
+## Bygg vid arbetsbänken
+
+Nivå 3: radar, fartplatta och biobränsleverk. Nivå 4: teleporter (bygg två).
 
 ## Installera i Dockhand
 
