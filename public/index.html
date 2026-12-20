@@ -6227,6 +6227,7 @@ function drawBig(){const C=$('bigC'),g=C.getContext('2d'),W=C.width,s2=W/(190*WS
   g.strokeStyle='#5a3a1a';g.lineWidth=2.5/s2;for(const d of objs)if(d._segs&&(WALLISH[d.type]||POISEG[d.type]&&d.seen))for(const q of d._segs){g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(q[2],q[3]);g.stroke()}
   for(const d of objs){if(HUTS[d.type])dot(d.x,d.z,'#d99a55',6);else if(d.type==='chest'&&!d.open&&(d.seen||P.tools.radar))dot(d.x,d.z,d.gem?'#6ff3ff':'#ffd23f',d.gem?6:5);
     else if(d.type==='scrap'&&d.seen)dot(d.x,d.z,'#b5652e',5);else if(d.type==='post'&&d.fuel>0)dot(d.x,d.z,'#ffb347',3);else if(d.type==='fire'&&d.fuel>0)dot(d.x,d.z,'#ff7a3d',4);else if(d.type==='tent')dot(d.x,d.z,'#ff7a3d',4);else if(d.type==='loot')dot(d.x,d.z,'#ff9ad5',6);else if(d.type==='meteor')dot(d.x,d.z,'#ff5a1f',7);else if(d.type==='tower')dot(d.x,d.z,'#d99a55',5);else if(d.type==='trader')dot(d.x,d.z,'#b77cff',8);else if(d.type==='car'&&d.seen)dot(d.x,d.z,(d.fix||0)>=3?'#3a7bd5':'#9aa3b8',6)}
+  for(const d of objs){const q=SPEC[d.type];if(!q||!(d.seen||P.tools.radar))continue;g.save();g.translate(d.x,d.z);g.scale(1/s2,1/s2);g.textAlign='center';g.strokeStyle='#000';g.lineWidth=3;g.fillStyle=q[1];g.font='700 22px sans-serif';g.strokeText(q[0],0,8);g.fillText(q[0],0,8);g.font='700 13px sans-serif';g.strokeText(q[2],0,24);g.fillText(q[2],0,24);g.restore()}
   for(const d of objs)if(d.type==='cage'&&(P.seen[d.kid]||d.open||P.tools.radar)){dot(d.x,d.z,d.open?'#888':'#ff3b5c',8);if(!d.open){g.save();g.translate(d.x,d.z);g.scale(1/s2,1/s2);g.fillStyle='#fff';g.font='bold 15px system-ui';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#1b1530';g.strokeText(KIDNAMES[d.kid],0,-14);g.fillText(KIDNAMES[d.kid],0,-14);g.restore()}}
   dot(0,0,camp().fuel>0?'#ff7a3d':'#555',10);
   for(const k of kidsE)if(k.st==='follow')dot(k.x,k.z,'#7fdcff',6);
@@ -6237,6 +6238,7 @@ function drawBig(){const C=$('bigC'),g=C.getContext('2d'),W=C.width,s2=W/(190*WS
   g.fillStyle='#ffd23f';g.font='bold 26px system-ui';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#1b1530';g.strokeText('N',W/2,30);g.fillText('N',W/2,30);
   const home=P.kids.filter(k=>k==='home').length;g.font='bold 18px system-ui';g.textAlign='left';g.strokeText(`Barn hemma: ${home}/${KN}`,14,W-16);g.fillStyle='#fff';g.fillText(`Barn hemma: ${home}/${KN}`,14,W-16);
 }
+const SPEC={vulkan:['▲','#ff6a20','Vulkanen'],verk:['■','#cfd6de','Verkstaden'],borg:['◆','#ff4a6a','Borgen'],mtree:['✿','#66ffe0','Älvängen']};
 function drawMap(){
   const W=208,s=W/70;
   if(!P.tools.karta){mx.clearRect(0,0,W,W);mx.fillStyle='#1b2a1e';mx.beginPath();mx.arc(W/2,W/2,W/2,0,7);mx.fill();
@@ -6248,7 +6250,7 @@ function drawMap(){
   const dot=(x,z,c,r)=>{mx.fillStyle=c;mx.beginPath();mx.arc(x,z,r/s,0,7);mx.fill()};
   const sr=safeR();if(sr>0){mx.strokeStyle='rgba(255,179,71,.9)';mx.lineWidth=2/s;mx.beginPath();mx.arc(0,0,sr,0,7);mx.stroke()}
   dot(0,0,camp().fuel>0?'#ff7a3d':'#555',7);
-  for(const d of objs){if(HUTS[d.type])dot(d.x,d.z,'#d99a55',5);else if(d.type==='cage'&&(P.seen[d.kid]||P.tools.radar))dot(d.x,d.z,d.open?'#888':'#ff3b5c',6);
+  for(const d of objs){if(HUTS[d.type])dot(d.x,d.z,'#d99a55',5);else if(SPEC[d.type]&&(d.seen||P.tools.radar))dot(d.x,d.z,SPEC[d.type][1],7);else if(d.type==='cage'&&(P.seen[d.kid]||P.tools.radar))dot(d.x,d.z,d.open?'#888':'#ff3b5c',6);
     else if(d.type==='chest'&&!d.open&&(d.seen||P.tools.radar))dot(d.x,d.z,d.gem?'#6ff3ff':'#ffd23f',d.gem?5:4);else if(d.type==='scrap'&&d.seen)dot(d.x,d.z,'#b5652e',4);else if(d.type==='post'&&d.fuel>0)dot(d.x,d.z,'#ffb347',2.5);else if(d.type==='loot')dot(d.x,d.z,'#ff9ad5',5);else if(d.type==='meteor')dot(d.x,d.z,'#ff5a1f',6);else if(d.type==='trader')dot(d.x,d.z,'#b77cff',6);else if(d.type==='car'&&d.seen)dot(d.x,d.z,(d.fix||0)>=3?'#3a7bd5':'#9aa3b8',5)}
   mx.strokeStyle='#5a3a1a';mx.lineWidth=2.2/s;for(const d of objs)if(d._segs&&(WALLISH[d.type]||POISEG[d.type]&&d.seen))for(const q of d._segs){mx.beginPath();mx.moveTo(q[0],q[1]);mx.lineTo(q[2],q[3]);mx.stroke()}
   for(const k of kidsE)if(k.st==='follow')dot(k.x,k.z,'#7fdcff',4);
