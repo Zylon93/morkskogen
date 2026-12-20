@@ -6590,12 +6590,12 @@ function snoGuards(){if(CLIENT())return;const v=byT('sno')[0];if(!v)return;const
 let snoT=0;function snoCheck(dt){snoT-=dt;if(snoT>0||CLIENT())return;snoT=.8;const ch=objs.find(o=>o.type==='chest'&&o.lock==='sno');if(!ch||!ch.lk)return;if(wolves.some(w=>w.guard==='s'&&w.kd==='isbjorn'))return;ch.lk=false;mpTouch(ch);snoWin();mpSend({t:'fx',k:'sno'})}
 function snoWin(){P.st.sno=(P.st.sno||0)+1;SFX.win();bigMsg('Isbjörnen är besegrad!','Den frusna kistan mitt i snön är öppen');const ch=objs.find(o=>o.type==='chest'&&o.lock==='sno');if(ch){refreshVis(ch);poof(ch.x,H(ch.x,ch.z)+1,ch.z,0xbfe8ff,30)}}
 let lavaT=0;
-function lavaStep(dt){for(const v of byT('vulkan')){if(Math.abs(v.x-P.x)>20||Math.abs(v.z-P.z)>20)continue;for(const q of VPOOL){const w=lw(v,q[0],q[1]);if(Math.hypot(w[0]-P.x,w[1]-P.z)<q[2]*.95){lavaT-=dt;if(lavaT<=0){lavaT=.4;hitPlayer({local:true},6,'Aj! Lavan bränns!',.3);poof(P.x,H(P.x,P.z)+.3,P.z,0xff5a10,6)}return}}}lavaT=0}
+function lavaStep(dt){for(const v of byT('vulkan')){if(Math.abs(v.x-P.x)>20||Math.abs(v.z-P.z)>20)continue;for(const q of VPOOL){const w=lw(v,q[0],q[1]);if(Math.hypot(w[0]-P.x,w[1]-P.z)<q[2]*.95){lavaT-=dt;if(lavaT<=0){lavaT=.4;tone(140,.25,'sawtooth',.09,60);hitPlayer({local:true},6,'Aj! Lavan bränns!',.3);poof(P.x,H(P.x,P.z)+.3,P.z,0xff5a10,6)}return}}}lavaT=0}
 let boostT=0,bdx=0,bdz=0,teleCd=0;
 function padStep(dt){boostT=Math.max(0,boostT-dt);teleCd=Math.max(0,teleCd-dt);if(!alive||P.dead||carD)return;lavaStep(dt);coldStep(dt);
   for(const d of byT('boost'))if(Math.abs(d.x-P.x)<1.2&&Math.abs(d.z-P.z)<1.2&&Math.hypot(d.x-P.x,d.z-P.z)<.9&&boostT<.4){boostT=1.15;bdx=-Math.sin(d.ry);bdz=-Math.cos(d.ry);SFX.whoosh();tone(500,.18,'sine',.12,1200);P.st.boost=(P.st.boost||0)+1;poof(P.x,H(P.x,P.z)+.4,P.z,0xffc93a,12);hint('boost','Fartplatta! Den skjuter dig åt pilarnas håll.')}
   if(teleCd<=0)for(const d of byT('tele'))if(Math.abs(d.x-P.x)<1.2&&Math.abs(d.z-P.z)<1.2&&Math.hypot(d.x-P.x,d.z-P.z)<.85){const o=byT('tele').find(t=>t!==d);teleCd=2.5;if(!o){toast('Bygg en teleporter till, så kan du hoppa mellan dem');break}
-    poof(P.x,H(P.x,P.z)+1,P.z,0xc58cff,26);P.x=o.x-Math.sin(o.ry)*1.7;P.z=o.z-Math.cos(o.ry)*1.7;P.yaw=o.ry;poof(P.x,H(P.x,P.z)+1,P.z,0xc58cff,26);SFX.win();P.st.tele=(P.st.tele||0)+1;break}
+    poof(P.x,H(P.x,P.z)+1,P.z,0xc58cff,26);P.x=o.x-Math.sin(o.ry)*1.7;P.z=o.z-Math.cos(o.ry)*1.7;P.yaw=o.ry;poof(P.x,H(P.x,P.z)+1,P.z,0xc58cff,26);tone(300,.35,'sine',.14,1400);setTimeout(()=>tone(1400,.25,'sine',.1,500),180);P.st.tele=(P.st.tele||0)+1;break}
   for(const d of byT('tele'))if(d._gl)d._gl.material.opacity=.45+Math.sin(performance.now()*.004)*.2}
 let borgT=0;function borgCheck(dt){alvT-=dt;if(alvT<=0&&!CLIENT()){alvT=25;const t=byT('mtree')[0];if(t&&wolves.filter(w=>w.guard==='a').length<2&&!plist().some(p=>Math.hypot(p.x-t.x,p.z-t.z)<28))alvGuards()}borgT-=dt;if(borgT>0||CLIENT())return;borgT=.7;const ch=borgChest(),b=objs.find(o=>o.type==='borg');if(!ch||!b||!ch.lk)return;if(borgLeft()>0)return;
   ch.lk=false;b.clr=P.nr;mpTouch(ch);mpTouch(b);borgWin();mpSend({t:'fx',k:'borg'})}
@@ -6775,7 +6775,7 @@ function step(dt){
   updKids(dt,now);
 
   // ---- rabbits ----
-  for(const a of anim.slice()){const dx=a.x-P.x,dz=a.z-P.z,d=Math.hypot(dx,dz)||1;a.t-=dt;let spd=0;
+  for(const a of anim.slice()){const dx=a.x-P.x,dz=a.z-P.z,d=Math.hypot(dx,dz)||1;if(WS>1&&d>95){removeRabbit(a);continue}a.t-=dt;let spd=0;
     if(d<(a.deer?(run?13:3.2):7)){if(a.t<=0){a.dir=Math.atan2(dz,dx)+(R()-.5)*.8;a.t=.4}spd=a.deer?7.5:5.2}else{if(a.t<=0){a.t=1.5+R()*3;a.mv=R()<.6?1:0;a.dir+=(R()-.5)*2}spd=a.mv?(a.deer?1.1:1.4):0}
     if(spd){const nx2=a.x+Math.cos(a.dir)*spd*dt,nz2=a.z+Math.sin(a.dir)*spd*dt;if(Math.hypot(nx2,nz2)<MAPR-7&&!inPond(nx2,nz2,.5)&&!wallAt(nx2,nz2,.3)){a.x=nx2;a.z=nz2}else{a.dir+=Math.PI*(.6+R()*.8);a.t=.6;a.mv=1}}
     if(a.deer){a._m.position.set(a.x,H(a.x,a.z)+(spd>3?Math.abs(Math.sin(now/140+a.x))*.35:0),a.z);const L=a._m.userData.legs;if(L)for(let i=0;i<4;i++)L[i].rotation.x=spd?Math.sin(now/(spd>3?70:160)+i*1.6)*.5:0}else a._m.position.set(a.x,H(a.x,a.z)+(spd?Math.abs(Math.sin(now/90+a.x))*.25:0),a.z);a._m.rotation.y=-a.dir-Math.PI/2}
