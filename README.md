@@ -18,10 +18,14 @@ Ett 3D-överlevnadsspel med blockfigurer för hela familjen. Håll lägerelden v
 - **Verkstaden**: hitta tre städbitar, bygg städet och smid motorsåg, ammolåda eller bandage.
 - **Vulkanen** (stora skogen): lava bränns. Offra skrot och pälsar vid altaret för belöningar.
 - **Snöområdet** (stora skogen): man fryser utan varm jacka. Isbjörnen vaktar en frusen diamantkista.
+- **Sågverket**: starta sågen med en bensindunk, sedan blir all ved dubbelt i tre nätter. En alfavarg vaktar huset.
+- **Gläntan**: linda den skadade älgkalven, mata den två gånger och skydda den mot vargarna. Sedan vaktar den lägret.
 
 ## Bygg vid arbetsbänken
 
-Nivå 3: radar, fartplatta och biobränsleverk. Nivå 4: teleporter (bygg två).
+Nivå 2: hammare (titta på ett bygge och tryck Flytta eller G) och varm jacka. Nivå 3: radar, fartplatta och biobränsleverk. Nivå 4: teleporter (bygg två).
+
+På startskärmen väljer man Liten eller Stor skog innan man startar en ny skog.
 
 ## Installera i Dockhand
 
