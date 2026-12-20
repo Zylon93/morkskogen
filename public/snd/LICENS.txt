@@ -1,2 +1,7 @@
 Ljudeffekter i den här mappen kommer från Kenney (www.kenney.nl), paketen Impact Sounds och RPG Audio.
 Licens: Creative Commons Zero (CC0), public domain.
+
+Fler ljud (CC0, opengameart.org):
+- phurt0-4: "Man hurt sounds" (ManHurt.ogg)
+- wgrowl0-1, wgrumb: "Dog Snarl Grunt Grumble" av qubodup
+- roar0-2, eat0-3, mscream, mon0: "80 CC0 creature SFX" av rubberduck
