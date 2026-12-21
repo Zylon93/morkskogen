@@ -284,6 +284,8 @@ body.placing #btns #bCancel{display:block}body.placing #btns #bBlock{display:non
 #map{pointer-events:auto;cursor:pointer}
 #bigmap{position:fixed;inset:0;z-index:4;background:rgba(20,30,80,.25);display:grid;place-items:center;padding:max(10px,env(safe-area-inset-top)) 10px 10px}
 #bigmap[hidden]{display:none}
+#bigmap{pointer-events:none;place-items:center end;background:none!important}#bigmap .mapbox{pointer-events:auto;opacity:.94}
+@media (orientation:portrait){#bigmap{place-items:start center}#bigmap .mapbox{width:min(94vw,520px)}}
 .mapbox{background:#3b5bdb;border:4px solid #1b1530;border-radius:24px;box-shadow:0 8px 0 #1b1530;padding:12px;max-height:100%;display:flex;flex-direction:column;gap:8px;width:min(94vw,680px)}
 #bigC{width:100%;height:auto;max-height:calc(100vh - 150px);object-fit:contain;border-radius:14px;border:3px solid #1b1530;background:#1e3a1e;touch-action:none}
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;font-weight:600;color:#e6ecff}
@@ -5774,7 +5776,8 @@ const GUIDE=[['Hugg ner ett träd 🌲','Gå fram till ett träd och tryck till 
   ['Släpp skrot i den röda kvarnen ⚙️','Däck, stolar och radioapparater ligger i skogen och i husen',()=>(P.st.malt||0)>=1],['Gör en karta 🗺️','Tryck på arbetsbänken. Kartan kostar 3 ved',()=>!!P.tools.karta],['Öppna en kista 🎁','Det finns en stuga nära lägret. Vapen och säckar ligger i kistor',()=>P.st.kistor>=1],
   ['Få elden till nivå 2 🔥','Lägg i 10 ved så blir skogen större',()=>{const c=camp();return c&&c.lvl>=2}],['Bygg en gammal säng 🛏️','20 ved vid arbetsbänken. Då går två dagar per natt',()=>mult()>1],['Överlev natten 🌙','Stanna vid elden och lys på det som stirrar',()=>P.nr>=2]];
 function updGuide(){const el=$('guide');if(P.guide==null)P.guide=P.day>1?GUIDE.length:0;while(P.guide<GUIDE.length&&GUIDE[P.guide][2]()){P.guide++;if(P.guide<GUIDE.length){SFX.craft();toast('Bra jobbat! Nästa steg: '+GUIDE[P.guide][0])}else{SFX.win();toast('Du har kommit igång! Nu är det upp till dig 🔥')}}
-  if(P.guide>=GUIDE.length){if(!el.hidden)el.hidden=true;return}const g=GUIDE[P.guide],t=`<small>Kom igång ${P.guide+1}/${GUIDE.length}</small>${g[0]}<small>${g[1]}</small>`;if(el.innerHTML!==t)el.innerHTML=t;el.hidden=false}
+  if(P.guide>=GUIDE.length){if(!el.hidden)el.hidden=true;return}const g=GUIDE[P.guide],t=`<small>Kom igång ${P.guide+1}/${GUIDE.length}</small>${g[0]}<small>${g[1]}</small>`;if(el._k!==t){el._k=t;el.innerHTML=t;guideT=performance.now()+9000}const sh=performance.now()<guideT;if(el.hidden===sh)el.hidden=!sh}
+let guideT=0;
 let achT=0;
 function updAch(dt){achT-=dt;if(achT>0)return;achT=2;try{updGuide()}catch(e){}if(!meta.ach)meta.ach=[];for(const [id,n,d,g,t] of ACH){if(meta.ach.includes(id))continue;let ok=false;try{ok=t()}catch(e){}
   if(ok){meta.ach.push(id);saveMeta();SFX.win();toast('🏆 Prestation: '+n);gem(g,'för prestationen '+n);invKey=''}}}
@@ -6298,7 +6301,7 @@ function drawMapBase(){const c=mapBase.getContext('2d'),img=c.createImageData(20
 let mapT=0;
 let mapOpen=false,bigT=0;
 function toggleMap(){if(!alive||!$('ov').hidden)return;if(!mapOpen&&!P.tools.karta)return toast('Du har ingen karta. Tillverka en vid arbetsbänken.');if(!$('bag').hidden)toggleBag();mapOpen=!mapOpen;$('bigmap').hidden=!mapOpen;
-  if(mapOpen){try{document.exitPointerLock()}catch(_){}joyId=null;lookId=null;joy={x:0,y:0};$('knob').style.display='none';drawBig()}}
+  if(mapOpen){drawBig();hint('mapwalk','Du kan gå medan kartan är uppe.')}}
 function drawBig(){const C=$('bigC'),g=C.getContext('2d'),W=C.width,s2=W/(190*WS);
   g.clearRect(0,0,W,W);g.fillStyle='#1e3a1e';g.fillRect(0,0,W,W);g.save();g.translate(W/2,W/2);g.scale(s2,s2);
   g.imageSmoothingEnabled=true;g.drawImage(mapBase,-100*WS,-100*WS,200*WS,200*WS);
