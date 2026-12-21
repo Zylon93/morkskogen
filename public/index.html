@@ -4693,6 +4693,7 @@ function H(x,z){let h=H0(x,z);for(let i=0;i<FLATS.length;i++){const f=FLATS[i],d
 function flatStep(){let k='';for(const o of objs)if(FLATR[o.type])k+=o.type+(o.x|0)+','+(o.z|0)+';';if(k===flatKey)return;flatKey=k;FLATS=[];
   for(const o of objs){const r=FLATR[o.type];if(!r||inPond(o.x,o.z,r+3))continue;let a=0;for(let i=0;i<5;i++){const an=i*1.2566;a+=H0(o.x+(i?Math.cos(an)*r*.6:0),o.z+(i?Math.sin(an)*r*.6:0))}FLATS.push({x:o.x,z:o.z,r,h:a/5})}
   if(terrain){const pos=terrain.geometry.attributes.position;for(let i=0;i<pos.count;i++)pos.setY(i,H(pos.getX(i),pos.getZ(i)));pos.needsUpdate=true;terrain.geometry.computeVertexNormals()}
+  if(!CLIENT())for(const d of objs.slice())if((d.type==='tree'||d.type==='rock'||d.type==='bush')&&FLATS.some(f=>Math.hypot(d.x-f.x,d.z-f.z)<f.r-.5))removeObj(d,true);
   for(const d of objs)if(d._m&&FLATS.some(f=>Math.abs(d.x-f.x)<f.r+6&&Math.abs(d.z-f.z)<f.r+6))setY(d)}
 function H0(x,z){let h=Hb(x,z);for(const p of PONDS){const d=Math.hypot(x-p.x,z-p.z);if(d<p.r){const dd=p.dip*(1-(d/p.r)**2);h-=dd;if(p.isl&&d<p.isl){const t=clamp((p.isl-d)/(p.isl*.6),0,1);h+=(dd+.75)*t*t*(3-2*t)}}}return h}
 function inPond(x,z,pad){return PONDS.some(p=>{const d=Math.hypot(x-p.x,z-p.z);return d<p.r+(pad||0)&&!(p.isl&&d<p.isl-.7-(pad||0))})}
@@ -5117,7 +5118,8 @@ function removeObj(d,quiet){if(!quiet)poof(d.x,H(d.x,d.z)+.9,d.z,POOFC[d.type]||
 const count=t=>objs.reduce((n,d)=>n+(d.type===t),0);
 const camp=()=>byT('camp')[0],bench=()=>byT('bench')[0];
 function spot(rng,minR,maxR,sep){for(let n=0;n<400;n++){const a=rng()*6.283,r=minR+Math.sqrt(rng())*(maxR-minR),x=Math.cos(a)*r,z=Math.sin(a)*r;
-  if(inPond(x,z,1.5))continue;if(sep&&objs.some(o=>Math.abs(o.x-x)<sep&&Math.abs(o.z-z)<sep&&Math.hypot(o.x-x,o.z-z)<sep))continue;return[x,z]}return null}
+  if(inPond(x,z,1.5)||inPOI(x,z))continue;if(sep&&objs.some(o=>Math.abs(o.x-x)<sep&&Math.abs(o.z-z)<sep&&Math.hypot(o.x-x,o.z-z)<sep))continue;return[x,z]}return null}
+const POIAR={vulkan:21,sno:21,mtree:12.5};let poiL=[],poiK=-1;function inPOI(x,z){if(poiK!==objs.length){poiK=objs.length;poiL=objs.filter(o=>FLATR[o.type]||POIAR[o.type]).map(o=>[o.x,o.z,(FLATR[o.type]||POIAR[o.type])+1])}for(const [px,pz,r] of poiL)if(Math.abs(x-px)<r&&Math.abs(z-pz)<r&&Math.hypot(x-px,z-pz)<r)return true;return false}
 const GEN={
   tree(rng){const p=spot(rng,20,MAPR,2.4);return p&&{type:'tree',x:p[0],z:p[1],s:.85+rng()*.6,ry:rng()*6,v:rng()<.3?1:0,hp:3}},
   rock(rng){const p=spot(rng,15,MAPR,1.5);return p&&{type:'rock',x:p[0],z:p[1],s:.5+rng()*.6,rx:rng(),ry:rng()*6,rz:rng(),hp:2}},
@@ -5946,7 +5948,7 @@ function genPOI(){const rng=mb(SEED*31+7),used=new Set();const NAT={tree:1,rock:
     if(type==='bunker'&&chests.length===1)continue;
     for(let n=0;n<300;n++){const a=rng()*6.283,r=r0+rng()*(r1-r0),x=Math.cos(a)*r,z=Math.sin(a)*r;
     if(inPond(x,z,type==='vulkan'||type==='sno'?24:type==='mtree'||type==='by'?13:7)||objs.some(o=>!NAT[o.type]&&Math.hypot(o.x-x,o.z-z)<(o.type==='cage'&&(type==='vulkan'||type==='sno')?27:o.type==='cage'&&(type==='by'||type==='borg')?13:POISEG[o.type]?14:9)))continue;
-    for(const o of objs.slice())if(NAT[o.type]&&Math.hypot(o.x-x,o.z-z)<(type==='vulkan'||type==='sno'?21:type==='mtree'?12.5:type==='by'?11:7))removeObj(o,true);
+    for(const o of objs.slice())if(NAT[o.type]&&Math.hypot(o.x-x,o.z-z)<(type==='vulkan'||type==='sno'?21:type==='mtree'?12.5:Math.max(7,FLATR[type]||0)))removeObj(o,true);
     const d={type,x,z,ry:Math.atan2(-x,-z)+(rng()-.5)*.8};spawn(d);used.add(d);
     for(const [lx,lz,tier,pool,c4] of chests){const p=lw(d,lx,lz);if(tier==='cage'){if(P.kids[pool]==='caged')spawn({type:'cage',x:p[0],z:p[1],ry:d.ry,kid:pool,open:false})}else if(tier==='malm')spawn({type:'malm',x:p[0],z:p[1],ry:rng()*6,hp:6});else if(tier==='rot')spawn({type:'rotnod',x:p[0],z:p[1],ry:0,mt:d.id,r:pool,s:c4,tx:d.x,tz:d.z,pl:0});else if(tier==='sagm')spawn({type:'sagm',x:p[0],z:p[1],ry:d.ry,on:-1});else if(tier==='kalv')spawn({type:'kalv',x:p[0],z:p[1],ry:rng()*6,st:0,fed:0});else if(tier==='kalvk')spawn({type:'chest',x:p[0],z:p[1],ry:d.ry,open:false,tier:2,lock:'kalv',lk:true});else if(tier==='snolock')spawn({type:'chest',x:p[0],z:p[1],ry:d.ry,open:false,gem:true,lock:'sno',lk:true,ice:1});else if(tier==='jack')spawn({type:'chest',x:p[0],z:p[1],ry:d.ry,open:false,tier:1,jack:1});else if(tier==='klocka')spawn({type:'klocka',x:p[0],z:p[1],ry:d.ry,st:0});else if(tier==='bylock')spawn({type:'chest',x:p[0],z:p[1],ry:d.ry,open:false,gem:true,lock:'by',lk:true});else if(tier==='stad')spawn({type:'stad',x:p[0],z:p[1],ry:d.ry,n:0});else if(tier==='stadbit')spawn({type:'sak',k:'stadbit',n:1,x:p[0],z:p[1],ry:rng()*6});else if(tier==='offer')spawn({type:'offer',x:p[0],z:p[1],ry:d.ry});else if(tier==='alvsten')spawn({type:'alvsten',x:p[0],z:p[1],ry:d.ry});else if(tier==='alvlock')spawn({type:'chest',x:p[0],z:p[1],ry:d.ry,open:false,alv:true,lock:'alv',lk:true});else if(tier==='gemlock')spawn({type:'chest',x:p[0],z:p[1],ry:d.ry,open:false,gem:true,lock:'borg',lk:true});else spawn({type:'chest',x:p[0],z:p[1],ry:d.ry,open:false,tier,...(pool?{pool}:{})})}break}}}
 let chHold=null,useDown=false;
