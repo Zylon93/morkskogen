@@ -5,3 +5,10 @@ Fler ljud (CC0, opengameart.org):
 - phurt0-4: "Man hurt sounds" (ManHurt.ogg)
 - wgrowl0-1, wgrumb: "Dog Snarl Grunt Grumble" av qubodup
 - roar0-2, eat0-3, mscream, mon0: "80 CC0 creature SFX" av rubberduck
+
+Ännu fler ljud (CC0, opengameart.org):
+- gun0-2, shotg0: "Gunshot sounds" (sounds.zip)
+- swish0-5: "Swishes sound pack"
+- hit0-9: "37 hits/punches" (independent.nu ljudbank)
+- wgrowl2: "Dog growl"; wgrowl3-5: "Animal or beast sounds"
+- broar0-1: "Bear growls"
