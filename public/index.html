@@ -6015,7 +6015,7 @@ function equip(k){if(k!=='hand'&&!P.tools[k])return;P.equip=k;reloadT=0;for(cons
 const TICO={hand:'hand',yxa:'axe',hacka:'pick',spjut:'spear',spo:'rod',bage:'bow',gevar:'gun',svard:'sword',kniv:'sword',machete:'sword',slagga:'hammer',armborst:'bow',revolver:'gun',hagel:'gun'};
 function placeBtns(){const port=innerHeight>innerWidth,hb=$('hotbar'),b=$('btns');if(!hb||!b)return;document.documentElement.style.setProperty('--hbh',hb.offsetHeight+'px');b.style.bottom=port?(hb.offsetHeight+18)+'px':''}
 addEventListener('resize',()=>setTimeout(placeBtns,50));
-function slots(){const s=[];for(const [k,n] of EQ)if(k==='hand'||P.tools[k])s.push({k,n,ico:TICO[k],tool:1,c:WEP[k]&&WEP[k].r?(WEP[k].mag?((P.mag&&P.mag[k])||0)+'/'+P[WEP[k].am]:P[WEP[k].am]):undefined});
+function slots(){const s=[];for(const [k,n] of EQ)if(k==='hand'||P.tools[k])s.push({k,n,ico:TICO[k],tool:1,c:WEP[k]&&WEP[k].r?(WEP[k].mag?((P.mag&&P.mag[k])||0)+' +'+P[WEP[k].am]:P[WEP[k].am]):undefined});
   s.push({k:'lampa',n:'Ficklampa',ico:'lamp'});s.push({k:'mat',n:'Mat',ico:P.gryta||P.soppa?'stew':'meat',c:P.gryta+P.stekt+P.bar+P.morot+P.soppa+P.spett+P.paj});s.push({k:'bandage',n:'Bandage',ico:'band',c:P.bandage});s.push({k:'batteri',n:'Batteri',ico:'batt',c:P.batteri});
  s.push({k:'sack',n:'Säcken',ico:'bag',c:slotsUsed(P)+'/'+bagCap(),sack:1});return s}
 function useSlot(o){if(!o)return;tone(900,.03,'square',.04);if(o.tool)return equip(o.k);({lampa:toggleLamp,mat:eatBest,bandage:useBandage,batteri:useBattery,sack:toggleSack})[o.k]()}
