@@ -283,7 +283,7 @@ body.placing #btns #bCancel{display:block}body.placing #btns #bBlock{display:non
 <style>
 #map{pointer-events:auto;cursor:pointer}
 #bigmap{position:fixed;inset:0;z-index:4;background:rgba(20,30,80,.25);display:grid;place-items:center;padding:max(10px,env(safe-area-inset-top)) 10px 10px}
-#bigmap[hidden]{display:none}
+#bigmap[hidden]{display:none}#bw_stam.tired{opacity:.45;filter:grayscale(1)}
 #bigmap{pointer-events:none;place-items:center end;background:none!important}#bigmap .mapbox{pointer-events:auto;opacity:.94}
 @media (orientation:portrait){#bigmap{place-items:start center}#bigmap .mapbox{width:min(94vw,520px)}}
 .mapbox{background:#3b5bdb;border:4px solid #1b1530;border-radius:24px;box-shadow:0 8px 0 #1b1530;padding:12px;max-height:100%;display:flex;flex-direction:column;gap:8px;width:min(94vw,680px)}
@@ -6272,7 +6272,7 @@ function hud(){
   const ic=night?'moon':'sun';if(ic!==dayIc){dayIc=ic;$('dayIco').innerHTML=ICO[ic];$('dayIco').style.color=night?'#c9d1ff':'#ffd23f'}
   $('dayTime').textContent=Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0');
   const fe=$('fireS'),fl=c.fuel<25;if(fe.hidden===fl)fe.hidden=!fl;if(fl){const tx=c.fuel<=0?'Elden har slocknat! Lägg i ved':'Elden slocknar snart! '+Math.round(c.fuel)+' %';if(fe.textContent!==tx)fe.textContent=tx}
-  $('bw_stam').style.display=P.stam<97?'':'none';$('bw_batt').style.display=P.lamp||P.batt<25?'':'none';if(hud.m!==!!P.tools.karta){hud.m=!!P.tools.karta;document.body.classList.toggle('hasmap',hud.m)}if(hud.p!==P.hp>0){hud.p=P.hp>0}
+  $('bw_stam').style.display=P.stam<97?'':'none';if(hud.t!==!!P.tired){hud.t=!!P.tired;$('bw_stam').classList.toggle('tired',hud.t)}$('bw_batt').style.display=P.lamp||P.batt<25?'':'none';if(hud.m!==!!P.tools.karta){hud.m=!!P.tools.karta;document.body.classList.toggle('hasmap',hud.m)}if(hud.p!==P.hp>0){hud.p=P.hp>0}
 }
 const mkV=new THREE.Vector3();
 function updMarks(){const list=[],c=camp(),dc=Math.hypot(P.x,P.z);
@@ -6816,7 +6816,7 @@ function step(dt){
   let mx2=joy.x,mz=-joy.y;
   if(keys.KeyW||keys.ArrowUp)mz=1;if(keys.KeyS||keys.ArrowDown)mz=-1;if(keys.KeyA||keys.ArrowLeft)mx2=-1;if(keys.KeyD||keys.ArrowRight)mx2=1;
   const moving=Math.hypot(mx2,mz)>.1,wantRun=(keys.ShiftLeft||keys.ShiftRight||P.runT||Math.hypot(joy.x,joy.y)>.95)&&moving;
-  const run=wantRun&&P.stam>5;$('knob').classList.toggle('run',run);
+  if(P.stam<=.5)P.tired=1;else if(P.stam>=35)P.tired=0;const run=wantRun&&!P.tired;$('knob').classList.toggle('run',run);
   {const tf=70+(run?6:0)+(carD?Math.min(10,Math.abs(carD.spd||0)*.6):0);if(Math.abs(camera.fov-tf)>.05){camera.fov+=(tf-camera.fov)*Math.min(1,dt*5);camera.updateProjectionMatrix()}}
   grassU.value=now/1000;if(CLIENT()){csT-=dt;if(csT<=0){csT=15;clientSave()}}if(P.wx==='storm'&&!CLIENT()&&alive){stormT-=dt;if(stormT<=0){stormT=20+R()*18;stormFell()}}{const tb=teamB();if(tb!==teamOn){teamOn=tb;$('teamN').hidden=!tb;if(tb)hint('team','Laganda! När ni håller ihop gör alla 15 % mer skada och läker snabbare.')}}{const hs=!P.tools.skold;if($('bBlock').hidden!==hs)$('bBlock').hidden=hs;if(shieldVM)shieldVM.visible=blocking()}alarmCd-=dt;if(waterTex){waterTex.offset.x=now/90000;waterTex.offset.y=Math.sin(now/7000)*.03}reloadStep(dt);updZone(dt);if(P.hp<30&&!P.dead&&alive){hbT-=dt;if(hbT<=0){hbT=P.hp<15?.6:.85;tone(58,.13,'sine',.55,40);tone(52,.11,'sine',.45,36,.17)}}ffStep(now,P.t/DAY>=NIGHT_AT);
   P.stam=clamp(P.stam+(run?-18*(isC('spejare')?.6:1):(moving?6:14)*(KB(1)?1.25:1))*dt,0,100);
