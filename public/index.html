@@ -4560,7 +4560,7 @@ const CLASSES=[
  {id:'varulv',n:'Varulven',p:150,d:'På natten blir du en varulv: klorna gör stor skada, du springer 25 % fortare och vanliga vargar låter dig vara.'}];
 const KIDNAMES=['Lisa','Omar','Elsa','Noah','Alva','Sixten'],KIDCOL=[0xff5d8f,0x3fa9f5,0xffd23f,0x7ed957,0xb77cff,0xff8a3d],KN=6;
 const KIDBON=['Maten räcker längre (hunger −15 %)','Snabbare ork (+25 % återhämtning)','+1 ved från varje träd','Lägerelden brinner 15 % längre','Snabbare läkning (+30 %)','+1 skada med alla vapen'];const KB=i=>P.kids[i]==='home';
-let RLV=[0,11,15,19,23,28,32];
+let RLV=[0,11,15,19,23,28,32,36];
 let ZLV=[30,30,45,60,75,92];let FMAX=5;const zoneR=()=>{const c=objs.find(d=>d.type==='camp');return ZLV[c?Math.min(FMAX,c.lvl):1]};
 const FIREUP=[null,null,{ved:15,sten:8},{ved:25,sten:15,skrot:5},{ved:40,sten:25,skrot:12},{ved:60,sten:40,skrot:25}];
 let FIRENEED=[0,0,10,30,50,80];
@@ -5555,7 +5555,7 @@ function updFx(dt){for(let i=fx.length-1;i>=0;i--){const p=fx[i];p.t-=dt;p.vy-=1
   for(let i=bnc.length-1;i>=0;i--){const e=bnc[i];e.t-=dt;const k=Math.max(0,e.t/.35),w=Math.sin((1-k)*Math.PI*3)*.16*k;e.o.scale.set(e.b*(1+w),e.b*(1-w),e.b*(1+w));if(e.t<=0){e.o.scale.setScalar(e.b);bnc.splice(i,1)}}}
 
 // ================= camp light =================
-function safeR(){const c=camp();if(!c||c.fuel<=0)return 0;return RLV[c.lvl]*(.55+.45*Math.min(1,c.fuel/30))}
+function safeR(){const c=camp();if(!c||c.fuel<=0)return 0;return RLV[Math.min(c.lvl,RLV.length-1)]*(.55+.45*Math.min(1,c.fuel/30))}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 function inSafe(x,z,pad){return Math.hypot(x,z)<safeR()+(pad||0)}
 const RING_N=96,ring=new THREE.InstancedMesh((()=>{const g=new THREE.PlaneGeometry(.95,.15);g.rotateX(-Math.PI/2);return g})(),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6,depthWrite:false}),RING_N),ringO=new THREE.Object3D();ring.frustumCulled=false;ring.raycast=()=>{};scene.add(ring);
@@ -6863,7 +6863,7 @@ function step(dt){
   c._fl.visible=on;c._fl.scale.set(lv*(.6+.4*fl),lv*(.6+.4*fl)*(1+Math.sin(now/70)*.08),lv*(.6+.4*fl));c._f3.scale.y=1+Math.sin(now/55)*.2;
   if(on&&c._tongues){for(const t of c._tongues){const u=t.userData;t.scale.set(1,1+Math.sin(now/u.sp+u.ph)*.28+Math.sin(now/(u.sp*.37)+u.ph)*.12,1)}
     const ea=c._emb.geometry.attributes.position,e=ea.array;for(let i=0;i<e.length;i+=3){e[i+1]+=.035+((i*13)%7)*.004;e[i]+=Math.sin(now/300+i)*.006;if(e[i+1]>3.2){e[i+1]=.3;e[i]=(R()-.5)*.6;e[i+2]=(R()-.5)*.6}}ea.needsUpdate=true}
-  c._light.intensity=(on?(2+c.lvl*.35+Math.sin(now/90)*.3+Math.sin(now/37)*.18+Math.sin(now/13)*.08)*(.4+.6*fl):0)*(P.t/DAY<NIGHT_AT-.06&&P.t/DAY>.04?.3:1.5);c._light.distance=safeR()*1.7+6;
+  c._light.intensity=(on?(2+Math.min(c.lvl,6)*.3+Math.sin(now/90)*.3+Math.sin(now/37)*.18+Math.sin(now/13)*.08)*(.4+.6*fl):0)*(P.t/DAY<NIGHT_AT-.06&&P.t/DAY>.04?.3:1.5);c._light.distance=safeR()*1.7+6;
   updRing();
   const sr=safeR(),safe=Math.hypot(P.x,P.z)<sr;
   lightFor(f);
