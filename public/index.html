@@ -6280,9 +6280,9 @@ const CARFIX=[{skrot:6,ved:4},{skrot:10},{skrot:8,batteri:2}];
 const costTxt=c=>Object.entries(c).map(([k,v])=>v+' '+NAMES[k].toLowerCase()).join(', ');
 function useCar(d){const f=d.fix||0;if(f<3){const c=CARFIX[f];if(!have(c))return toast('Du behöver '+costTxt(c));spend(c);d.fix=f+1;carVis(d);SFX.metal();bounce(d._m);poof(d.x,H(d.x,d.z)+1,d.z,0xb5652e,14);
     if(d.fix===3){toast('Bilen startar! 🚗');tone(120,.6,'sawtooth',.25,60);hint('car','Tryck Använd för att köra. Bilen åker dit du tittar. Kör på vargar!')}else toast(['','Hjulen sitter på!','Rutan och motorn är lagade!'][d.fix]);return}
-  if(d.drv&&d.drv!==NET.id&&NET.peers.has(d.drv))return toast('Någon annan kör bilen');
+  if(d.drv&&d.drv!==NET.id&&NET.peers.has(d.drv))return toast(d.type==='mount'?'Någon annan rider på rådjuret':'Någon annan kör bilen');
   carD=d;d.drv=NET.id;d.spd=0;P.x=d.x;P.z=d.z;P.yaw=d.ry;endFish();if(d.type==='mount'){toast('Du rider! Tryck Använd för att kliva av.');tone(520,.1,'triangle',.1,700)}else{toast('Du kör! Tryck Använd för att kliva ur.');tone(110,.4,'sawtooth',.2,70)}}
-function exitCar(){const d=carD;if(!d)return;carD=null;d.drv='';mpTouch(d);const sy=Math.sin(d.ry),cy=Math.cos(d.ry);let ox=d.x+cy*1.8,oz=d.z-sy*1.8;if(wallAt(ox,oz,.45)||inPond(ox,oz,0)||solPen(ox,oz,BR,0)>.05){ox=d.x-cy*1.8;oz=d.z+sy*1.8}P.x=ox;P.z=oz;toast('Du klev ur bilen')}
+function exitCar(){const d=carD;if(!d)return;carD=null;d.drv='';mpTouch(d);const sy=Math.sin(d.ry),cy=Math.cos(d.ry);let ox=d.x+cy*1.8,oz=d.z-sy*1.8;if(wallAt(ox,oz,.45)||inPond(ox,oz,0)||solPen(ox,oz,BR,0)>.05){ox=d.x-cy*1.8;oz=d.z+sy*1.8}P.x=ox;P.z=oz;toast(d.type==='mount'?'Du klev av rådjuret':'Du klev ur bilen')}
 let carSync=0;
 // glider förbi träd, men tvärstannar vid en rak krock
 function driveGo(d,nx,nz,R){const sx=d.x,sz=d.z,L=Math.hypot(nx-sx,nz-sz),n=clamp(Math.ceil(L/.25),1,8),dx=(nx-sx)/n,dz=(nz-sz)/n;for(let i=0;i<n;i++){let x=d.x+dx,z=d.z+dz;const ox=d.x,oz=d.z;for(let k=0;k<3&&solPen(x,z,R,0)>.001;k++){x+=SP.x*SP.p;z+=SP.z*SP.p}const p=solPen(x,z,R,0);if((p>.002&&p>=solPen(ox,oz,R,0)-1e-4)||wallAt(x,z,1.1))break;d.x=x;d.z=z}
@@ -6291,7 +6291,7 @@ function driveStep(dt,mx2,mz){const d=carD;if(!d||!objs.includes(d)){carD=null;r
   const mt=d.type==='mount',want=mz>.1?(P.runT||keys.ShiftLeft||keys.ShiftRight||Math.hypot(joy.x,joy.y)>.95?(mt?13:17):(mt?8.5:12)):mz<-.1?(mt?-2.5:-5):0;d.spd+=(want-d.spd)*Math.min(1,dt*(want?1.6:2.5));
   let dy=P.yaw-d.ry;dy=Math.atan2(Math.sin(dy),Math.cos(dy));d.ry+=clamp(dy,-dt*2.2,dt*2.2)*Math.min(1,Math.abs(d.spd)/4+.2);
   const nx=d.x+Math.sin(d.ry)*d.spd*dt*-1,nz=d.z+Math.cos(d.ry)*d.spd*dt*-1;
-  if(Math.hypot(nx,nz)<Math.min(MAPR-5,zoneR()-1.5)&&!inPond(nx,nz,.5)&&!wallAt(nx,nz,1.1)&&driveGo(d,nx,nz,mt?.65:1.05)){}else{if(Math.abs(d.spd)>6){SFX.metal();hurt=.2}d.spd*=-.3}
+  if(Math.hypot(nx,nz)<Math.min(MAPR-5,zoneR()-1.5)&&!inPond(nx,nz,.5)&&!wallAt(nx,nz,1.1)&&driveGo(d,nx,nz,mt?.65:1.05)){}else{if(Math.abs(d.spd)>6){if(!mt)SFX.metal();else if(!smp('soft',.9,.8,.2))tone(90,.14,'sine',.25,55);hurt=.2}d.spd*=-.3}
   P.x=d.x;P.z=d.z;setY(d);d._m.rotation.y=d.ry;
   if(mt&&d._legs){const sp=Math.abs(d.spd);for(let i=0;i<4;i++)d._legs[i].rotation.x=sp>.3?Math.sin(now2*(sp>9?16:9)+i*1.6)*.6:0;d._m.position.y+=sp>9?Math.abs(Math.sin(now2*8))*.15:0}
   if(!mt&&Math.abs(d.spd)>6)for(const w of wolves.slice()){if(w.pet||Math.abs(w.x-d.x)>2.4||Math.abs(w.z-d.z)>2.4||Math.hypot(w.x-d.x,w.z-d.z)>2.2||(w._ram||0)>now2)continue;w._ram=now2+.8;
@@ -7271,7 +7271,7 @@ function step(dt){
   else if(P.equip==='spo'&&waterAhead())pr=fishS?(fishS.ph==='bite'?'NAPP! Dra upp!':'Väntar på napp…'):'Kasta ut';
   if(fishS&&!place)pr=fishS.ph==='bite'?'NAPP! Dra upp!':'Väntar på napp…';
   if(place)pr=placeSpot().ok?'Placera här':'Kan inte bygga här';
-  if(carD)pr='Kliv ur bilen';
+  if(carD)pr=carD.type==='mount'?'Kliv av rådjuret':'Kliv ur bilen';
   {const dp=downedPeer();if(dp&&!place)pr=P.bandage>0?`Väck ${dp.name} (1 bandage)`:`${dp.name} behöver ett bandage`}
   if(P.carry&&!place&&!carD&&!fishS&&!downedPeer()){const c=camp(),bn=bench(),sk=P.carry.k==='skrot';pr=(u&&u.type==='bench')||(sk&&bn&&dist(bn,P)<9)?'Lägg i arbetsbänken':!sk&&c&&Math.hypot(c.x-P.x,c.z-P.z)<6.5?'Kasta stocken i elden':'Lägg i säcken'}
   if(DR)pr={fire:FUELV[GK(DR.d)]?'Släpp i elden':'Släpp för att grilla',bench:'Släpp i kvarnen',sack:'Släpp i säcken'}[DR.zone]||'Dra till elden, kvarnen eller säcken';
