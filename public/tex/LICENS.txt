@@ -1,0 +1,14 @@
+Texturerna i den här mappen bygger på material från OpenGameArt (opengameart.org), CC0 / public domain.
+De är nedskalade och neutraliserade i färg så att spelets egna färger styr.
+
+- grass: "Stylized Grass" av SangerStudios
+- leaf, pine: bladklasar ur "LowPoly Textured Trees / Quaternius tree textures" av Quaternius
+- plank: "Wood planks" av Starry Skydancer
+- wood, dirt: "8 handpainted style textures" av rubberduck
+- plaster: "8 handpainted style textures 2" av rubberduck
+- rock: "2K handpainted style textures" av rubberduck
+- shingle: "Medieval Wooden Roof" av Kutejnikov
+- tile: "Painted Roof Texture Pack" av Sayarina
+- wall: "Handpainted Stone Wall Textures" av PamNawi (CC0 eller CC-BY 4.0, CC0 vald)
+- stone: "handpainted stone-texture" av Melissa Krautheim
+- bark: "Handpainted tileable textures 512x512" (ligger i samlingen CC0 Art)
