@@ -1,0 +1,4 @@
+pack.json innehåller modeller av Quaternius (quaternius.com) och Kenney (kenney.nl), alla CC0 / public domain:
+Quaternius: LowPoly Survival Pack, LowPoly Medieval Weapons, Low Poly Guns Pack, Low Poly RPG Pack, Low Poly Food Pack,
+  LowPoly Medieval Village Pack, Low Poly Nature Pack, Low Poly Furniture. Kenney: Survival Kit, Holiday Kit, Graveyard Kit, Nature Kit.
+Färgerna är anpassade till spelet. Modellerna är omgjorda till ett eget format.

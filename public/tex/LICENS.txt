@@ -12,3 +12,7 @@ De är nedskalade och neutraliserade i färg så att spelets egna färger styr.
 - wall: "Handpainted Stone Wall Textures" av PamNawi (CC0 eller CC-BY 4.0, CC0 vald)
 - stone: "handpainted stone-texture" av Melissa Krautheim
 - bark: "Handpainted tileable textures 512x512" (ligger i samlingen CC0 Art)
+- fur, cloth: "Seamless cartoon textures" (opengameart.org/content/seamless-cartoon-textures)
+- metal: egen, ritad med kod
+- water: "Hand painted water texture 2k" (opengameart.org/content/hand-painted-water-texture-2k)
+- rust: egen, ritad med kod
