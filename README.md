@@ -14,7 +14,7 @@ Ett 3D-överlevnadsspel med blockfigurer för hela familjen. Håll lägerelden v
 ## Platser i skogen
 
 - **Älvängen**: plantera ekollon från svampvargarna vid moderträdets rötter. Belöning: stark yxa och älvtavla (älvodlingar).
-- **Kultistborgen**: besegra vakterna så öppnas diamantkistan. Fylls på efter fyra nätter.
+- **Diamantslottet** (◆ på kartan från lägereld nivå 3): tre våningar med tre vågor kultister på varje. Gallret till nästa trappa öppnas när våningen är rensad. I skattrummet finns en diamantkista (5 diamanter till alla spelare som är där) och en rubinkista med ett vapen eller en utrustning. Repet i hörnet leder ut. Öppnar igen efter 20 minuter, en nivå svårare (högst nivå 4, jättar från nivå 3). Fler spelare ger fler fiender. Framstegen finns kvar om man dör eller går ut.
 - **Verkstaden**: hitta tre städbitar, bygg städet och smid motorsåg, ammolåda eller bandage.
 - **Vulkanen** (stora skogen): lava bränns. Offra skrot och pälsar vid altaret för belöningar.
 - **Snöområdet** (stora skogen): man fryser utan varm jacka. Isbjörnen vaktar en frusen diamantkista.
