@@ -4699,7 +4699,7 @@ function fortLoc(x,z){if(!FORT)return null;const dx=x-FORT.x,dz=z-FORT.z;if(dx>1
 function fortRoom(x,z){const q=fortLoc(x,z);return q?q[0]<0?(q[1]>=0?1:2):(q[1]<0?3:4):0}
 function H(x,z){if(FORT){const dx=x-FORT.x,dz=z-FORT.z;if(dx<19&&dx>-19&&dz<19&&dz>-19){const a=dx*FORT.c-dz*FORT.s,b=dx*FORT.s+dz*FORT.c;if(a>-13&&a<13&&b>-13&&b<13)return FORT.h+(a<0?(b>=0?(a<-10&&b<6?3.2*(1-b/6)+.13:0):(b<-10&&a>-6?6.4+a*3.2/6+.13:3.2)):(b<0?(a>10&&b>-6?9.6+b*3.2/6+.13:6.4):9.6))}}return HT(x,z)}
 function HT(x,z){let h=H0(x,z);for(let i=0;i<FLATS.length;i++){const f=FLATS[i],dx=x-f.x,dz=z-f.z;if(dx>f.r+5||dx<-f.r-5||dz>f.r+5||dz<-f.r-5)continue;const d=Math.sqrt(dx*dx+dz*dz);if(d>=f.r+5)continue;let t=d<=f.r?1:1-(d-f.r)/5;t=t*t*(3-2*t);h+=(f.h-h)*t}return h}
-function flatStep(){let k='';for(const o of objs)if(FLATR[o.type])k+=o.type+(o.x|0)+','+(o.z|0)+';';if(k===flatKey)return;flatKey=k;FLATS=[];
+function flatStep(){let k='';for(const o of objs)if(FLATR[o.type])k+=o.type+(o.x|0)+','+(o.z|0)+';';if(k===flatKey)return;flatKey=k;FLATS=[];scatNew=true;
   for(const o of objs){const r=FLATR[o.type];if(!r||inPond(o.x,o.z,r+3))continue;let a=0;for(let i=0;i<5;i++){const an=i*1.2566;a+=H0(o.x+(i?Math.cos(an)*r*.6:0),o.z+(i?Math.sin(an)*r*.6:0))}FLATS.push({x:o.x,z:o.z,r,h:a/5})}
   {const q=byT('slott')[0];FORT=q?{x:q.x,z:q.z,c:Math.cos(q.ry),s:Math.sin(q.ry),h:HT(q.x,q.z)+.15,d:q}:null}
   if(terrain){const pos=terrain.geometry.attributes.position;for(let i=0;i<pos.count;i++)pos.setY(i,HT(pos.getX(i),pos.getZ(i)));pos.needsUpdate=true;terrain.geometry.computeVertexNormals();dirtMask()}
@@ -4716,6 +4716,12 @@ function noiseTex(kind){const S=128,cv=document.createElement('canvas');cv.width
   else{for(let i=0;i<700;i++){const v=120+rr()*135|0;x.fillStyle=`rgba(${v},${v},${v},.55)`;x.beginPath();x.arc(rr()*S,rr()*S,1+rr()*3.5,0,7);x.fill()}}
   const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;if(kind==='bark')t.repeat.set(2,1);else t.repeat.set(2,2);return t}
 function groundTex(){return tex('grass')}
+// vatten: två lager som glider åt olika håll, mörkare mitt på och skum vid strandkanten
+function waterMat(p){const m=M(0x3f8fc8,{transparent:true,opacity:.9,metalness:.35,map:waterTex}),rf=Math.sqrt(Math.max(.1,1-(Hb(p.x,p.z)-p.lvl)/p.dip));m.onBeforeCompile=sh=>{sh.uniforms.uT=grassU;sh.uniforms.uF={value:rf};sh.vertexShader='varying vec3 vP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvP=vec3(position.xy,length(uv-.5)*2.);');
+    sh.fragmentShader='varying vec3 vP;uniform float uT;uniform float uF;\n'+sh.fragmentShader.replace('#include <map_fragment>',`vec2 wu=vP.xy*.22;vec3 wa=texture2D(map,wu+vec2(uT*.011,uT*.007)).rgb,wb=texture2D(map,wu*.61+vec2(-uT*.009,uT*.006)+.37).rgb;vec3 wc=mix(vec3(.62),wa*wb*1.5,.7);diffuseColor.rgb*=wc*mix(.62,1.12,smoothstep(.05,uF,vP.z));
+float fo=smoothstep(uF-.09-.02*sin(uT*.9+vP.x),uF,vP.z+(wa.g-.72)*.22);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.95,1.),fo*.5);`)};m.customProgramCacheKey=()=>'vatten';return m}
+function lilies(){pondMeshes=pondMeshes.filter(m=>{if(m.userData.lily){scene.remove(m);return false}return true});if(!MDL)return;const g=new THREE.Group(),r=mb(SEED*23+3);for(const p of PONDS){const n=p.lake?9:3+(r()*3|0);for(let i=0;i<n;i++){const a=r()*6.283,d=p.r*(p.lake?.5+r()*.2:.25+r()*.4),q=mdl(r()<.4?'nackros':'nackros2');q.position.set(p.x+Math.cos(a)*d,p.lvl+.01,p.z+Math.sin(a)*d);q.rotation.y=r()*6;q.scale.setScalar(.7+r()*.6);g.add(q)}}
+  const m=mergeDeep(g);m.userData.lily=1;m.traverse(o=>{o.castShadow=false;o.raycast=()=>{}});scene.add(m);pondMeshes.push(m)}
 // markens shader: dirtMask ger ljusa och mörka fläckar så att rutmönstret inte syns, och jord där det är upptrampat
 const dirtU={value:null};let dirtC=null;
 function groundMat(){const m=new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1,map:groundTex()}),D=tex('dirt');if(!D||!groundTex())return m;
@@ -4730,7 +4736,7 @@ function dirtMask(){try{const S=WS>1?1024:512,W=MAPR*2+16,k=S/W;if(!dirtC){dirtC
   for(const p of PONDS)dot(p.x,p.z,p.r+2.6,1);
   for(const f of FLATS){dot(f.x,f.z,f.r*.95,.8);for(let i=0;i<7;i++){const a=r()*6.28,d=f.r*(.5+r()*.6);dot(f.x+Math.cos(a)*d,f.z+Math.sin(a)*d,1.4+r()*1.8,.7)}}
   for(let i=0;i<26*WS*WS;i++){const a=r()*6.28,d=16+Math.sqrt(r())*(MAPR-22);dot(Math.cos(a)*d,Math.sin(a)*d,1.2+r()*2.6,.42+r()*.25)}
-  dirtU.value.needsUpdate=true}catch(e){}}
+  dirtU.value.needsUpdate=true;dirtS=S;dirtPx=x.getImageData(0,0,S,S).data;scatNew=true}catch(e){}}
 let texDone=false,waterTex=null;
 const swayHook=sh=>{sh.uniforms.uT=grassU;sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvec4 wpS=modelMatrix*vec4(position,1.0);float swS=sin(uT*1.1+wpS.x*.13+wpS.z*.11)+.4*sin(uT*2.3+wpS.x*.4);transformed.x+=swS*.02*max(0.,position.y-1.2);transformed.z+=swS*.013*max(0.,position.y-1.2);')};
 function polishMats(){if(texDone)return;texDone=true;for(const m of[mPine,mPine2,mLeaf,mBush]){m.onBeforeCompile=swayHook;m.needsUpdate=true}}
@@ -4747,17 +4753,32 @@ const fogWall=new THREE.Mesh(new THREE.CylinderGeometry(1,1,26,64,1,true),fogWal
 const cBlack=new THREE.Color(0x050506);let caveK=0;const inCave=(x,z)=>byT('cave').some(d=>Math.abs(d.x-x)<5.4&&Math.abs(d.z-z)<5.4&&Math.hypot(d.x-x,d.z-z)<5.1);
 function updZone(dt){const zr=zoneR();if(zr!==lastZR){if(lastZR&&zr>lastZR&&alive){toast('Dimman drar sig tillbaka! Skogen är större nu.');SFX.whoosh()}lastZR=zr;fogWall.scale.set(zr,1,zr);fogWall.visible=zr<MAPR}
   fogWallMat.uniforms.col.value.copy(scene.fog.color);fogWallMat.uniforms.t.value+=dt;edgeT-=dt}
-let grassIM=null;const grassU={value:0};
-function buildGrass(){if(grassIM){scene.remove(grassIM);grassIM.geometry.dispose()}
-  const pos=[],col=[];for(let k=0;k<3;k++){const a=k*1.047,cx=Math.cos(a),cz=Math.sin(a);for(const o of[-.09,.09]){const w=.05,h=.42+Math.abs(o)*1.5,lx=o*1.2;
-    pos.push(lx*cx-w*cx,0,lx*cz-w*cz, lx*cx+w*cx,0,lx*cz+w*cz, lx*cx*1.6,h,lx*cz*1.6);col.push(.35,.4,.3, .35,.4,.3, 1,1,1)}}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
-  const mat=new THREE.MeshStandardMaterial({color:nat(GRASSC[SEASON(P.day)]),vertexColors:true,side:THREE.DoubleSide,roughness:1});
-  mat.onBeforeCompile=sh=>{sh.uniforms.uT=grassU;sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat ph=instanceMatrix[3].x*.31+instanceMatrix[3].z*.23;transformed.x+=sin(uT*1.6+ph)*.09*position.y;transformed.z+=cos(uT*1.3+ph)*.06*position.y;\n#endif')};
-  const N=touch?6000:11000,im=new THREE.InstancedMesh(g,mat,N),dm=new THREE.Object3D(),rr=mb(SEED*11+5);let n=0;
-  for(let t=0;t<N*3&&n<N;t++){const x=(rr()-.5)*172,z=(rr()-.5)*172,r=Math.hypot(x,z);if(r>84||r<6.5||inPond(x,z,.8))continue;if(r<12&&rr()<.7)continue;
-    dm.position.set(x,H(x,z)-.02,z);dm.rotation.set(0,rr()*6.28,0);const sc=.6+rr()*.5;dm.scale.set(sc,sc*(.6+rr()*.4),sc);dm.updateMatrix();im.setMatrixAt(n++,dm.matrix)}
-  im.count=n;im.frustumCulled=false;im.instanceMatrix.needsUpdate=true;grassIM=im;scene.add(im)}
+let grassIM=null;const grassU={value:0},grassP={value:new THREE.Vector2()};
+// ---- växtlighet som följer med spelaren: varje tuva har en plats i en ruta på T meter som flyttas runt spelaren (samma tuva hamnar alltid på samma ställe i världen) ----
+const SCAT=[];let scatNew=true;
+function scatAdd(meshes,n,T,seed,rule){const rr=mb(seed),A={meshes,n,T,rule,i:0,gx:new Float32Array(n),gz:new Float32Array(n),r:new Float32Array(n),q:new Float32Array(n),cx:new Float32Array(n).fill(1e9),cz:new Float32Array(n)};for(let i=0;i<n;i++){A.gx[i]=rr()*T;A.gz[i]=rr()*T;A.r[i]=rr()*6.283;A.q[i]=rr()}
+  for(const m of meshes){m.frustumCulled=false;m.castShadow=false;m.receiveShadow=true;m.raycast=()=>{};m.count=n;scene.add(m)}SCAT.push(A);return A}
+const _sm=new THREE.Matrix4(),_sq=new THREE.Quaternion(),_sv=new THREE.Vector3(),_ss=new THREE.Vector3(),_sy=new THREE.Vector3(0,1,0);
+let dirtPx=null,dirtS=0;const dirtAt=(x,z)=>{if(!dirtPx)return 0;const W=MAPR*2+16,i=(x+W/2)/W*dirtS|0,j=(z+W/2)/W*dirtS|0;return i<0||j<0||i>=dirtS||j>=dirtS?255:dirtPx[(j*dirtS+i)*4]};
+let bareL=[],bareK=-1;function bareAt(x,z){if(bareK!==objs.length){bareK=objs.length;bareL=objs.filter(o=>o.type==='sno'||o.type==='vulkan'||o.type==='cave').map(o=>[o.x,o.z,o.type==='cave'?6:20.5])}for(const [a,b,r] of bareL){const dx=x-a,dz=z-b;if(dx*dx+dz*dz<r*r)return true}return false}
+function scatOk(x,z,lim){const r=Math.hypot(x,z);return r>6.5&&r<MAPR-5&&dirtAt(x,z)<lim&&!inPond(x,z,.5)&&!bareAt(x,z)&&!(FORT&&fortLoc(x,z))}
+function scatStep(all){for(const A of SCAT){const vis=A.meshes[0].visible;if(!vis&&!all)continue;const n=A.n,k=all?n:Math.min(n,Math.ceil(n/24)),i0=all?0:A.i,i1=Math.min(n,i0+k);let ch=false;
+    for(let i=i0;i<i1;i++){const x=A.gx[i]+Math.round((P.x-A.gx[i])/A.T)*A.T,z=A.gz[i]+Math.round((P.z-A.gz[i])/A.T)*A.T;if(!all&&x===A.cx[i]&&z===A.cz[i])continue;A.cx[i]=x;A.cz[i]=z;ch=true;const sc=A.rule(x,z,A.q[i]),q=Array.isArray(sc);if(q||sc>0){_sq.setFromAxisAngle(_sy,A.r[i]);_ss.set(q?sc[0]:sc,q?sc[1]:sc,q?sc[0]:sc);_sv.set(x,H(x,z)-.03,z)}else{_ss.set(0,0,0);_sv.set(x,-50,z)}_sm.compose(_sv,_sq,_ss);for(const m of A.meshes)m.setMatrixAt(i,_sm)}
+    A.i=i1>=n?0:i1;if(ch)for(const m of A.meshes){m.instanceMatrix.updateRange.offset=i0*16;m.instanceMatrix.updateRange.count=(i1-i0)*16;m.instanceMatrix.needsUpdate=true}}}
+let scatX=1e9,scatZ=0;function scatTick(){if(!grassIM)return;const j=scatNew||Math.abs(P.x-scatX)+Math.abs(P.z-scatZ)>12;scatX=P.x;scatZ=P.z;grassP.value.set(P.x,P.z);if(j){scatNew=false;scatStep(true)}else scatStep(false)}
+const clump=(x,z)=>.5+.5*Math.sin(x*.21+PH[0]*3)*Math.sin(z*.19+PH[1]*3)+.25*Math.sin(x*.53+z*.41);
+function buildGrass(){if(grassIM){for(const A of SCAT)for(const m of A.meshes){scene.remove(m);if(m.dispose)m.dispose()}SCAT.length=0;grassIM.geometry.dispose()}
+  const pos=[],col=[],nor=[],rr=mb(5);for(let k=0;k<8;k++){const a=k*.785+rr()*.5,cx=Math.cos(a),cz=Math.sin(a),w=.026+rr()*.016,h=.16+rr()*.17,o=.03+rr()*.11,l=.07+rr()*.12,bx=cx*o,bz=cz*o;
+    pos.push(bx-cz*w,0,bz+cx*w,bx+cz*w,0,bz-cx*w,bx+cx*l,h,bz+cz*l);const v=.86+rr()*.28;col.push(.42,.5,.38,.42,.5,.38,v,v,v*.82);for(let q=0;q<3;q++)nor.push(cx*.25,.95,cz*.25)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+  const mat=new THREE.MeshLambertMaterial({color:nat(GRASSC[SEASON(P.day)]),vertexColors:true,side:THREE.DoubleSide});
+  mat.onBeforeCompile=sh=>{sh.uniforms.uT=grassU;sh.uniforms.uP=grassP;sh.vertexShader='uniform float uT;uniform vec2 uP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nvec2 gp=instanceMatrix[3].xz;float ph=gp.x*.31+gp.y*.23;transformed.x+=sin(uT*1.6+ph)*.12*position.y;transformed.z+=cos(uT*1.3+ph)*.08*position.y;transformed*=1.-smoothstep(21.,28.,distance(gp,uP));\n#endif')};
+  const N=touch?3600:6000;grassIM=new THREE.InstancedMesh(g,mat,N);const lim=q=>70+q*60;
+  scatAdd([grassIM],N,52,SEED*11+5,(x,z,q)=>{if(!scatOk(x,z,lim(q)))return 0;const c=clump(x,z);if(q>.12+c*.8)return 0;const s=.75+q*.55+c*.35;return[s,s*(.7+c*.5)]});
+  decoAdd();scatNew=true}
+// blommor, svampar och ormbunkar
+function decoAdd(){if(!MDL||!grassIM)return;const w=()=>P.day>30,D=[['blomma1',26,60,.9,1],['blomma2',22,60,.9,2],['blomma3',30,60,.9,3],['svamp',18,56,1.1,4],['svampar',16,56,1.2,5],['buske',26,60,1,6],['ormbunke',22,60,1,7]];
+  for(const [n,c,T,k,sd] of D)scatAdd(mGeo(n).map(([q,g])=>new THREE.InstancedMesh(g,mMat(q),c)),c,T,SEED*17+sd*101,(x,z,q)=>!scatOk(x,z,90)||(w()&&sd<6)?0:sd<4&&clump(x+sd*40,z)<.42?0:k*(.75+q*.55))}
 function buildWorld(){FLATS=[];flatKey='';FORT=null;
   const r=mb(SEED*7+3);PH=[r()*6,r()*6,r()*6,r()*6];PONDS=[];
   for(let n=0;n<2000&&PONDS.length<(WS>2?12:WS>1?7:3);n++){const a=r()*6.283,d=25+r()*(MAPR-42),x=Math.cos(a)*d,z=Math.sin(a)*d,h=Hb(x,z);
@@ -4774,8 +4795,9 @@ function buildWorld(){FLATS=[];flatKey='';FORT=null;
   tg.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));tg.computeVertexNormals();
   terrain=new THREE.Mesh(tg,groundMat());dirtMask();terrain.receiveShadow=true;scene.add(terrain);
   for(const m of pondMeshes)scene.remove(m);pondMeshes=[];
-  if(!waterTex){waterTex=noiseTex('fol');if(waterTex)waterTex.repeat.set(4,4)}
-  for(const p of PONDS){const m=new THREE.Mesh(new THREE.CircleGeometry(p.r,24),M(0x2f5fe0,{transparent:true,opacity:.9,roughness:.05,metalness:.4,map:waterTex}));m.rotation.x=-Math.PI/2;m.position.set(p.x,p.lvl,p.z);scene.add(m);pondMeshes.push(m)}
+  if(!waterTex)waterTex=tex('water');
+  for(const p of PONDS){const m=new THREE.Mesh(new THREE.CircleGeometry(p.r,28),waterMat(p));m.rotation.x=-Math.PI/2;m.position.set(p.x,p.lvl,p.z);scene.add(m);pondMeshes.push(m)}
+  lilies();buildGrass();
   drawMapBase();polishMats();
 }
 
@@ -4896,6 +4918,7 @@ function reBuild(){if(reBuild.on)return;reBuild.on=1;MREDO.add('by').add('sno');
   reB('trader',d=>{const g=B0.trader(d);for(const c of g.children.slice(1))g.remove(c);const m=mdl('marknad');m.rotation.y=Math.PI;m.position.set(0,0,-1.35);g.add(m);for(const [k,a] of[['bandage',-.6],['batteri',-.1],['bensin',.45]]){const q=sakMesh(k);q.scale.setScalar(.6);q.position.set(a,.86,-1.45);g.add(q)}g.add(mdlA('sackar',0,1.7,0,-.9,.6));g.add(mdlA('lar',0,-1.75,0,-1,.3));return g});
 }
 function loadPack(){reBuild();fetch('models/pack.json').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;MDL=d;for(const k in PROTO)delete PROTO[k];for(const k in THUMB)delete THUMB[k];hotKey='';invKey='';try{vmModels()}catch(e){console.warn('vm',e)}
+    if(terrain){buildGrass();lilies()}
     applying++;try{for(const o of objs.slice())if(MREDO.has(o.type)){removeObj(o,true);spawn(o)}}finally{applying--}
     for(const p of NET.peers.values())p.heldK=null;if(tpMe)tpMe.heldK=null}).catch(()=>{})}
 const MREDO=new Set(['sak','klabb','skrotbit']);
@@ -6534,7 +6557,7 @@ function lightFor(f){
   moon.visible=k<.6&&!wet;moon.scale.setScalar(full?2:1);moonMat.color.set(full?0xfff6d8:0xe8e6f0);moon.position.set(camera.position.x-140,190,camera.position.z-240);
 }
 const SEASON=d=>d>30?3:d>18?2:d>8?1:0,SNAME=['Våren','Sommaren','Hösten','Vintern'];
-const LEAFC=[0x6cbf48,0x55a53e,0xe0802e,0xb9c6c4],GRASSC=[0x7fae3e,0x6f8a3a,0xa89a4a,0xb9c2aa];let flowers=null,falls=null;
+const LEAFC=[0x6cbf48,0x55a53e,0xe0802e,0xb9c6c4],GRASSC=[0x6cba42,0x5aa83a,0xb0a04a,0xb9c2aa];let flowers=null,falls=null;
 function seasonApply(){const se=SEASON(P.day);if(seasonApply.s===se)return;const first=seasonApply.s==null;seasonApply.s=se;mLeaf.color.set(LEAFC[se]);if(grassIM&&grassIM.material&&grassIM.material.color)grassIM.material.color.copy(nat(GRASSC[se]));
   if(!flowers&&THREE.InstancedMesh){const n=46,geo=new THREE.SphereGeometry(.07,6,4),fm=new THREE.MeshStandardMaterial({vertexColors:false,color:0xffffff,roughness:.8});const im=new THREE.InstancedMesh(geo,fm,n),o=new THREE.Object3D(),cs=[0xff6fa8,0xffe066,0xffffff,0xb68cff,0xff7a3d];
     let k=0;for(let i=0;i<n*4&&k<n;i++){const a=R()*6.283,r=6+R()*70,x=Math.cos(a)*r,z=Math.sin(a)*r;if(inPond(x,z,1))continue;o.position.set(x,H(x,z)+.12,z);o.scale.setScalar(.7+R()*.8);o.updateMatrix();im.setMatrixAt(k,o.matrix);if(im.setColorAt)im.setColorAt(k,new THREE.Color(cs[k%cs.length]));k++}
@@ -6546,7 +6569,7 @@ function fallStep(dt){const on=SEASON(P.day)===2&&!inCave(P.x,P.z);if(!falls){if
     if(q.y<0||Math.abs(q.x-P.x)>16||Math.abs(q.z-P.z)>16){q.x=P.x+(R()-.5)*30;q.z=P.z+(R()-.5)*30;q.y=7+R()*3}a.array[i*3]=q.x;a.array[i*3+1]=H(q.x,q.z)+q.y;a.array[i*3+2]=q.z}a.needsUpdate=true}
 function snowify(){seasonApply();if(!terrain)return;const w=P.day>30;if(terrain.userData.snow===w)return;terrain.userData.snow=w;const a=terrain.geometry.attributes.color;
   if(!terrain.userData.c0)terrain.userData.c0=a.array.slice();const c0=terrain.userData.c0;for(let i=0;i<a.array.length;i++)a.array[i]=w?c0[i]+(.95-c0[i])*.84:c0[i];a.needsUpdate=true;
-  mPine.color.set(w?0x7fae90:0x3c8a38);mPine2.color.set(w?0xd6e6ea:0x307a34);if(w)mLeaf.color.set(0xb9c6c4);mGrass.color.copy(nat(w?0xb9c2aa:0x6f8a3a));if(grassIM)grassIM.material.color.copy(nat(w?0xc9d2bc:0x6f8a3a))}
+  mPine.color.set(w?0x7fae90:0x3c8a38);mPine2.color.set(w?0xd6e6ea:0x307a34);if(w)mLeaf.color.set(0xb9c6c4);mGrass.color.copy(nat(w?0xb9c2aa:0x6f8a3a));if(grassIM)grassIM.material.color.copy(nat(w?0xc9d2bc:GRASSC[1])),scatNew=true}
 function rollWeather(){const r=R();
   if(P.nr%5===0||P.day<2)P.wx='klart';else if(P.day>=4&&r<.1)P.wx='storm';else if(P.day>=3&&r<.2)P.wx='dimma';else if(r<(P.day>30?.45:.3))P.wx=P.day>30?'sno':'regn';if(SEASON(P.day)===1&&P.wx==='regn'&&R()<.5)P.wx='klart';else P.wx='klart';
   if(P.wx==='regn')toast(`Natt ${P.day}. Det regnar. Elden brinner fortare.`);if(P.wx==='storm')toast(`Natt ${P.day}. Storm! Håll elden vid liv.`);if(P.wx==='sno')toast(`Natt ${P.day}. Det snöar.`);if(P.wx==='dimma')toast(`Natt ${P.day}. Tät dimma i natt. Håll ihop och lyssna efter vargar!`)}
@@ -7113,7 +7136,7 @@ function step(dt){
   const moving=Math.hypot(mx2,mz)>.1,wantRun=(keys.ShiftLeft||keys.ShiftRight||P.runT||Math.hypot(joy.x,joy.y)>.95)&&moving;
   if(P.stam<=.5)P.tired=1;else if(P.stam>=35)P.tired=0;const run=wantRun&&!P.tired;$('knob').classList.toggle('run',run);
   {const tf=70+(run?6:0)+(carD?Math.min(10,Math.abs(carD.spd||0)*.6):0);if(Math.abs(camera.fov-tf)>.05){camera.fov+=(tf-camera.fov)*Math.min(1,dt*5);camera.updateProjectionMatrix()}}
-  grassU.value=now/1000;if(CLIENT()){csT-=dt;if(csT<=0){csT=15;clientSave()}}if(P.wx==='storm'&&!CLIENT()&&alive){stormT-=dt;if(stormT<=0){stormT=20+R()*18;stormFell()}}{const tb=teamB();if(tb!==teamOn){teamOn=tb;$('teamN').hidden=!tb;if(tb)hint('team','Laganda! När ni håller ihop gör alla 15 % mer skada och läker snabbare.')}}{const hs=!P.tools.skold;if($('bBlock').hidden!==hs)$('bBlock').hidden=hs;if(shieldVM)shieldVM.visible=blocking()}alarmCd-=dt;if(waterTex){waterTex.offset.x=now/90000;waterTex.offset.y=Math.sin(now/7000)*.03}reloadStep(dt);updZone(dt);if(P.hp<30&&!P.dead&&alive){hbT-=dt;if(hbT<=0){hbT=P.hp<15?.6:.85;tone(58,.13,'sine',.55,40);tone(52,.11,'sine',.45,36,.17)}}ffStep(now,P.t/DAY>=NIGHT_AT);
+  grassU.value=now/1000;scatTick();if(CLIENT()){csT-=dt;if(csT<=0){csT=15;clientSave()}}if(P.wx==='storm'&&!CLIENT()&&alive){stormT-=dt;if(stormT<=0){stormT=20+R()*18;stormFell()}}{const tb=teamB();if(tb!==teamOn){teamOn=tb;$('teamN').hidden=!tb;if(tb)hint('team','Laganda! När ni håller ihop gör alla 15 % mer skada och läker snabbare.')}}{const hs=!P.tools.skold;if($('bBlock').hidden!==hs)$('bBlock').hidden=hs;if(shieldVM)shieldVM.visible=blocking()}alarmCd-=dt;reloadStep(dt);updZone(dt);if(P.hp<30&&!P.dead&&alive){hbT-=dt;if(hbT<=0){hbT=P.hp<15?.6:.85;tone(58,.13,'sine',.55,40);tone(52,.11,'sine',.45,36,.17)}}ffStep(now,P.t/DAY>=NIGHT_AT);
   P.stam=clamp(P.stam+(run?-18*(isC('spejare')?.6:1):(moving?6:14)*(KB(1)?1.25:1))*dt,0,100);
   padStep(dt);slowT=Math.max(0,slowT-dt);const sp=(run&&!blocking()?8.6:5.6)*dt*((P.buf&&P.buf.fast>0)?1.25:1)*(P.carry?.85:1)*(isC('spejare')?1.15:1)*(isC('ninja')?1.2:1)*(WOLFF()?1.25:1)*(inPond(P.x,P.z,-1.5)?.6:1)*(slowT>0?.55:1)*(blocking()?.55:1),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
   const bv=boostT>0?15*dt*Math.min(1,boostT*2):0,nx=P.x+(-sy*mz+cy*mx2)*sp+bdx*bv,nz=P.z+(-cy*mz-sy*mx2)*sp+bdz*bv;
@@ -7392,7 +7415,7 @@ let pmT=0,pmN=0,pmS=0,gq=2;const LOWEND=touch&&((navigator.deviceMemory&&navigat
 function lowStart(){if(!LOWEND||gq<2)return;gq=1;renderer.setPixelRatio(Math.min(devicePixelRatio,1));if(grassIM)grassIM.count=Math.floor(grassIM.count*.5);sun.castShadow=false}
 function perfMon(raw){if(!alive||paused)return;pmT+=raw;pmN++;if(pmT<4)return;const avg=pmT/pmN;pmT=0;pmN=0;pmS++;if(pmS<2||gq<=0||avg<.038)return;gq--;
   if(gq===1){renderer.setPixelRatio(Math.min(devicePixelRatio,1));if(grassIM)grassIM.count=Math.floor(grassIM.count*.5)}
-  else{renderer.setPixelRatio(.8);if(grassIM)grassIM.visible=false;sun.castShadow=false;starsLow=true}
+  else{renderer.setPixelRatio(.8);for(const A of SCAT)for(const m of A.meshes)m.visible=false;sun.castShadow=false;starsLow=true}
   renderer.setSize(innerWidth,innerHeight);0}
 let starsLow=false;
 function lampPos(){if(P.lamp){if(third()&&!carD){const f=fwdV();camera.updateMatrixWorld();lampL.position.set(P.x+f.x*.55,H(P.x,P.z)+1.5+jumpY,P.z+f.z*.55);camera.worldToLocal(lampL.position);spotT.position.set(P.x+f.x*8,H(P.x,P.z)+.45+f.y*8,P.z+f.z*8);camera.worldToLocal(spotT.position)}else{lampL.position.set(-.3,-.2,0);spotT.position.set(-.1,-.15,-6)}}}
