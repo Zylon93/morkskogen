@@ -1375,6 +1375,7 @@ function blockGuy(o){const g=new THREE.Group(),body=new THREE.Group();g.add(body
   for(const s of[-1,1]){const p=new THREE.Group();p.position.set(s*.435,1.38,0);p.rotation.y=Math.PI;body.add(p);const a=new THREE.Group();p.add(a);const q=new THREE.Group();q.add(vb(.245,.4,.29,sh,0,-.16,0,0,0,0,cv));if(o.sleeve)q.add(vb(.238,.24,.283,sh,0,-.46,0,0,0,0,cv),vb(.246,.04,.29,shade(sh,.74),0,-.575,0,0,0,0,cv),vb(.228,.1,.275,o.skin,0,-.62,0,0,0,0,pl));else q.add(vb(.25,.045,.295,shade(sh,.76),0,-.345,0,0,0,0,cv),vb(.23,.32,.275,o.skin,0,-.51,0,0,0,0,pl));a.add(mergeDeep(q));arms.push(a)}
   g.traverse(m=>{if(m.isMesh)m.castShadow=true});fc.castShadow=false;
   const ctl=[0,1].map(()=>({rotation:{x:0,y:0,z:0}}));g.__b={legs,arms,ctl,head,body,fc,face:o.face||'glad',ph:R()*6,carry:false,held:null,bl:R()*4};g.userData.legs=[];g.userData.arms=ctl;g.userData.head=head;if(o.h)g.scale.setScalar(o.h/1.9);BGS.add(g);return g}
+const _mv=new THREE.Vector3(),warn1=(k,e)=>{if(!warn1[k]){warn1[k]=1;console.warn('fel i '+k,e)}};
 function blkStep(dt,now){for(const g of BGS){if(!g.parent){if(!g.__keep){g.__off=(g.__off||0)+1;if(g.__off>600)BGS.delete(g)}continue}g.__off=0;const u=g.__b;g.getWorldPosition(_mv);const sp=u.lx==null?0:Math.hypot(_mv.x-u.lx,_mv.z-u.lz)/Math.max(dt,1e-3);u.lx=_mv.x;u.lz=_mv.z;u.sp=(u.sp||0)*.8+Math.min(sp,14)*.2;if(g.visible===false)continue;
     const mv=u.sp>.4,am=Math.min(.95,u.sp*.16);u.ph+=dt*(mv?Math.min(16,4+u.sp*1.25):0);const sw=mv?Math.sin(u.ph)*am:0,k=Math.min(1,dt*14),air=u.air||0;
     u.legs.forEach((l,i)=>{const t=air>.12?(i?.5:-.35):(i?-1:1)*sw;l.rotation.x+=(t-l.rotation.x)*k});
@@ -2481,7 +2482,7 @@ function heldMesh(k){const g=new THREE.Group();{const m=wepM(k);if(m){if(!GUNS[k
   return g}
 function setHeld(pl,k){if(!pl||!pl.g||!pl.g.__b||pl.heldK===k)return;const u=pl.g.__b;if(pl.held&&pl.held.parent)pl.held.parent.remove(pl.held);pl.heldK=k;const cr=k==='klabb'||k==='skrotbit';u.carry=cr;u.held=null;if(!k||k==='hand'){pl.held=null;return}
   if(cr){pl.held=k==='klabb'?BUILD.klabb({}):BUILD.skrotbit({});pl.held.position.set(0,.98,-.62);u.body.add(pl.held);return}
-  pl.held=u.held=heldMesh(k==='yxa'&&pl===tpMe?axeN():k);pl.held.position.set(0,-.62,0);pl.held.rotation.set(WEP[k]&&WEP[k].r?1.3:-.5,Math.PI,0);if(pl.held.userData.m)pl.held.scale.setScalar(1.25);else pl.held.scale.set(1.8,1.8,1.35);u.arms[1].add(pl.held)}
+  pl.held=u.held=heldMesh(k==='yxa'&&pl===tpMe?axeN():k);pl.held.position.set(0,-.62,0);{const r=WEP[k]&&WEP[k].r;pl.held.rotation.set(r?1.3:-.5,r?Math.PI:Math.PI-.42,r?0:.8)}if(pl.held.userData.m)pl.held.scale.setScalar(1.25);else pl.held.scale.set(1.8,1.8,1.35);u.arms[1].add(pl.held)}
 function makePlayer(i,name,look){const g=lookGuy(look||defLook(i));const sl=new THREE.SpotLight(0xfff2d0,0,30,.42,.45,1.2);sl.position.set(0,1.6,0);const tgt=new THREE.Object3D();tgt.position.set(0,1.2,-6);g.add(tgt);sl.target=tgt;g.add(sl);
   const arms=g.userData.arms;g.userData={type:'peer'};scene.add(g);return{g,legs:[],sl,arms}}
 function peerLook(p,l){const k=JSON.stringify(okLook(l));if(p.lookK===k)return;p.lookK=k;scene.remove(p.g);p.heldK=null;p.held=null;Object.assign(p,makePlayer(0,p.name,okLook(l)))}
@@ -2564,7 +2565,7 @@ function netTick(dt,now){if(!NET.on){document.body.classList.remove('mp');return
   for(const p of NET.peers.values()){if(p.sayT>0)p.sayT-=dt;const k=Math.min(1,dt*10);p.x+=(p.tx-p.x)*k;p.z+=(p.tz-p.z)*k;const st=p.st||{};
     p.g.visible=!st.drv;p.g.position.set(p.x,H(p.x,p.z)+(st.dead?.3:0)+(st.jy||0),p.z);p.g.rotation.y=st.yaw||0;p.g.rotation.z=st.dead?1.5:0;const mv=Math.hypot(p.tx-p.x,p.tz-p.z)>.05;p.legs.forEach((l,j)=>l.rotation.x=mv?Math.sin(now/90+j*3)*.6:0);
     p.g.__b.air=st.jy||0;
-    setHeld(p,st.cr?(st.cr===2?'skrotbit':'klabb'):st.eq);if(!(p.emoT>0)&&p.arms&&p.arms[1])p.arms[1].rotation.x=st.sw?-1.5:(WEP[st.eq]&&WEP[st.eq].r?-1.3:-.35);
+    setHeld(p,st.cr?(st.cr===2?'skrotbit':'klabb'):st.eq);if(!(p.emoT>0)&&p.arms&&p.arms[1])p.arms[1].rotation.x=st.sw?(Math.sin(now2*22)>0?-2.1:-.5):(WEP[st.eq]&&WEP[st.eq].r?-1.3:p.held&&p.held.userData.m?-.9:-.35);
     if(p.emoT>0){p.emoT-=dt;const t=now/1000;const A=p.arms||[];if(p.emo===0&&A[1]){A[1].rotation.z=-2.6+Math.sin(t*12)*.4}else if(p.emo===1){p.g.rotation.y=(st.yaw||0)+t*6;p.g.position.y+=Math.abs(Math.sin(t*8))*.2;A.forEach((a,j)=>a.rotation.z=(j?-1:1)*(2.2+Math.sin(t*10+j)*.4))}else if(p.emo===2&&A[1]){A[1].rotation.x=-1.5;A[1].rotation.z=0}else if(p.emo===3){p.g.position.y+=Math.abs(Math.sin(t*7))*.7}}else if(p.arms)p.arms.forEach((a,j)=>{if(!j)a.rotation.x=0;a.rotation.z=(j?1:-1)*.15});p.sl.intensity=st.lamp?(st.strong?5.6:4.2):0}
   NET.lookT=(NET.lookT||2)-dt;if(NET.lookT<=0){NET.lookT=8;sendLook()}NET.sendT-=dt;if(NET.sendT<=0){NET.sendT=1/12;mpSend({t:'p',jy:jumpY>0?+jumpY.toFixed(2):0,cr:P.carry?(P.carry.k==='skrot'?2:1):0,x:+P.x.toFixed(2),z:+P.z.toFixed(2),yaw:+P.yaw.toFixed(3),pitch:+P.pitch.toFixed(3),lamp:P.lamp&&P.batt>0,strong:!!P.tools.lampa2,rock:!!P.tools.rock,ljus:isC('ljus'),hp:Math.round(P.hp),dead:!!P.dead,drv:!!carD,tw:inTower(P.x,P.z),dv:isC('djur'),vw:WOLFF(),eq:P.equip,sw:swing>0?1:0})}
   if(NET.host){NET.entT-=dt;if(NET.entT<=0){NET.entT=.1;const c=camp();
@@ -2975,7 +2976,7 @@ function step(dt){
     if(tp&&!tpMe){tpMe=makePlayer(0,prefs.name||'Du',prefs.look);if(tpMe.sl)tpMe.sl.intensity=0}
     if(tpMe){tpMe.g.visible=tp&&!carD&&!P.dead;if(tpMe.g.visible){const gy=H(P.x,P.z)+(upT?3.3:0);tpMe.g.position.set(P.x,gy+emoY,P.z);tpMe.g.rotation.y=P.yaw;tpMe.legs.forEach((l,j)=>l.rotation.x=moving?Math.sin(now/90+j*3)*.6:0);
       tpMe.g.__b.air=emoY;tpMe.g.__b.ctl[1].rotation.z=tpMe.g.__b.ctl[0].rotation.z=0;if(emoT>0){const t=now/1000,A=tpMe.arms;if(emoK===0)A[1].rotation.z=-2.6+Math.sin(t*12)*.4;else if(emoK===1){tpMe.g.rotation.y+=t*6;A.forEach((a,j)=>a.rotation.z=(j?-1:1)*(2.2+Math.sin(t*10+j)*.4))}}
-      setHeld(tpMe,P.carry?(P.carry.k==='skrot'?'skrotbit':'klabb'):P.equip);if(tpMe.arms&&tpMe.arms[1]){tpMe.arms[1].rotation.x=swing>0?-1.6*Math.sin(swing/.3*Math.PI):W().r?-1.3:-.35}if(tpMe.sl)tpMe.sl.intensity=0}}}
+      setHeld(tpMe,P.carry?(P.carry.k==='skrot'?'skrotbit':'klabb'):P.equip);if(tpMe.arms&&tpMe.arms[1]){tpMe.arms[1].rotation.x=swing>0&&!W().r?(swing>.19?-.9-1.3*(1-(swing-.19)/.11):-2.2+2*(1-swing/.19)):W().r?-1.3:tpMe.held&&tpMe.held.userData.m?-.9:-.35}if(tpMe.sl)tpMe.sl.intensity=0}}}
 
   // ---- time ----
   P.t+=dt*(P.t/DAY>=NIGHT_AT?nightSpd():1);if(P.t>=DAY){if(CLIENT())P.t=DAY-.01;else{dawn();if(!alive)return}}
@@ -3240,7 +3241,7 @@ function perfMon(raw){if(!alive||paused)return;pmT+=raw;pmN++;if(pmT<4)return;co
   renderer.setSize(innerWidth,innerHeight);0}
 let starsLow=false;
 function lampPos(){if(P.lamp){if(third()&&!carD){const f=fwdV();camera.updateMatrixWorld();lampL.position.set(P.x+f.x*.55,H(P.x,P.z)+1.5+jumpY,P.z+f.z*.55);camera.worldToLocal(lampL.position);spotT.position.set(P.x+f.x*8,H(P.x,P.z)+.45+f.y*8,P.z+f.z*8);camera.worldToLocal(spotT.position)}else{lampL.position.set(-.3,-.2,0);spotT.position.set(-.1,-.15,-6)}}}
-function frame(now){const raw=(now-lastT)/1000,dt=Math.min(.05,raw);lastT=now;if(raw<1)perfMon(raw);if(alive&&(!paused||NET.on)){step(dt);try{lampPos()}catch(e){}}try{blkStep(dt,now)}catch(e){}if(MENU.on){try{menuRender(dt,now)}catch(e){MENU.on=false}}else renderer.render(scene,camera);requestAnimationFrame(frame)}
+function frame(now){const raw=(now-lastT)/1000,dt=Math.min(.05,raw);lastT=now;if(raw<1)perfMon(raw);if(alive&&(!paused||NET.on)){step(dt);try{lampPos()}catch(e){warn1('lampan',e)}}try{blkStep(dt,now)}catch(e){warn1('figurer',e)}if(MENU.on){try{menuRender(dt,now)}catch(e){MENU.on=false}}else renderer.render(scene,camera);requestAnimationFrame(frame)}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',()=>save());
 
